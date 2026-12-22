@@ -157,3 +157,20 @@ Do not mark Phase 8 complete until the relevant acceptance evidence is recorded.
 - Added a persistent named volume for the Dagster instance home in Docker Compose.
 - Updated `.env.example`, security documentation and deployment runbook to describe the current two-token model.
 - These latest changes are committed; their CI verification is pending. A real Dagster daemon run and automatic scheduled tick still require the stack to be started and observed in a running environment.
+
+
+## Read/admin security and Dagster contract verification (2026-12-22)
+
+- GitHub Actions run #132: https://github.com/gurusumiran25/metricguard-ai/actions/runs/51117165575 — **success** on commit `c70aa766`.
+- All 21 workflow steps completed successfully, including PostgreSQL startup/schema initialization, pytest, API and Dagster imports, Python compilation, Docker Compose validation, Docker image build, deterministic generation, transactional/idempotent ingestion, dbt debug/build/tests, clean and fault-injection scenarios, artifact archival, quality evaluation and API smoke checks.
+- The pytest step includes the read/admin authorization regression tests and Dagster schedule contract tests. The separate read token is denied incident mutation; the admin token is accepted; missing admin configuration fails closed.
+- The Dagster contract tests verify the registered `metricguard_daily_0807` schedule at 08:07 Asia/Kolkata. This verifies the definition only, not an automatically triggered scheduled run.
+- The current security baseline and deployment runbook now describe the two-token model. The local runtime, real scheduled tick, live OpenAI provider, Power BI PBIX and hosted deployment remain acceptance gates.
+
+## Next Phase 8 acceptance work
+
+1. Perform a local Docker Compose runtime acceptance test and visually inspect Streamlit pages.
+2. Enable Dagster schedule and capture evidence of an automatic 08:07 Asia/Kolkata tick (a manual run is not sufficient).
+3. Build and refresh the Power BI report in Power BI Desktop.
+4. Validate live OpenAI copilot only after the user configures a key locally; never request secrets in chat.
+5. Package a portfolio case study with screenshots, architecture, verified test results and clearly labelled limitations.
