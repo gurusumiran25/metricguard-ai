@@ -34,3 +34,16 @@ def test_negative_payment_fault_is_injected():
 
 def test_missing_payment_file_fault_is_injected():
     assert generate_batch(date(2026, 12, 22), "missing_payment_file", seed=42)["payments"] == []
+
+
+def test_late_batch_fault_is_in_metadata():
+    batch = generate_batch(date(2026, 12, 22), "late_batch", seed=42)
+    assert batch["metadata"]["late_by_hours"] == 18
+
+def test_changed_kpi_definition_fault_is_versioned():
+    batch = generate_batch(date(2026, 12, 22), "changed_kpi_definition", seed=42)
+    assert batch["metadata"]["kpi_definition_version"] == "unapproved-v2"
+
+def test_inflated_join_fault_is_marked_in_metadata():
+    batch = generate_batch(date(2026, 12, 22), "inflated_join", seed=42)
+    assert batch["metadata"]["join_cardinality_fault"] is True
