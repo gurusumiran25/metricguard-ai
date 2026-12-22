@@ -27,6 +27,12 @@ def kpis(batch_id:int):
  rows=query("select * from analytics_gold.mart_daily_kpis where batch_id=%s",(batch_id,))
  if not rows: raise HTTPException(404,"KPI mart missing; run dbt build.")
  return rows[0]
+@app.get("/sales/category/{batch_id}")
+def sales_by_category(batch_id:int):
+ return query("select * from analytics_gold.mart_sales_by_category where batch_id=%s order by gross_order_value desc",(batch_id,))
+@app.get("/sales/city/{batch_id}")
+def sales_by_city(batch_id:int):
+ return query("select * from analytics_gold.mart_sales_by_city where batch_id=%s order by gross_order_value desc",(batch_id,))
 @app.get("/quality/{batch_id}")
 def quality(batch_id:int):
  rows=query("""select e.evaluation_id,e.trust_score,e.trust_state,e.check_count,e.failed_count,e.evaluated_at,
