@@ -26,6 +26,11 @@ services:
     command: ["uvicorn", "metricguard.api:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
       METRICGUARD_DATABASE_URL: postgresql://metricguard:${POSTGRES_PASSWORD:-metricguard_local_dev}@postgres:5432/metricguard
+      METRICGUARD_DB_HOST: postgres
+      METRICGUARD_DB_PORT: "5432"
+      METRICGUARD_DB_NAME: metricguard
+      METRICGUARD_DB_USER: metricguard
+      METRICGUARD_DB_PASSWORD: ${POSTGRES_PASSWORD:-metricguard_local_dev}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       METRICGUARD_AI_MODEL: ${METRICGUARD_AI_MODEL:-gpt-4.1-mini}
     depends_on:
