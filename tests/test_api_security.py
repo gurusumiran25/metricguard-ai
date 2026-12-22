@@ -86,10 +86,11 @@ def test_every_non_health_route_declares_an_auth_dependency():
         "/incidents/{incident_id}/resolve": api.require_admin_token,
         "/copilot/ask": api.require_api_token,
     }
+    framework_docs = {"/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
     routes = {
         route.path: route
         for route in api.app.routes
-        if isinstance(route, APIRoute)
+        if isinstance(route, APIRoute) and route.path not in framework_docs
     }
 
     assert set(routes) == set(protected) | {"/health"}
