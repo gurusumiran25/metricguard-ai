@@ -73,7 +73,7 @@ Confirm the expected fault cases produce quality failures and incidents. In Stre
 6. Confirm the run completes and inspect each step: generation, ingestion, dbt build, trust evaluation, and optional alert.
 7. To prove the schedule itself, leave the Dagster daemon running across the next 08:07 Asia/Kolkata tick and verify that a run is created automatically.
 
-The schedule is not considered operationally verified until step 7 succeeds. Keep the Dagster service running; stopping the local stack stops scheduling.
+The schedule is not considered operationally verified until step 7 succeeds. Keep the Dagster service running; stopping the local stack stops scheduling. Dagster's instance home is mounted on the `metricguard_dagster_home` named volume so local instance state can survive container recreation.
 
 ## 6. Optional AI and alert credentials
 
@@ -89,9 +89,9 @@ Never commit real keys or webhook URLs. After configuring a key, ask a grounded 
 
 Follow [POWER_BI_SETUP.md](POWER_BI_SETUP.md) for the Gold marts and model relationships. Connect Power BI Desktop to the PostgreSQL database using a secured network path and a least-privilege read-only account. Do not expose the local PostgreSQL port to the public internet. The PBIX authoring, refresh configuration, and published report are separate deliverables and remain pending.
 
-## 8.1 Current API security limitation
+## 8.1 API security configuration
 
-The current FastAPI service has no authentication/authorization layer, including on incident acknowledgement and resolution endpoints. Do not expose the API or Streamlit dashboard publicly in its current state. Before public deployment, implement and test identity-aware access controls (including role restrictions for incident mutations), HTTPS termination, rate limiting, request logging, secret rotation and private service networking. Keep PostgreSQL and Dagster control interfaces on private networks. The default Compose password is for local development only.
+The API uses `METRICGUARD_API_TOKEN` for read-only data, KPI, quality-read and copilot endpoints. Quality evaluation and incident acknowledgement/resolution require the separate `METRICGUARD_ADMIN_TOKEN`. The Streamlit dashboard uses the read token for reads and the admin token only for state-changing operations. `GET /health` is public for container health checks. Both credentials are required by Docker Compose; use different long random values and never commit them. This is a basic shared-secret read/admin boundary, not user identity or enterprise RBAC.
 
 ## 8. Deployment readiness and security
 
