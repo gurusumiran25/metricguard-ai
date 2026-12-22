@@ -62,3 +62,8 @@ Set OPENAI_API_KEY in the API process to enable model-generated answers. METRICG
 ## Data safety
 
 All generated records are synthetic. Do not load real customer, payment or personally identifiable information into this demo. Keep PostgreSQL local unless secured with production-grade authentication and network controls.
+
+
+## Security
+
+See [Security model and deployment gate](docs/SECURITY.md) for API bearer-token configuration, local setup and production deployment requirements.
