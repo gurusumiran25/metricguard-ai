@@ -78,7 +78,7 @@ def generate_batch(business_date: date, scenario: Scenario | str = Scenario.CLEA
     elif scenario == Scenario.INFLATED_JOIN: fault_meta = {"join_cardinality_fault": True}
     batch = {"batch": identity.model_dump(mode="json"), "products": products, "customers": customers,
              "orders": orders, "payments": payments, "refunds": refunds, "web_events": events,
-             "metadata": {"synthetic": True, **fault_meta}}
+             "metadata": {"synthetic": True, "kpi_definition_version": "v1", **fault_meta}}
     canonical = json.dumps(batch, sort_keys=True, separators=(",", ":"))
     batch["metadata"]["content_sha256"] = hashlib.sha256(canonical.encode()).hexdigest()
     return batch
