@@ -1,0 +1,12 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: source_records
+        description: Immutable source payloads loaded by the Python ingestion service.
+  - name: ops
+    schema: ops
+    tables:
+      - name: ingestion_batches
+        description: One manifest row per business-date, scenario and seed identity.
