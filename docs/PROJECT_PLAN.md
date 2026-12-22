@@ -29,3 +29,15 @@ Duplicate orders; missing payment file; late batch; null customer ID; negative p
 
 ## Evaluation and release
 Measure run success, freshness, check counts, detection/false-alert rates, detection latency, resolution time, impacted KPIs and evidence-grounded copilot accuracy. Release README, architecture, data/KPI dictionary, clean/faulted demos, screenshots, chatbot evidence, evaluation, video and case study. Report measured results only.
+
+## Eight-phase implementation roadmap
+1. **Foundation** — repository, architecture, data contracts, deterministic synthetic generator and initial fault scenarios.
+2. **Data generation and storage** — PostgreSQL raw/operations schemas, batch manifests, transactional ingestion and idempotency.
+3. **Transformation and KPI governance** — dbt staging and Gold models, fact tables, KPI catalogue, definitions and baseline tests.
+4. **Quality and trust engine** — validation rules, freshness, anomalies, reconciliation, explainable trust score and trust states.
+5. **Incident and impact engine** — evidence-backed incidents, severity, deduplication, lifecycle and affected KPI/dashboard mapping.
+6. **BI dashboards** — Streamlit command centre and optional Power BI reporting across executive, quality, impact, incident and pipeline views.
+7. **AI analytics copilot** — FastAPI read-only tools and evidence-grounded conversational answers with trust/refresh context.
+8. **Automation, evaluation and portfolio release** — Dagster scheduling, retries/backfills, CI, notifications, measured fault evaluation, deployment and demo/case-study documentation.
+
+The original nine-part blueprint was consolidated into these eight delivery phases; evaluation and portfolio release are included in Phase 8. All detailed product requirements above remain in scope.
