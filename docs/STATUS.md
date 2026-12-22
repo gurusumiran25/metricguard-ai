@@ -73,3 +73,6 @@ No feature, automation, performance or detection metric is described as working 
 
 - Added a CI fault-injection suite covering 14 scenario detectors plus pre-ingestion duplicate rejection; final result pending.
 - Added .env.example, Power BI connection/report guidance, category/city API endpoints, sales charts and incident lifecycle controls in Streamlit.
+
+- Added Docker Compose services for PostgreSQL, FastAPI, Streamlit and Dagster, plus a Dockerfile and .env.example. Compose configuration validation is now part of CI.
+- Added CI checks for copilot evidence fallback, sales endpoint and incident acknowledgement/resolution; these newest assertions await their run result.
