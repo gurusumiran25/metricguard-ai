@@ -21,7 +21,7 @@ Dagster defines the daily orchestration schedule (08:07 Asia/Kolkata). GitHub Ac
 7. AI copilot — read-only FastAPI evidence tools and optional OpenAI Responses API integration.
 8. Automation and release — Dagster daily pipeline, CI, evaluation and portfolio packaging.
 
-Implementation details and limitations are tracked in docs/STATUS.md and docs/PHASE_4_5_6_7_8.md. Features are not considered verified until runtime checks pass.
+Implementation details and limitations are tracked in docs/STATUS.md and docs/PHASE_4_5_6_7_8.md. See docs/POWER_BI_SETUP.md for the Power BI model guide. The CI workflow runs scripts/run_fault_scenarios.py to exercise the quality fault catalogue. Features are not considered verified until runtime checks pass.
 
 ## Local quick start
 
