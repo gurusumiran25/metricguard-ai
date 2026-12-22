@@ -135,3 +135,14 @@ Still outstanding:
 - Measured evaluation report and portfolio demo assets (screenshots/video/case study).
 
 Do not mark Phase 8 complete until the relevant acceptance evidence is recorded. The current Docker Compose configuration is a local demo stack, not a secured public production deployment.
+
+
+## API security hardening implementation (2026-12-22)
+
+- Added shared Bearer-token authentication to every data, KPI, quality, incident and copilot API route. `GET /health` remains unauthenticated for container health checks only.
+- Authentication fails closed: protected routes return HTTP 503 when `METRICGUARD_API_TOKEN` is not configured, and HTTP 401 for missing or invalid credentials.
+- Streamlit now forwards the configured token to FastAPI; Docker Compose requires the token for both API and dashboard services.
+- Added regression tests for public health, missing token, invalid token, valid token and missing server configuration.
+- Added `docs/SECURITY.md` describing the single-shared-token limitation and pre-public-deployment controls.
+- GitHub commits: API `97358fecdb96f1962a972ee22e6ae250190e8a74`; security tests `815f38388f2c16da0aa6e53d553a8bcc12a19f68`; dashboard token forwarding `28c7fe0162f5de787d978155e90be690a3da9033`.
+- Verification is pending the GitHub Actions run triggered by the latest changes. Do not mark this security milestone verified until CI passes.
