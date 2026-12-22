@@ -33,6 +33,7 @@ jobs:
       METRICGUARD_DB_PORT: "5432"
       METRICGUARD_DB_NAME: metricguard
       METRICGUARD_API_TOKEN: ci-only-test-token-not-for-deployment
+      METRICGUARD_ADMIN_TOKEN: ci-only-admin-token-not-for-deployment
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
