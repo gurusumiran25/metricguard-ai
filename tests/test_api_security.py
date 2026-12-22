@@ -36,3 +36,35 @@ def test_missing_server_token_fails_closed(monkeypatch):
     monkeypatch.delenv("METRICGUARD_API_TOKEN", raising=False)
     response = TestClient(api.app).get("/batches")
     assert response.status_code == 503
+
+
+def test_read_token_cannot_mutate_incidents(monkeypatch):
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token")
+    monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "admin-token")
+    response = TestClient(api.app).post(
+        "/incidents/42/acknowledge",
+        headers={"Authorization": "Bearer read-token"},
+    )
+    assert response.status_code == 403
+
+
+def test_admin_token_can_reach_incident_mutation(monkeypatch):
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token")
+    monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "admin-token")
+    monkeypatch.setattr(api, "query", lambda sql, params=(): [{"incident_id": 42, "status": "acknowledged"}])
+    response = TestClient(api.app).post(
+        "/incidents/42/acknowledge",
+        headers={"Authorization": "Bearer admin-token"},
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "acknowledged"
+
+
+def test_missing_admin_token_fails_closed(monkeypatch):
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token")
+    monkeypatch.delenv("METRICGUARD_ADMIN_TOKEN", raising=False)
+    response = TestClient(api.app).post(
+        "/incidents/42/acknowledge",
+        headers={"Authorization": "Bearer read-token"},
+    )
+    assert response.status_code == 503
