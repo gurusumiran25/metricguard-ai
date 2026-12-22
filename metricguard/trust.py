@@ -55,9 +55,7 @@ def evaluate_batch(batch_id:int,conninfo:str|None=None)->dict[str,Any]:
   checks.append(_result("inflated_join",not join_fault,"critical","Synthetic join-cardinality fault marker detected." if join_fault else "No synthetic join-cardinality fault marker.",{"fault_marker":join_fault}))
   mismatch=conn.execute("select count(*) from analytics_gold.mart_daily_kpis where batch_id=%s and abs(net_revenue-(successful_payment_amount-successful_refund_amount))>0.01",(batch_id,)).fetchone()[0]
   checks.append(_result("revenue_reconciliation",mismatch==0,"critical","Net revenue reconciliation mismatch." if mismatch else "Net revenue reconciliation passed.",{"mismatched_rows":mismatch}))
-  failed=[c for c in checks if not c["passed"]]
-  score=max(0.0,round(100-sum(WEIGHTS[c["severity"]] for c in failed),2))
-  state="Untrusted" if any(c["severity"]=="critical" for c in failed) else ("At Risk" if failed else "Healthy")
+  score,state,failed=calculate_trust(checks)
   with conn.transaction():
    eid=conn.execute("""insert into quality.evaluation_runs(batch_id,trust_score,trust_state,check_count,failed_count)
     values(%s,%s,%s,%s,%s) on conflict(batch_id) do update set trust_score=excluded.trust_score,
