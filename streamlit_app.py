@@ -24,6 +24,18 @@ with b:
   st.success(f"{r.json()['trust_state']} · {r.json()['trust_score']}/100") if r.ok else st.error(r.text)
  q=requests.get(f"{api}/quality/{batch_id}",timeout=10)
  if q.ok: st.dataframe(pd.DataFrame(q.json()),use_container_width=True)
+st.subheader("Sales breakdown")
+cat=requests.get(f"{api}/sales/category/{batch_id}",timeout=10)
+city=requests.get(f"{api}/sales/city/{batch_id}",timeout=10)
+x,y=st.columns(2)
+if cat.ok:
+ with x:
+  st.caption("Gross order value by category")
+  st.bar_chart(pd.DataFrame(cat.json()).set_index("category")["gross_order_value"])
+if city.ok:
+ with y:
+  st.caption("Gross order value by city")
+  st.bar_chart(pd.DataFrame(city.json()).set_index("city")["gross_order_value"])
 st.subheader("Incident centre")
 ir=requests.get(f"{api}/incidents",timeout=10)
 if ir.ok: st.dataframe(pd.DataFrame(ir.json()),use_container_width=True)
