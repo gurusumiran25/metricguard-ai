@@ -1,0 +1,26 @@
+version: 2
+models:
+  - name: fct_orders
+    columns:
+      - name: batch_id
+        tests: [not_null]
+      - name: order_id
+        tests: [not_null]
+  - name: fct_payments
+    columns:
+      - name: batch_id
+        tests: [not_null]
+      - name: payment_id
+        tests: [not_null]
+  - name: fct_refunds
+    columns:
+      - name: batch_id
+        tests: [not_null]
+      - name: refund_id
+        tests: [not_null]
+  - name: mart_daily_kpis
+    columns:
+      - name: batch_id
+        tests: [not_null, unique]
+      - name: business_date
+        tests: [not_null]
