@@ -1,0 +1,55 @@
+"""Offline Streamlit dashboard smoke test using deterministic API fixtures."""
+from streamlit.testing.v1 import AppTest
+
+
+class FakeResponse:
+    def __init__(self, payload, ok=True):
+        self._payload = payload
+        self.ok = ok
+
+    def json(self):
+        return self._payload
+
+
+def test_dashboard_renders_without_live_api(monkeypatch):
+    def fake_get(url, *args, **kwargs):
+        if url.endswith("/batches"):
+            return FakeResponse([{
+                "batch_id": 7,
+                "business_date": "2026-12-22",
+                "scenario": "clean",
+                "trust_score": 100,
+                "trust_state": "Healthy",
+            }])
+        if url.endswith("/kpis/7"):
+            return FakeResponse({
+                "net_revenue": 12500.50,
+                "orders_placed": 25,
+                "payment_failure_rate": 0.04,
+                "session_conversion_rate": 0.12,
+                "completed_orders": 23,
+            })
+        if url.endswith("/quality/7"):
+            return FakeResponse([])
+        if url.endswith("/sales/category/7"):
+            return FakeResponse([{
+                "category": "Electronics",
+                "gross_order_value": 12500.50,
+            }])
+        if url.endswith("/sales/city/7"):
+            return FakeResponse([{
+                "city": "Hyderabad",
+                "gross_order_value": 12500.50,
+            }])
+        if url.endswith("/incidents"):
+            return FakeResponse([])
+        raise AssertionError(f"Unexpected dashboard API request: {url}")
+
+    monkeypatch.setattr("requests.get", fake_get)
+    app = AppTest.from_file("streamlit_app.py").run()
+
+    assert not app.exception
+    assert any("MetricGuard AI" in item.value for item in app.title)
+    assert any("Governed KPI evidence" in item.value for item in app.subheader)
+    assert any("Sales breakdown" in item.value for item in app.subheader)
+    assert any("AI analytics copilot" in item.value for item in app.subheader)
