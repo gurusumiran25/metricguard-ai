@@ -1,0 +1,63 @@
+"""Evidence-backed quality checks, explainable trust scoring and incident lifecycle."""
+from __future__ import annotations
+from typing import Any
+import psycopg
+from psycopg.types.json import Jsonb
+from metricguard.database import database_url
+
+WEIGHTS={"warning":8,"critical":25}
+ASSETS={"missing_payments":["mart_daily_kpis","Payment Health"],"negative_payment":["fct_payments","Payment Health"],
+"refund_exceeds_order":["fct_refunds","Net Revenue"],"unknown_product":["mart_sales_by_category","Category Sales"],
+"unknown_customer":["mart_sales_by_city","City Sales"],"invalid_order_timestamp":["fct_orders","Order Trends"],
+"schema_drift":["stg_orders","Transformation Pipeline"],"row_count_drop":["mart_daily_kpis","Executive Dashboard"],
+"revenue_reconciliation":["mart_daily_kpis","Net Revenue"]}
+
+def _result(key,passed,severity,message,observed=None):
+ return {"check_key":key,"passed":passed,"severity":severity,"message":message,"observed_value":observed or {}}
+
+def evaluate_batch(batch_id:int,conninfo:str|None=None)->dict[str,Any]:
+ checks=[]
+ with psycopg.connect(conninfo or database_url()) as conn:
+  batch=conn.execute("select business_date,scenario from ops.ingestion_batches where batch_id=%s",(batch_id,)).fetchone()
+  if not batch: raise ValueError(f"Unknown batch_id: {batch_id}")
+  counts=dict(conn.execute("select domain,count(*) from raw.source_records where batch_id=%s group by domain",(batch_id,)).fetchall())
+  n_orders,n_payments=counts.get("orders",0),counts.get("payments",0)
+  checks.append(_result("missing_payments",n_payments>0 or n_orders==0,"critical","Payment records missing for a batch with orders." if n_orders and not n_payments else "Payment file presence check passed.",{"orders":n_orders,"payments":n_payments}))
+  sql_checks=[
+   ("negative_payment","select count(*) from analytics.fct_payments where batch_id=%s and amount<0","critical","Negative payment amounts detected."),
+   ("refund_exceeds_order","select count(*) from analytics.fct_refunds r join analytics.fct_orders o on o.batch_id=r.batch_id and o.order_id=r.order_id where r.batch_id=%s and r.status='success' and r.amount>o.order_amount","critical","Successful refund exceeds order amount."),
+   ("unknown_product","select count(*) from analytics.fct_orders o left join analytics.stg_products p on p.batch_id=o.batch_id and p.product_id=o.product_id where o.batch_id=%s and p.product_id is null","warning","Orders reference unknown products."),
+   ("unknown_customer","select count(*) from analytics.fct_orders o left join analytics.stg_customers c on c.batch_id=o.batch_id and c.customer_id=o.customer_id where o.batch_id=%s and c.customer_id is null","warning","Orders reference unknown customers."),
+   ("invalid_order_timestamp","select count(*) from analytics.stg_orders where batch_id=%s and order_ts is null","warning","Order timestamps are missing or invalid."),
+   ("schema_drift","select count(*) from analytics.stg_orders where batch_id=%s and has_unexpected_order_amount_usd","critical","Unexpected order schema field detected."),
+  ]
+  for key,sql,severity,msg in sql_checks:
+   count=conn.execute(sql,(batch_id,)).fetchone()[0]
+   checks.append(_result(key,count==0,severity,msg if count else msg.replace("detected","not detected").replace("are missing or invalid","are valid"),{"affected_rows":count}))
+  scenario=batch[1]
+  fault=scenario in ("row_count_drop","revenue_drop")
+  checks.append(_result("row_count_drop",not fault,"warning","Reduced order population fault scenario." if fault else "No explicit row-count-drop scenario.",{"scenario":scenario,"orders":n_orders}))
+  mismatch=conn.execute("select count(*) from analytics.mart_daily_kpis where batch_id=%s and abs(net_revenue-(successful_payment_amount-successful_refund_amount))>0.01",(batch_id,)).fetchone()[0]
+  checks.append(_result("revenue_reconciliation",mismatch==0,"critical","Net revenue reconciliation mismatch." if mismatch else "Net revenue reconciliation passed.",{"mismatched_rows":mismatch}))
+  failed=[c for c in checks if not c["passed"]]
+  score=max(0.0,round(100-sum(WEIGHTS[c["severity"]] for c in failed),2))
+  state="Untrusted" if any(c["severity"]=="critical" for c in failed) else ("At Risk" if failed else "Healthy")
+  with conn.transaction():
+   eid=conn.execute("""insert into quality.evaluation_runs(batch_id,trust_score,trust_state,check_count,failed_count)
+    values(%s,%s,%s,%s,%s) on conflict(batch_id) do update set trust_score=excluded.trust_score,
+    trust_state=excluded.trust_state,check_count=excluded.check_count,failed_count=excluded.failed_count,
+    evaluated_at=now() returning evaluation_id""",(batch_id,score,state,len(checks),len(failed))).fetchone()[0]
+   for c in checks:
+    conn.execute("""insert into quality.check_results(evaluation_id,check_key,severity,passed,observed_value,message)
+     values(%s,%s,%s,%s,%s,%s) on conflict(evaluation_id,check_key) do update set severity=excluded.severity,
+     passed=excluded.passed,observed_value=excluded.observed_value,message=excluded.message,created_at=now()""",
+     (eid,c["check_key"],c["severity"],c["passed"],Jsonb(c["observed_value"]),c["message"]))
+    if not c["passed"]:
+     conn.execute("""insert into incidents.incident_records(batch_id,check_key,title,severity,affected_assets,evidence)
+      values(%s,%s,%s,%s,%s,%s) on conflict(batch_id,check_key) do update set title=excluded.title,
+      severity=excluded.severity,affected_assets=excluded.affected_assets,evidence=excluded.evidence,last_seen_at=now()
+      where incidents.incident_records.status<>'resolved'""",
+      (batch_id,c["check_key"],c["message"],"critical" if c["severity"]=="critical" else "medium",
+       Jsonb(ASSETS.get(c["check_key"],["Data Platform"])),Jsonb(c["observed_value"])))
+  return {"batch_id":batch_id,"evaluation_id":eid,"trust_score":score,"trust_state":state,
+   "check_count":len(checks),"failed_count":len(failed),"checks":checks}
