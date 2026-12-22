@@ -73,7 +73,9 @@ def generate_batch(business_date: date, scenario: Scenario | str = Scenario.CLEA
     elif scenario == Scenario.RECONCILIATION_MISMATCH and payments:
         payments[0]["amount"] = str(Decimal(payments[0]["amount"])+Decimal("999.00"))
     elif scenario == Scenario.MISSING_PAYMENT_FILE: payments = []
-    elif scenario == Scenario.LATE_BATCH: fault_meta = {"late_by_hours": 18}\n    elif scenario == Scenario.CHANGED_KPI_DEFINITION: fault_meta = {"kpi_definition_version": "unapproved-v2"}\n    elif scenario == Scenario.INFLATED_JOIN: fault_meta = {"join_cardinality_fault": True}
+    elif scenario == Scenario.LATE_BATCH: fault_meta = {"late_by_hours": 18}
+    elif scenario == Scenario.CHANGED_KPI_DEFINITION: fault_meta = {"kpi_definition_version": "unapproved-v2"}
+    elif scenario == Scenario.INFLATED_JOIN: fault_meta = {"join_cardinality_fault": True}
     batch = {"batch": identity.model_dump(mode="json"), "products": products, "customers": customers,
              "orders": orders, "payments": payments, "refunds": refunds, "web_events": events,
              "metadata": {"synthetic": True, **fault_meta}}
