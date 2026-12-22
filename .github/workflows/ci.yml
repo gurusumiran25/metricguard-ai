@@ -71,6 +71,13 @@ jobs:
         run: dbt build --project-dir analytics/dbt --profiles-dir analytics/dbt
       - name: Exercise clean and fault-injection scenarios
         run: python scripts/run_fault_scenarios.py
+      - name: Archive fault evaluation results
+        uses: actions/upload-artifact@v4
+        with:
+          name: metricguard-fault-evaluation
+          path: artifacts/fault_evaluation.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Evaluate quality and smoke-test API
         run: |
           python - <<'PY'
