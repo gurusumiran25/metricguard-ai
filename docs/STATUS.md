@@ -75,4 +75,15 @@ No feature, automation, performance or detection metric is described as working 
 - Added .env.example, Power BI connection/report guidance, category/city API endpoints, sales charts and incident lifecycle controls in Streamlit.
 
 - Added Docker Compose services for PostgreSQL, FastAPI, Streamlit and Dagster, plus a Dockerfile and .env.example. Compose configuration validation is now part of CI.
-- Added CI checks for copilot evidence fallback, sales endpoint and incident acknowledgement/resolution; these newest assertions await their run result.
+- GitHub Actions run #83 passed the copilot evidence-fallback test, category-sales API, incident creation, acknowledgement and resolution lifecycle. Python compile and Docker Compose configuration checks also passed.
+
+## Phase completion assessment (2026-12-22)
+- Phase 1: implemented and covered by unit tests.
+- Phase 2: PostgreSQL schema, transactional ingestion and idempotency verified in CI.
+- Phase 3: dbt staging, Gold marts and 22 data tests verified in CI.
+- Phase 4: trust scoring and 14 fault scenarios verified in CI; clean baseline scored 100/100.
+- Phase 5: incident persistence, evidence and lifecycle endpoints verified in CI.
+- Phase 6: Streamlit dashboard and sales/incident views implemented; Compose configuration checked. Full browser-level visual review and hosted deployment remain pending.
+- Phase 7: evidence-grounded copilot and deterministic fallback verified. Live OpenAI response requires a user-provided API key and has not been tested with credentials.
+- Phase 8: Dagster pipeline, 08:07 Asia/Kolkata schedule, retries, date-scoped backfill and optional webhook are implemented. Dagster definitions import successfully; a persistent deployed daemon/schedule activation and actual scheduled run remain pending.
+- Final Docker image build is being added to the CI gate; Power BI report authoring/publishing and portfolio release assets remain pending.
