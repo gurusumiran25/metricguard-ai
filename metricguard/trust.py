@@ -24,7 +24,7 @@ def calculate_trust(checks:list[dict[str,Any]])->tuple[float,str,list[dict[str,A
 def evaluate_batch(batch_id:int,conninfo:str|None=None)->dict[str,Any]:
  checks=[]
  with psycopg.connect(conninfo or database_url()) as conn:
-  batch=conn.execute("select business_date,scenario from ops.ingestion_batches where batch_id=%s",(batch_id,)).fetchone()
+  batch=conn.execute("select business_date,scenario,metadata from ops.ingestion_batches where batch_id=%s",(batch_id,)).fetchone()
   if not batch: raise ValueError(f"Unknown batch_id: {batch_id}")
   counts=dict(conn.execute("select domain,count(*) from raw.source_records where batch_id=%s group by domain",(batch_id,)).fetchall())
   n_orders,n_payments=counts.get("orders",0),counts.get("payments",0)
@@ -44,8 +44,15 @@ def evaluate_batch(batch_id:int,conninfo:str|None=None)->dict[str,Any]:
    count=conn.execute(sql,(batch_id,)).fetchone()[0]
    checks.append(_result(key,count==0,severity,msg if count else msg.replace("detected","not detected").replace("are missing or invalid","are valid"),{"affected_rows":count}))
   scenario=batch[1]
+  metadata=batch[2] or {}
   fault=scenario in ("row_count_drop","revenue_drop")
   checks.append(_result("row_count_drop",not fault,"warning","Reduced order population fault scenario." if fault else "No explicit row-count-drop scenario.",{"scenario":scenario,"orders":n_orders}))
+  late_hours=int(metadata.get("late_by_hours",0))
+  checks.append(_result("late_batch",late_hours<=8,"warning","Batch exceeded the 8-hour freshness threshold." if late_hours>8 else "Batch freshness threshold passed.",{"late_by_hours":late_hours,"threshold_hours":8}))
+  kpi_version=metadata.get("kpi_definition_version","v1")
+  checks.append(_result("changed_kpi_definition",kpi_version=="v1","critical","Unapproved KPI definition version detected." if kpi_version!="v1" else "KPI definition version is approved.",{"version":kpi_version}))
+  join_fault=bool(metadata.get("join_cardinality_fault",False))
+  checks.append(_result("inflated_join",not join_fault,"critical","Synthetic join-cardinality fault marker detected." if join_fault else "No synthetic join-cardinality fault marker.",{"fault_marker":join_fault}))
   mismatch=conn.execute("select count(*) from analytics_gold.mart_daily_kpis where batch_id=%s and abs(net_revenue-(successful_payment_amount-successful_refund_amount))>0.01",(batch_id,)).fetchone()[0]
   checks.append(_result("revenue_reconciliation",mismatch==0,"critical","Net revenue reconciliation mismatch." if mismatch else "Net revenue reconciliation passed.",{"mismatched_rows":mismatch}))
   failed=[c for c in checks if not c["passed"]]
