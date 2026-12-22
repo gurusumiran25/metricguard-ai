@@ -27,6 +27,22 @@ def require_api_token(credentials: HTTPAuthorizationCredentials | None = Depends
             detail="A valid bearer token is required.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+def require_admin_token(credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)) -> None:
+    """Require a separate admin credential for state-changing operations."""
+    expected = os.getenv("METRICGUARD_ADMIN_TOKEN", "").strip()
+    if not expected:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Admin authorization is not configured.",
+        )
+    supplied = credentials.credentials if credentials and credentials.scheme.lower() == "bearer" else ""
+    if not supplied or not secrets.compare_digest(supplied, expected):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN if supplied else status.HTTP_401_UNAUTHORIZED,
+            detail="An admin bearer token is required.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
 def query(sql:str,params:tuple=())->list[dict[str,Any]]:
  with psycopg.connect(database_url(),row_factory=psycopg.rows.dict_row) as conn:
   return [dict(r) for r in conn.execute(sql,params).fetchall()]
@@ -59,7 +75,7 @@ def quality(batch_id:int):
  left join quality.check_results c using(evaluation_id) where e.batch_id=%s order by c.check_id""",(batch_id,))
  if not rows: raise HTTPException(404,"Quality evaluation not found.")
  return rows
-@app.post("/quality/{batch_id}/evaluate", dependencies=[Depends(require_api_token)])
+@app.post("/quality/{batch_id}/evaluate", dependencies=[Depends(require_admin_token)])
 def run_quality(batch_id:int):
  try: return evaluate_batch(batch_id)
  except ValueError as exc: raise HTTPException(404,str(exc)) from exc
@@ -69,12 +85,12 @@ def incidents(status:str|None=None,limit:int=100):
  sql="select * from incidents.incident_records"; params=()
  if status: sql+=" where status=%s"; params=(status,)
  return query(sql+" order by last_seen_at desc limit %s",params+(max(1,min(limit,300)),))
-@app.post("/incidents/{incident_id}/acknowledge", dependencies=[Depends(require_api_token)])
+@app.post("/incidents/{incident_id}/acknowledge", dependencies=[Depends(require_admin_token)])
 def acknowledge(incident_id:int):
  rows=query("update incidents.incident_records set status='acknowledged' where incident_id=%s and status='open' returning *",(incident_id,))
  if not rows: raise HTTPException(404,"Open incident not found.")
  return rows[0]
-@app.post("/incidents/{incident_id}/resolve", dependencies=[Depends(require_api_token)])
+@app.post("/incidents/{incident_id}/resolve", dependencies=[Depends(require_admin_token)])
 def resolve(incident_id:int):
  rows=query("update incidents.incident_records set status='resolved',resolved_at=now() where incident_id=%s and status<>'resolved' returning *",(incident_id,))
  if not rows: raise HTTPException(404,"Unresolved incident not found.")
