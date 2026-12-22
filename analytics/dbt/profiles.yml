@@ -1,0 +1,12 @@
+metricguard_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('METRICGUARD_DB_HOST', 'localhost') }}"
+      user: "{{ env_var('METRICGUARD_DB_USER', 'metricguard') }}"
+      password: "{{ env_var('METRICGUARD_DB_PASSWORD', 'metricguard_local_dev') }}"
+      port: "{{ env_var('METRICGUARD_DB_PORT', '5432') | int }}"
+      dbname: "{{ env_var('METRICGUARD_DB_NAME', 'metricguard') }}"
+      schema: analytics
+      threads: 4
