@@ -24,12 +24,12 @@ def evaluate_batch(batch_id:int,conninfo:str|None=None)->dict[str,Any]:
   n_orders,n_payments=counts.get("orders",0),counts.get("payments",0)
   checks.append(_result("missing_payments",n_payments>0 or n_orders==0,"critical","Payment records missing for a batch with orders." if n_orders and not n_payments else "Payment file presence check passed.",{"orders":n_orders,"payments":n_payments}))
   sql_checks=[
-   ("negative_payment","select count(*) from analytics.fct_payments where batch_id=%s and amount<0","critical","Negative payment amounts detected."),
-   ("refund_exceeds_order","select count(*) from analytics.fct_refunds r join analytics.fct_orders o on o.batch_id=r.batch_id and o.order_id=r.order_id where r.batch_id=%s and r.status='success' and r.amount>o.order_amount","critical","Successful refund exceeds order amount."),
-   ("unknown_product","select count(*) from analytics.fct_orders o left join analytics.stg_products p on p.batch_id=o.batch_id and p.product_id=o.product_id where o.batch_id=%s and p.product_id is null","warning","Orders reference unknown products."),
-   ("unknown_customer","select count(*) from analytics.fct_orders o left join analytics.stg_customers c on c.batch_id=o.batch_id and c.customer_id=o.customer_id where o.batch_id=%s and c.customer_id is null","warning","Orders reference unknown customers."),
-   ("invalid_order_timestamp","select count(*) from analytics.stg_orders where batch_id=%s and order_ts is null","warning","Order timestamps are missing or invalid."),
-   ("schema_drift","select count(*) from analytics.stg_orders where batch_id=%s and has_unexpected_order_amount_usd","critical","Unexpected order schema field detected."),
+   ("negative_payment","select count(*) from analytics_gold.fct_payments where batch_id=%s and amount<0","critical","Negative payment amounts detected."),
+   ("refund_exceeds_order","select count(*) from analytics_gold.fct_refunds r join analytics_gold.fct_orders o on o.batch_id=r.batch_id and o.order_id=r.order_id where r.batch_id=%s and r.status='success' and r.amount>o.order_amount","critical","Successful refund exceeds order amount."),
+   ("unknown_product","select count(*) from analytics_gold.fct_orders o left join analytics_staging.stg_products p on p.batch_id=o.batch_id and p.product_id=o.product_id where o.batch_id=%s and p.product_id is null","warning","Orders reference unknown products."),
+   ("unknown_customer","select count(*) from analytics_gold.fct_orders o left join analytics_staging.stg_customers c on c.batch_id=o.batch_id and c.customer_id=o.customer_id where o.batch_id=%s and c.customer_id is null","warning","Orders reference unknown customers."),
+   ("invalid_order_timestamp","select count(*) from analytics_staging.stg_orders where batch_id=%s and order_ts is null","warning","Order timestamps are missing or invalid."),
+   ("schema_drift","select count(*) from analytics_staging.stg_orders where batch_id=%s and has_unexpected_order_amount_usd","critical","Unexpected order schema field detected."),
   ]
   for key,sql,severity,msg in sql_checks:
    count=conn.execute(sql,(batch_id,)).fetchone()[0]
@@ -37,7 +37,7 @@ def evaluate_batch(batch_id:int,conninfo:str|None=None)->dict[str,Any]:
   scenario=batch[1]
   fault=scenario in ("row_count_drop","revenue_drop")
   checks.append(_result("row_count_drop",not fault,"warning","Reduced order population fault scenario." if fault else "No explicit row-count-drop scenario.",{"scenario":scenario,"orders":n_orders}))
-  mismatch=conn.execute("select count(*) from analytics.mart_daily_kpis where batch_id=%s and abs(net_revenue-(successful_payment_amount-successful_refund_amount))>0.01",(batch_id,)).fetchone()[0]
+  mismatch=conn.execute("select count(*) from analytics_gold.mart_daily_kpis where batch_id=%s and abs(net_revenue-(successful_payment_amount-successful_refund_amount))>0.01",(batch_id,)).fetchone()[0]
   checks.append(_result("revenue_reconciliation",mismatch==0,"critical","Net revenue reconciliation mismatch." if mismatch else "Net revenue reconciliation passed.",{"mismatched_rows":mismatch}))
   failed=[c for c in checks if not c["passed"]]
   score=max(0.0,round(100-sum(WEIGHTS[c["severity"]] for c in failed),2))
