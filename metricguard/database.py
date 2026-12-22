@@ -98,11 +98,12 @@ def ingest_batch(batch: dict[str, Any], conninfo: str | None = None) -> dict[str
                     for row in batch[domain]
                 ]
                 if records:
-                    conn.executemany(
-                        """INSERT INTO raw.source_records(batch_id,domain,record_id,payload)
-                           VALUES (%s,%s,%s,%s)""",
-                        records,
-                    )
+                    with conn.cursor() as cursor:
+                        cursor.executemany(
+                            """INSERT INTO raw.source_records(batch_id,domain,record_id,payload)
+                               VALUES (%s,%s,%s,%s)""",
+                            records,
+                        )
     return {"status": status, "batch_id": batch_id, "row_counts": counts}
 
 
