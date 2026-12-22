@@ -12,6 +12,10 @@ class FakeResponse:
     def json(self):
         return self._payload
 
+    def raise_for_status(self):
+        if not self.ok:
+            raise AssertionError("Unexpected unsuccessful fixture response")
+
 
 def test_dashboard_renders_without_live_api(monkeypatch):
     def fake_get(url, *args, **kwargs):
@@ -53,6 +57,9 @@ def test_dashboard_renders_without_live_api(monkeypatch):
 
     assert not app.exception
     assert any("MetricGuard AI" in item.value for item in app.title)
+    assert any("Executive overview" in item.value for item in app.subheader)
     assert any("Governed KPI evidence" in item.value for item in app.subheader)
     assert any("Sales breakdown" in item.value for item in app.subheader)
+    assert any("Quality and trust" in item.value for item in app.subheader)
+    assert any("Incident centre" in item.value for item in app.subheader)
     assert any("AI analytics copilot" in item.value for item in app.subheader)
