@@ -1,0 +1,38 @@
+version: 2
+models:
+  - name: stg_products
+    columns:
+      - name: batch_id
+        tests: [not_null]
+      - name: product_id
+        tests: [not_null]
+  - name: stg_customers
+    columns:
+      - name: batch_id
+        tests: [not_null]
+      - name: customer_id
+        tests: [not_null]
+  - name: stg_orders
+    columns:
+      - name: batch_id
+        tests: [not_null]
+      - name: order_id
+        tests: [not_null]
+  - name: stg_payments
+    columns:
+      - name: batch_id
+        tests: [not_null]
+      - name: payment_id
+        tests: [not_null]
+  - name: stg_refunds
+    columns:
+      - name: batch_id
+        tests: [not_null]
+      - name: refund_id
+        tests: [not_null]
+  - name: stg_web_events
+    columns:
+      - name: batch_id
+        tests: [not_null]
+      - name: event_id
+        tests: [not_null]
