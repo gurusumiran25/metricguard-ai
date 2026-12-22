@@ -1,4 +1,6 @@
 """Offline Streamlit dashboard smoke test using deterministic API fixtures."""
+from pathlib import Path
+
 from streamlit.testing.v1 import AppTest
 
 
@@ -46,7 +48,8 @@ def test_dashboard_renders_without_live_api(monkeypatch):
         raise AssertionError(f"Unexpected dashboard API request: {url}")
 
     monkeypatch.setattr("requests.get", fake_get)
-    app = AppTest.from_file("streamlit_app.py").run()
+    app_path = Path(__file__).resolve().parents[1] / "streamlit_app.py"
+    app = AppTest.from_file(app_path).run()
 
     assert not app.exception
     assert any("MetricGuard AI" in item.value for item in app.title)
