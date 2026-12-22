@@ -24,7 +24,7 @@ def batches(limit:int=30):
  from ops.ingestion_batches b left join quality.evaluation_runs q using(batch_id) order by b.loaded_at desc limit %s""",(max(1,min(limit,200)),))
 @app.get("/kpis/{batch_id}")
 def kpis(batch_id:int):
- rows=query("select * from analytics.mart_daily_kpis where batch_id=%s",(batch_id,))
+ rows=query("select * from analytics_gold.mart_daily_kpis where batch_id=%s",(batch_id,))
  if not rows: raise HTTPException(404,"KPI mart missing; run dbt build.")
  return rows[0]
 @app.get("/quality/{batch_id}")
@@ -60,7 +60,7 @@ def copilot_ask(req:AskRequest):
  from ops.ingestion_batches b left join quality.evaluation_runs q using(batch_id)
  where (%s is null or b.batch_id=%s) order by b.loaded_at desc limit 1""",(req.batch_id,req.batch_id))
  if not batches: raise HTTPException(404,"No ingested batch available.")
- b=batches[0]; km=query("select * from analytics.mart_daily_kpis where batch_id=%s",(b["batch_id"],))
+ b=batches[0]; km=query("select * from analytics_gold.mart_daily_kpis where batch_id=%s",(b["batch_id"],))
  checks=query("""select c.check_key,c.severity,c.passed,c.message,c.observed_value from quality.check_results c
  join quality.evaluation_runs e using(evaluation_id) where e.batch_id=%s""",(b["batch_id"],))
  evidence={"batch":b,"kpis":km[0] if km else None,"checks":checks}
