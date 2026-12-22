@@ -1,3 +1,4 @@
 pydantic>=2.7,<3
 psycopg[binary]>=3.2,<4
+dbt-postgres>=1.9,<2
 pytest>=8,<9
