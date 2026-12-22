@@ -2,7 +2,7 @@
 
 ## API authentication
 
-All data, KPI, quality, incident and copilot routes require an HTTP Bearer token. The only unauthenticated application route is `GET /health`, which is used by container health checks and reveals service availability only.
+All data, KPI, quality-read and copilot routes require the read-only `METRICGUARD_API_TOKEN` Bearer credential. State-changing quality evaluation and incident acknowledgement/resolution routes require the separate `METRICGUARD_ADMIN_TOKEN` credential. The only unauthenticated application route is `GET /health`, used by container health checks.
 
 Configure `METRICGUARD_API_TOKEN` as a long, randomly generated secret in the runtime environment. The Streamlit dashboard forwards the token to FastAPI using the Authorization header. Do not put the token in source control, screenshots, URLs, browser-visible query strings or logs.
 
@@ -16,7 +16,7 @@ The Compose file fails closed if the API token is missing. GitHub Actions uses a
 
 ## Authorization boundary
 
-The current model is a single shared bearer secret. It authenticates callers but does not provide individual identities, roles, tenant isolation, token rotation, or per-user audit trails. Do not represent this as enterprise RBAC.
+The current model uses two shared bearer secrets: a read credential and an admin credential for state-changing operations. This enforces a basic read/admin boundary but does not provide individual identities, tenant isolation, per-user audit trails, fine-grained roles, or automated token rotation. Do not represent this as enterprise RBAC.
 
 ## Before public deployment
 
