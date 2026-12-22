@@ -47,6 +47,7 @@ jobs:
         run: |
           python -m compileall -q metricguard streamlit_app.py scripts
           docker compose config --quiet
+          docker build -t metricguard-ci .
       - name: Generate deterministic clean batch
         run: python -m metricguard generate --date 2026-12-22 --scenario clean --seed 42 --sessions 120 --output data/generated
       - name: Verify PostgreSQL schema
