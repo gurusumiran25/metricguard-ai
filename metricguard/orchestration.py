@@ -1,5 +1,5 @@
 """Dagster daily generate → ingest → dbt → trust pipeline."""
-from datetime import date
+from datetime import datetime\nfrom zoneinfo import ZoneInfo
 import os,subprocess
 from pathlib import Path
 from dagster import Definitions,ScheduleDefinition,job,op
@@ -8,7 +8,7 @@ from metricguard.database import ingest_batch
 from metricguard.trust import evaluate_batch
 @op
 def generate_daily_batch(context):
- batch=generate_batch(date.today(),"clean",seed=int(os.getenv("METRICGUARD_SEED","42")),sessions=120)
+ batch=generate_batch(datetime.now(ZoneInfo("Asia/Kolkata")).date(),"clean",seed=int(os.getenv("METRICGUARD_SEED","42")),sessions=120)
  context.log.info(f"Generated {len(batch['orders'])} orders for {date.today()}")
  return batch
 @op
