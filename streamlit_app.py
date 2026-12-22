@@ -8,16 +8,19 @@ import streamlit as st
 st.set_page_config(page_title="MetricGuard AI", page_icon="🛡️", layout="wide")
 API = os.getenv("METRICGUARD_API_URL", "http://localhost:8000")
 API_TOKEN = os.getenv("METRICGUARD_API_TOKEN", "").strip()
+ADMIN_TOKEN = os.getenv("METRICGUARD_ADMIN_TOKEN", "").strip()
 
 
-def api_headers():
-    if not API_TOKEN:
-        raise RuntimeError("METRICGUARD_API_TOKEN is not configured for the dashboard.")
-    return {"Authorization": f"Bearer {API_TOKEN}"}
+def api_headers(admin=False):
+    token = ADMIN_TOKEN if admin else API_TOKEN
+    variable = "METRICGUARD_ADMIN_TOKEN" if admin else "METRICGUARD_API_TOKEN"
+    if not token:
+        raise RuntimeError(f"{variable} is not configured for the dashboard.")
+    return {"Authorization": f"Bearer {token}"}
 
 
 def api_get(path, timeout=10):
-    response = requests.get(f"{API}{path}", headers=api_headers(), timeout=timeout)
+    response = requests.get(f"{API}{path}", headers=api_headers(admin=True), timeout=timeout)
     response.raise_for_status()
     return response.json()
 
