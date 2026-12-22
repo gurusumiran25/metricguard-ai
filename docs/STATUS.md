@@ -108,6 +108,20 @@ Remaining release work is outside the scope of this CI run: browser-level visual
 - Run #96 completed PostgreSQL initialization, pytest, API/Dagster imports, Python compilation, Compose validation, Docker image build, deterministic generation, transactional/idempotent ingestion, dbt build/tests, clean/fault-injection scenarios, and API/coplan/incident smoke checks. The Streamlit smoke test is included in the pytest step.
 - Run #95 failed on the preceding dashboard-only commit before the updated test fixture was included; run #96 on the updated commit is the authoritative verification for the current dashboard change.
 
+## Fault evaluation artifact verified (2026-12-22)
+
+- GitHub Actions runs #98, #99, #100, #101 and #102 all completed successfully.
+- Run #100 archived the `metricguard-fault-evaluation` artifact (artifact ID 17567656839).
+- Downloaded and inspected `fault_evaluation.json`: clean baseline Healthy, trust score 100/100, zero failed checks; 14 of 14 seeded fault scenarios detected; duplicate-order ingestion rejected.
+- The observed 100% is limited to the 14 deterministic seeded scenarios and their expected check keys. It is not a measured production detection rate, precision/recall, false-positive rate or latency benchmark.
+- CI artifact retention is 30 days. [Run #100](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51107352638).
+
+## Security / deployment gate
+
+- The current API exposes incident mutation endpoints without authentication. It is suitable only for the controlled local demo as currently configured.
+- Do not publish this API or dashboard to the public internet until authentication/authorization, HTTPS, rate limiting, secret management, network isolation and operational monitoring are implemented and tested.
+- PostgreSQL and Dagster control UI must remain private. The Compose stack is not a production deployment.
+
 ## Current phase and remaining release gates
 
 The roadmap contains **eight phases**, not nine. Phases 1–7 are implemented, with their CI-covered paths verified. **Phase 8 — Automation, evaluation and portfolio release — remains in progress**; it is not complete merely because the core code and CI workflow pass.
