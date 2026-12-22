@@ -107,7 +107,17 @@ Use the GitHub Actions history as the source of truth:
 
 A seeded fault-suite detection percentage is a test-suite result, not a production detection rate. The project has not yet measured false positives, detection latency, recovery time, throughput or production availability.
 
-## 9. Remaining acceptance gates
+## 9. Verified fault evaluation and security boundary
+
+The CI artifact from run #100 was downloaded and inspected:
+- Clean baseline: Healthy, trust score 100/100, zero failed checks.
+- Seeded fault scenarios: 14 tested, 14 expected check keys detected (100% within this deterministic test set).
+- Duplicate-order ingestion was rejected.
+- This result does not establish production precision/recall, false-positive rate, detection latency, throughput or reliability.
+
+The current API includes incident state-changing endpoints without an authentication layer. Treat the API/dashboard as local-demo-only until access control, HTTPS, rate limiting, secret handling, private database/orchestration networking and monitoring are added and verified.
+
+## 10. Remaining acceptance gates## 9. Remaining acceptance gates
 
 1. Complete the latest CI run and download/inspect the archived fault-evaluation JSON.
 2. Start the complete Docker Compose stack and visually inspect all Streamlit pages in a browser.
