@@ -1,0 +1,81 @@
+"""Read-only analytics API and evidence-grounded copilot."""
+from __future__ import annotations
+import os
+from typing import Any
+import psycopg
+from fastapi import FastAPI,HTTPException
+from pydantic import BaseModel,Field
+from metricguard.database import database_url
+from metricguard.trust import evaluate_batch
+app=FastAPI(title="MetricGuard AI API",version="0.2.0",description="Governed KPI, quality, incident and copilot API.")
+def query(sql:str,params:tuple=())->list[dict[str,Any]]:
+ with psycopg.connect(database_url(),row_factory=psycopg.rows.dict_row) as conn:
+  return [dict(r) for r in conn.execute(sql,params).fetchall()]
+class AskRequest(BaseModel):
+ question:str=Field(min_length=3,max_length=1200)
+ batch_id:int|None=None
+@app.get("/health")
+def health():
+ try: query("select 1"); return {"status":"healthy","service":"metricguard-api"}
+ except Exception as exc: raise HTTPException(503,"Database unavailable") from exc
+@app.get("/batches")
+def batches(limit:int=30):
+ return query("""select b.batch_id,b.business_date,b.scenario,b.status,b.loaded_at,q.trust_score,q.trust_state,q.failed_count
+ from ops.ingestion_batches b left join quality.evaluation_runs q using(batch_id) order by b.loaded_at desc limit %s""",(max(1,min(limit,200)),))
+@app.get("/kpis/{batch_id}")
+def kpis(batch_id:int):
+ rows=query("select * from analytics.mart_daily_kpis where batch_id=%s",(batch_id,))
+ if not rows: raise HTTPException(404,"KPI mart missing; run dbt build.")
+ return rows[0]
+@app.get("/quality/{batch_id}")
+def quality(batch_id:int):
+ rows=query("""select e.evaluation_id,e.trust_score,e.trust_state,e.check_count,e.failed_count,e.evaluated_at,
+ c.check_key,c.severity,c.passed,c.observed_value,c.message from quality.evaluation_runs e
+ left join quality.check_results c using(evaluation_id) where e.batch_id=%s order by c.check_id""",(batch_id,))
+ if not rows: raise HTTPException(404,"Quality evaluation not found.")
+ return rows
+@app.post("/quality/{batch_id}/evaluate")
+def run_quality(batch_id:int):
+ try: return evaluate_batch(batch_id)
+ except ValueError as exc: raise HTTPException(404,str(exc)) from exc
+@app.get("/incidents")
+def incidents(status:str|None=None,limit:int=100):
+ if status and status not in {"open","acknowledged","resolved"}: raise HTTPException(400,"Invalid status.")
+ sql="select * from incidents.incident_records"; params=()
+ if status: sql+=" where status=%s"; params=(status,)
+ return query(sql+" order by last_seen_at desc limit %s",params+(max(1,min(limit,300)),))
+@app.post("/incidents/{incident_id}/acknowledge")
+def acknowledge(incident_id:int):
+ rows=query("update incidents.incident_records set status='acknowledged' where incident_id=%s and status='open' returning *",(incident_id,))
+ if not rows: raise HTTPException(404,"Open incident not found.")
+ return rows[0]
+@app.post("/incidents/{incident_id}/resolve")
+def resolve(incident_id:int):
+ rows=query("update incidents.incident_records set status='resolved',resolved_at=now() where incident_id=%s and status<>'resolved' returning *",(incident_id,))
+ if not rows: raise HTTPException(404,"Unresolved incident not found.")
+ return rows[0]
+@app.post("/copilot/ask")
+def copilot_ask(req:AskRequest):
+ batches=query("""select b.batch_id,b.business_date,b.scenario,b.loaded_at,q.trust_score,q.trust_state,q.failed_count
+ from ops.ingestion_batches b left join quality.evaluation_runs q using(batch_id)
+ where (%s is null or b.batch_id=%s) order by b.loaded_at desc limit 1""",(req.batch_id,req.batch_id))
+ if not batches: raise HTTPException(404,"No ingested batch available.")
+ b=batches[0]; km=query("select * from analytics.mart_daily_kpis where batch_id=%s",(b["batch_id"],))
+ checks=query("""select c.check_key,c.severity,c.passed,c.message,c.observed_value from quality.check_results c
+ join quality.evaluation_runs e using(evaluation_id) where e.batch_id=%s""",(b["batch_id"],))
+ evidence={"batch":b,"kpis":km[0] if km else None,"checks":checks}
+ failed=[x for x in checks if not x["passed"]]
+ if os.getenv("OPENAI_API_KEY"):
+  try:
+   from openai import OpenAI
+   response=OpenAI().responses.create(model=os.getenv("METRICGUARD_AI_MODEL","gpt-4.1-mini"),
+    instructions="Answer only from supplied JSON evidence. Never invent metrics. State batch date, trust state and refresh timestamp. Flag missing or untrusted data. Never generate or execute SQL.",
+    input=f"Question: {req.question}\nEvidence: {evidence}")
+   answer=response.output_text; provider="openai"
+  except Exception as exc: answer=f"AI provider unavailable ({type(exc).__name__}). Evidence: {evidence}"; provider="evidence-fallback"
+ else:
+  answer=(f"Batch {b['batch_id']} dated {b['business_date']} ({b['scenario']}). Trust: {b.get('trust_state') or 'not evaluated'} "
+   f"(score {b.get('trust_score')}). Failed checks: {len(failed)}. KPI evidence: {km[0] if km else 'not built'}. "
+   "Set OPENAI_API_KEY to enable natural-language model responses.")
+  provider="evidence-fallback"
+ return {"answer":answer,"provider":provider,"evidence":evidence}
