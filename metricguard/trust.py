@@ -9,7 +9,7 @@ WEIGHTS={"warning":8,"critical":25}
 ASSETS={"missing_payments":["mart_daily_kpis","Payment Health"],"negative_payment":["fct_payments","Payment Health"],
 "refund_exceeds_order":["fct_refunds","Net Revenue"],"unknown_product":["mart_sales_by_category","Category Sales"],
 "unknown_customer":["mart_sales_by_city","City Sales"],"invalid_order_timestamp":["fct_orders","Order Trends"],
-"schema_drift":["stg_orders","Transformation Pipeline"],"row_count_drop":["mart_daily_kpis","Executive Dashboard"],
+"schema_drift":["stg_orders","Transformation Pipeline"],"unexpected_category":["stg_products","Category Sales"],"row_count_drop":["mart_daily_kpis","Executive Dashboard"],
 "revenue_reconciliation":["mart_daily_kpis","Net Revenue"],"payment_order_reconciliation":["fct_payments","fct_orders","Payment Reconciliation"]}
 
 def _result(key,passed,severity,message,observed=None):
@@ -39,6 +39,7 @@ def evaluate_batch(batch_id:int,conninfo:str|None=None)->dict[str,Any]:
    ("unknown_customer","select count(*) from analytics_gold.fct_orders o left join analytics_staging.stg_customers c on c.batch_id=o.batch_id and c.customer_id=o.customer_id where o.batch_id=%s and c.customer_id is null","warning","Orders reference unknown customers."),
    ("invalid_order_timestamp","select count(*) from analytics_staging.stg_orders where batch_id=%s and order_ts is null","warning","Order timestamps are missing or invalid."),
    ("schema_drift","select count(*) from analytics_staging.stg_orders where batch_id=%s and has_unexpected_order_amount_usd","critical","Unexpected order schema field detected."),
+   ("unexpected_category","select count(*) from analytics_staging.stg_products where batch_id=%s and category not in ('Electronics','Home','Fashion','Beauty')","warning","Unapproved product category detected."),
   ]
   for key,sql,severity,msg in sql_checks:
    count=conn.execute(sql,(batch_id,)).fetchone()[0]
