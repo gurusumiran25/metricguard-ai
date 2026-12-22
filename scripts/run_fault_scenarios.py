@@ -4,6 +4,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from metricguard.database import IngestionError, ingest_batch
 from metricguard.generator import generate_batch
 from metricguard.trust import evaluate_batch
