@@ -39,3 +39,34 @@
 
 ## Reporting policy
 No feature, automation, performance or detection metric is described as working until it has been executed and verified.
+
+
+## Session 04 — Phases 4–8 implementation foundation
+- Added trust and incident persistence schemas in sql/002_trust_incident_schema.sql and included the migration in fresh Docker Compose initialisation.
+- Added a rule-based quality evaluator with checks for missing payment records, negative payment amounts, refunds exceeding orders, unknown product/customer references, invalid order timestamps, schema drift, explicit row-count-drop fault scenarios and net-revenue reconciliation.
+- Added deterministic trust scoring (0–100) with Healthy / At Risk / Untrusted states; critical failures force Untrusted.
+- Added batch-scoped incident creation, evidence and affected-asset mappings, duplicate prevention for repeated open incidents, and acknowledge/resolve API actions.
+- Added FastAPI read-only endpoints for health, batches, KPI marts, quality evaluation and incident lifecycle.
+- Added a guarded copilot endpoint that supplies a fixed evidence pack to an optional OpenAI Responses API call; it never executes user-supplied SQL. Deterministic evidence fallback works without a key.
+- Added a Streamlit command centre for batch selection, KPI evidence, quality checks, incidents and copilot Q&A.
+- Added Dagster daily job and 08:07 Asia/Kolkata schedule; the job uses the India business date.
+- Expanded dependencies, updated README and added trust scoring unit tests.
+- Expanded GitHub Actions to initialize both database migrations, run pytest, import API/Dagster definitions, ingest a batch, run dbt build, evaluate trust and smoke-test API endpoints.
+
+## Current verification state
+- The implementation has been committed to main.
+- GitHub Actions run #46 (latest code at the time of writing) is queued; earlier runs for intermediate commits are still running. Final CI result is not yet confirmed.
+- The live integration path is now represented in CI, but no successful final run has yet been observed.
+- Phase 4–7 code paths are implemented but require successful CI and local end-to-end demonstration before being called verified.
+- Dagster schedule definition exists; no persistent hosted Dagster daemon or deployed daily run has been configured.
+- Streamlit dashboard code exists; it has not yet been deployed or visually reviewed.
+- AI provider integration requires the user's own OPENAI_API_KEY; no credential is stored in the repository.
+- Power BI report file, alert delivery, production hosting, robust backfill/retry policies, evaluation dataset and portfolio demo assets remain outstanding.
+
+## Next verification tasks
+1. Confirm latest GitHub Actions run and fix failures.
+2. Verify dbt model schemas and run quality checks against clean and fault-injected batches.
+3. Add scenario-based integration tests, especially missing payment, schema drift, excessive refund, unknown dimension and row-count drop.
+4. Validate Streamlit/API flow locally and provide setup instructions for Power BI.
+5. Add production-grade orchestration retry/backfill and notification handling.
+6. Complete evaluation and portfolio release with real measured evidence.
