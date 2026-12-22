@@ -146,3 +146,14 @@ Do not mark Phase 8 complete until the relevant acceptance evidence is recorded.
 - Added `docs/SECURITY.md` describing the single-shared-token limitation and pre-public-deployment controls.
 - GitHub commits: API `97358fecdb96f1962a972ee22e6ae250190e8a74`; security tests `815f38388f2c16da0aa6e53d553a8bcc12a19f68`; dashboard token forwarding `28c7fe0162f5de787d978155e90be690a3da9033`.
 - Verification is pending the GitHub Actions run triggered by the latest changes. Do not mark this security milestone verified until CI passes.
+
+
+## Phase 8 follow-up — read/admin authorization and Dagster acceptance (2026-12-22)
+
+- Added a separate `METRICGUARD_ADMIN_TOKEN` for quality evaluation and incident acknowledgement/resolution; the read token cannot perform these state-changing operations.
+- Updated Streamlit to use the read token for GET/copilot requests and the admin token only for mutation/evaluation POST requests.
+- Added tests for read-token denial, admin-token acceptance and fail-closed behaviour when the admin credential is missing.
+- Added Dagster schedule contract tests for the 08:07 Asia/Kolkata cron and registration of the pipeline/schedule in `Definitions`.
+- Added a persistent named volume for the Dagster instance home in Docker Compose.
+- Updated `.env.example`, security documentation and deployment runbook to describe the current two-token model.
+- These latest changes are committed; their CI verification is pending. A real Dagster daemon run and automatic scheduled tick still require the stack to be started and observed in a running environment.
