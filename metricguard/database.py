@@ -76,10 +76,10 @@ def ingest_batch(batch: dict[str, Any], conninfo: str | None = None) -> dict[str
                 conn.execute(
                     """UPDATE ops.ingestion_batches
                        SET content_sha256=%s, synthetic=%s, status='replaced',
-                           row_counts=%s, loaded_at=NOW()
+                           row_counts=%s, metadata=%s, loaded_at=NOW()
                        WHERE batch_id=%s""",
                     (digest, bool(batch.get("metadata", {}).get("synthetic", True)),
-                     Jsonb(counts), batch_id),
+                     Jsonb(counts), Jsonb(batch.get("metadata", {})), batch_id),
                 )
                 status = "replaced"
             else:
@@ -88,7 +88,7 @@ def ingest_batch(batch: dict[str, Any], conninfo: str | None = None) -> dict[str
                        (business_date,scenario,seed,content_sha256,synthetic,status,row_counts)
                        VALUES (%s,%s,%s,%s,%s,'loaded',%s) RETURNING batch_id""",
                     (business_date, scenario, seed, digest,
-                     bool(batch.get("metadata", {}).get("synthetic", True)), Jsonb(counts)),
+                     bool(batch.get("metadata", {}).get("synthetic", True)), Jsonb(counts), Jsonb(batch.get("metadata", {}))),
                 ).fetchone()
                 batch_id, status = row[0], "loaded"
 
