@@ -1,62 +1,191 @@
-"""MetricGuard AI command centre."""
-import os,requests,pandas as pd,streamlit as st
-st.set_page_config(page_title="MetricGuard AI",page_icon="🛡️",layout="wide")
-st.title("🛡️ MetricGuard AI"); st.caption("Autonomous Data Trust & Analytics Copilot · Synthetic portfolio demo")
-api=os.getenv("METRICGUARD_API_URL","http://localhost:8000")
-try: batches=requests.get(f"{api}/batches",timeout=5).json()
-except Exception as exc: st.error(f"API unavailable: {exc}"); st.stop()
-if not batches: st.warning("No batches available. Generate, ingest and transform data first."); st.stop()
-opts={f"#{b['batch_id']} · {b['business_date']} · {b['scenario']}":b['batch_id'] for b in batches}
-batch_id=opts[st.sidebar.selectbox("Data batch",list(opts))]
-try: k=requests.get(f"{api}/kpis/{batch_id}",timeout=10).json()
-except Exception as exc: st.error(f"KPI mart unavailable: {exc}"); st.stop()
-cols=st.columns(5)
-for col,label,key in zip(cols,["Net revenue","Orders","Payment failure","Conversion","Trust score"],
- ["net_revenue","orders_placed","payment_failure_rate","session_conversion_rate","trust_score"]):
- v=next((b.get("trust_score") for b in batches if b["batch_id"]==batch_id),None) if key=="trust_score" else k.get(key)
- col.metric(label,(f"₹{v:,.2f}" if key=="net_revenue" and v is not None else f"{v:.1%}" if key in ("payment_failure_rate","session_conversion_rate") and v is not None else f"{v:,.0f}" if v is not None else "—"))
-a,b=st.columns(2)
-with a: st.subheader("Governed KPI evidence"); st.json(k)
-with b:
- st.subheader("Quality and trust")
- if st.button("Evaluate selected batch",type="primary"):
-  r=requests.post(f"{api}/quality/{batch_id}/evaluate",timeout=30)
-  st.success(f"{r.json()['trust_state']} · {r.json()['trust_score']}/100") if r.ok else st.error(r.text)
- q=requests.get(f"{api}/quality/{batch_id}",timeout=10)
- if q.ok: st.dataframe(pd.DataFrame(q.json()),use_container_width=True)
-st.subheader("Sales breakdown")
-cat=requests.get(f"{api}/sales/category/{batch_id}",timeout=10)
-city=requests.get(f"{api}/sales/city/{batch_id}",timeout=10)
-x,y=st.columns(2)
-if cat.ok:
- with x:
-  st.caption("Gross order value by category")
-  st.bar_chart(pd.DataFrame(cat.json()).set_index("category")["gross_order_value"])
-if city.ok:
- with y:
-  st.caption("Gross order value by city")
-  st.bar_chart(pd.DataFrame(city.json()).set_index("city")["gross_order_value"])
-st.subheader("Incident centre")
-ir=requests.get(f"{api}/incidents",timeout=10)
-if ir.ok:
- incident_rows=ir.json()
- st.dataframe(pd.DataFrame(incident_rows),use_container_width=True)
- for incident in incident_rows:
-  left,right=st.columns([4,1])
-  left.write(f"#{incident['incident_id']} · {incident['title']} · {incident['status']}")
-  if incident["status"]=="open":
-   if right.button("Acknowledge",key=f"ack-{incident['incident_id']}"):
-    requests.post(f"{api}/incidents/{incident['incident_id']}/acknowledge",timeout=10)
-    st.rerun()
-  elif incident["status"]=="acknowledged":
-   if right.button("Resolve",key=f"resolve-{incident['incident_id']}"):
-    requests.post(f"{api}/incidents/{incident['incident_id']}/resolve",timeout=10)
-    st.rerun()
-st.subheader("AI analytics copilot")
-question=st.chat_input("Ask about revenue, conversion, quality or incidents")
-if question:
- r=requests.post(f"{api}/copilot/ask",json={"question":question,"batch_id":batch_id},timeout=45)
- if r.ok:
-  data=r.json(); st.markdown(data["answer"])
-  with st.expander("Evidence used"): st.json(data["evidence"])
- else: st.error(r.text)
+"""MetricGuard AI command centre — governed analytics and data trust."""
+import os
+
+import pandas as pd
+import requests
+import streamlit as st
+
+st.set_page_config(page_title="MetricGuard AI", page_icon="🛡️", layout="wide")
+API = os.getenv("METRICGUARD_API_URL", "http://localhost:8000")
+
+
+def api_get(path, timeout=10):
+    response = requests.get(f"{API}{path}", timeout=timeout)
+    response.raise_for_status()
+    return response.json()
+
+
+def api_post(path, payload=None, timeout=20):
+    response = requests.post(f"{API}{path}", json=payload, timeout=timeout)
+    response.raise_for_status()
+    return response.json()
+
+
+def money(value):
+    return "—" if value is None else f"₹{value:,.2f}"
+
+
+def percent(value):
+    return "—" if value is None else f"{value:.1%}"
+
+
+st.title("🛡️ MetricGuard AI")
+st.caption("Autonomous Data Trust & Analytics Copilot · Synthetic portfolio demo")
+
+try:
+    batches = api_get("/batches", timeout=5)
+except (requests.RequestException, ValueError) as exc:
+    st.error(f"MetricGuard API is unavailable: {exc}")
+    st.info("Start the Docker Compose services and confirm the API health endpoint.")
+    st.stop()
+
+if not batches:
+    st.warning("No data batches are available yet.")
+    st.code("Generate → ingest → dbt build → evaluate trust", language="text")
+    st.stop()
+
+options = {
+    f"#{batch['batch_id']} · {batch['business_date']} · {batch['scenario']}": batch["batch_id"]
+    for batch in batches
+}
+with st.sidebar:
+    st.header("Workspace")
+    selected = st.selectbox("Data batch", list(options))
+    batch_id = options[selected]
+    st.divider()
+    st.caption("Selected batch")
+    st.metric("Batch ID", batch_id)
+    selected_batch = next(item for item in batches if item["batch_id"] == batch_id)
+    trust_state = selected_batch.get("trust_state") or "Not evaluated"
+    st.metric("Trust state", trust_state)
+    if selected_batch.get("loaded_at"):
+        st.caption(f"Loaded: {selected_batch['loaded_at']}")
+
+try:
+    kpis = api_get(f"/kpis/{batch_id}")
+except (requests.RequestException, ValueError) as exc:
+    st.error(f"KPI mart unavailable: {exc}")
+    st.stop()
+
+st.subheader("Executive overview")
+metric_columns = st.columns(5)
+metrics = [
+    ("Net revenue", money(kpis.get("net_revenue"))),
+    ("Orders placed", f"{kpis.get('orders_placed', 0):,}"),
+    ("Payment failure", percent(kpis.get("payment_failure_rate"))),
+    ("Conversion", percent(kpis.get("session_conversion_rate"))),
+    ("Trust score", f"{selected_batch.get('trust_score')}/100" if selected_batch.get("trust_score") is not None else "—"),
+]
+for column, (label, value) in zip(metric_columns, metrics):
+    column.metric(label, value)
+
+if trust_state != "Healthy":
+    st.warning(f"Data trust requires attention: {trust_state}. Review failed checks before relying on these KPIs.")
+
+overview_tab, trust_tab, incidents_tab, copilot_tab = st.tabs(
+    ["Business performance", "Data trust", "Incident operations", "AI copilot"]
+)
+
+with overview_tab:
+    st.subheader("Governed KPI evidence")
+    with st.expander("View source KPI record", expanded=False):
+        st.json(kpis)
+
+    st.subheader("Sales breakdown")
+    category_col, city_col = st.columns(2)
+    try:
+        categories = api_get(f"/sales/category/{batch_id}")
+        with category_col:
+            st.caption("Gross order value by category")
+            if categories:
+                frame = pd.DataFrame(categories)
+                st.bar_chart(frame.set_index("category")["gross_order_value"])
+            else:
+                st.info("No category sales records for this batch.")
+    except (requests.RequestException, ValueError) as exc:
+        category_col.error(f"Category data unavailable: {exc}")
+
+    try:
+        cities = api_get(f"/sales/city/{batch_id}")
+        with city_col:
+            st.caption("Gross order value by city")
+            if cities:
+                frame = pd.DataFrame(cities)
+                st.bar_chart(frame.set_index("city")["gross_order_value"])
+            else:
+                st.info("No city sales records for this batch.")
+    except (requests.RequestException, ValueError) as exc:
+        city_col.error(f"City data unavailable: {exc}")
+
+with trust_tab:
+    st.subheader("Quality and trust")
+    if st.button("Evaluate selected batch", type="primary"):
+        try:
+            result = api_post(f"/quality/{batch_id}/evaluate")
+            st.success(f"{result['trust_state']} · {result['trust_score']}/100")
+            st.rerun()
+        except (requests.RequestException, ValueError, KeyError) as exc:
+            st.error(f"Evaluation failed: {exc}")
+    try:
+        quality_rows = api_get(f"/quality/{batch_id}")
+        if quality_rows:
+            quality_frame = pd.DataFrame(quality_rows)
+            st.dataframe(quality_frame, use_container_width=True, hide_index=True)
+            failed = quality_frame[quality_frame["passed"] == False]  # noqa: E712
+            st.caption(f"{len(failed)} failed checks out of {len(quality_frame)} displayed checks.")
+        else:
+            st.info("No quality checks are recorded for this batch.")
+    except requests.HTTPError as exc:
+        if exc.response is not None and exc.response.status_code == 404:
+            st.info("This batch has not been evaluated yet. Select Evaluate selected batch to run checks.")
+        else:
+            st.error(f"Quality records unavailable: {exc}")
+    except (requests.RequestException, ValueError) as exc:
+        st.error(f"Quality records unavailable: {exc}")
+
+with incidents_tab:
+    st.subheader("Incident centre")
+    try:
+        incident_rows = api_get("/incidents")
+        batch_incidents = [row for row in incident_rows if row.get("batch_id") == batch_id]
+        if batch_incidents:
+            st.dataframe(pd.DataFrame(batch_incidents), use_container_width=True, hide_index=True)
+            for incident in batch_incidents:
+                left, right = st.columns([4, 1])
+                left.write(f"**#{incident['incident_id']} · {incident['title']}**")
+                left.caption(f"{incident['severity']} · {incident['status']}")
+                if incident["status"] == "open":
+                    action, label = "acknowledge", "Acknowledge"
+                elif incident["status"] == "acknowledged":
+                    action, label = "resolve", "Resolve"
+                else:
+                    action, label = None, None
+                if action and right.button(label, key=f"{action}-{incident['incident_id']}"):
+                    try:
+                        api_post(f"/incidents/{incident['incident_id']}/{action}")
+                        st.rerun()
+                    except requests.RequestException as exc:
+                        st.error(f"Incident update failed: {exc}")
+        else:
+            st.success("No incidents recorded for this batch.")
+    except (requests.RequestException, ValueError) as exc:
+        st.error(f"Incident records unavailable: {exc}")
+
+with copilot_tab:
+    st.subheader("AI analytics copilot")
+    st.caption("Answers are grounded in the selected batch's KPI and quality evidence.")
+    question = st.chat_input("Ask about revenue, conversion, quality or incidents")
+    if question:
+        with st.spinner("Checking the evidence pack..."):
+            try:
+                answer = api_post(
+                    "/copilot/ask",
+                    {"question": question, "batch_id": batch_id},
+                    timeout=45,
+                )
+                st.markdown(answer["answer"])
+                st.caption(f"Answer mode: {answer.get('provider', 'unknown')}")
+                with st.expander("Evidence used"):
+                    st.json(answer.get("evidence", {}))
+            except (requests.RequestException, ValueError, KeyError) as exc:
+                st.error(f"Copilot request failed: {exc}")
