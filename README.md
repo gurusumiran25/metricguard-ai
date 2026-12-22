@@ -32,25 +32,20 @@ python -m venv .venv
 # Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-docker compose up -d postgres
-python -m metricguard generate --date 2026-12-22 --scenario clean --seed 42 --output data/generated
-python -m metricguard ingest --file data/generated/2026-12-22_clean_seed-42.json
-dbt debug --project-dir analytics/dbt --profiles-dir analytics/dbt
-dbt build --project-dir analytics/dbt --profiles-dir analytics/dbt
-uvicorn metricguard.api:app --reload
+cp .env.example .env
+docker compose up --build -d
+docker compose exec api python -m metricguard generate --date 2026-12-22 --scenario clean --seed 42 --output data/generated
+docker compose exec api python -m metricguard ingest --file data/generated/2026-12-22_clean_seed-42.json
+docker compose exec api dbt debug --project-dir analytics/dbt --profiles-dir analytics/dbt
+docker compose exec api dbt build --project-dir analytics/dbt --profiles-dir analytics/dbt
 ```
 
-In another terminal:
+The application endpoints are available after Compose starts:
+- Streamlit command centre: http://localhost:8501
+- FastAPI docs: http://localhost:8000/docs
+- Dagster UI: http://localhost:3000
 
-```bash
-streamlit run streamlit_app.py
-```
-
-To start the Dagster development UI:
-
-```bash
-dagster dev -f metricguard/orchestration.py
-```
+Open the Dagster UI and enable the metricguard_daily_0807 schedule when you want scheduled runs. To backfill a date, set METRICGUARD_BUSINESS_DATE in the Dagster service environment before launching the run. The webhook notifier is optional and uses METRICGUARD_ALERT_WEBHOOK_URL.
 
 ## Database configuration
 
