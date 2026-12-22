@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS ops.ingestion_batches (
     synthetic BOOLEAN NOT NULL DEFAULT TRUE,
     status TEXT NOT NULL CHECK (status IN ('loaded', 'replaced')),
     row_counts JSONB NOT NULL DEFAULT '{}'::jsonb,
+    metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
     loaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (business_date, scenario, seed)
 );
