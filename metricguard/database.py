@@ -85,8 +85,8 @@ def ingest_batch(batch: dict[str, Any], conninfo: str | None = None) -> dict[str
             else:
                 row = conn.execute(
                     """INSERT INTO ops.ingestion_batches
-                       (business_date,scenario,seed,content_sha256,synthetic,status,row_counts)
-                       VALUES (%s,%s,%s,%s,%s,'loaded',%s) RETURNING batch_id""",
+                       (business_date,scenario,seed,content_sha256,synthetic,status,row_counts,metadata)
+                       VALUES (%s,%s,%s,%s,%s,'loaded',%s,%s) RETURNING batch_id""",
                     (business_date, scenario, seed, digest,
                      bool(batch.get("metadata", {}).get("synthetic", True)), Jsonb(counts), Jsonb(batch.get("metadata", {}))),
                 ).fetchone()
