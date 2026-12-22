@@ -15,3 +15,5 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: pip install -r requirements.txt
       - run: pytest -q
+      - name: Validate dbt project
+        run: dbt parse --project-dir analytics/dbt --profiles-dir analytics/dbt
