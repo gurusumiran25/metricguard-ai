@@ -38,7 +38,20 @@ if city.ok:
   st.bar_chart(pd.DataFrame(city.json()).set_index("city")["gross_order_value"])
 st.subheader("Incident centre")
 ir=requests.get(f"{api}/incidents",timeout=10)
-if ir.ok: st.dataframe(pd.DataFrame(ir.json()),use_container_width=True)
+if ir.ok:
+ incident_rows=ir.json()
+ st.dataframe(pd.DataFrame(incident_rows),use_container_width=True)
+ for incident in incident_rows:
+  left,right=st.columns([4,1])
+  left.write(f"#{incident['incident_id']} · {incident['title']} · {incident['status']}")
+  if incident["status"]=="open":
+   if right.button("Acknowledge",key=f"ack-{incident['incident_id']}"):
+    requests.post(f"{api}/incidents/{incident['incident_id']}/acknowledge",timeout=10)
+    st.rerun()
+  elif incident["status"]=="acknowledged":
+   if right.button("Resolve",key=f"resolve-{incident['incident_id']}"):
+    requests.post(f"{api}/incidents/{incident['incident_id']}/resolve",timeout=10)
+    st.rerun()
 st.subheader("AI analytics copilot")
 question=st.chat_input("Ask about revenue, conversion, quality or incidents")
 if question:
