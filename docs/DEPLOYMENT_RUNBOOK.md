@@ -89,6 +89,10 @@ Never commit real keys or webhook URLs. After configuring a key, ask a grounded 
 
 Follow [POWER_BI_SETUP.md](POWER_BI_SETUP.md) for the Gold marts and model relationships. Connect Power BI Desktop to the PostgreSQL database using a secured network path and a least-privilege read-only account. Do not expose the local PostgreSQL port to the public internet. The PBIX authoring, refresh configuration, and published report are separate deliverables and remain pending.
 
+## 8.1 Current API security limitation
+
+The current FastAPI service has no authentication/authorization layer, including on incident acknowledgement and resolution endpoints. Do not expose the API or Streamlit dashboard publicly in its current state. Before public deployment, implement and test identity-aware access controls (including role restrictions for incident mutations), HTTPS termination, rate limiting, request logging, secret rotation and private service networking. Keep PostgreSQL and Dagster control interfaces on private networks. The default Compose password is for local development only.
+
 ## 8. Deployment readiness and security
 
 The current Compose stack is a local development/demo deployment, not a production-ready public hosting configuration. Before any public deployment:
