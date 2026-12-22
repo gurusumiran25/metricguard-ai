@@ -64,6 +64,8 @@ jobs:
         run: dbt debug --project-dir analytics/dbt --profiles-dir analytics/dbt
       - name: Build dbt staging and Gold models and run tests
         run: dbt build --project-dir analytics/dbt --profiles-dir analytics/dbt
+      - name: Exercise clean and fault-injection scenarios
+        run: python scripts/run_fault_scenarios.py
       - name: Evaluate quality and smoke-test API
         run: |
           python - <<'PY'
