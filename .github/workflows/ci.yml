@@ -74,12 +74,21 @@ jobs:
         run: |
           python - <<'PY'
           from metricguard.trust import evaluate_batch
-          from metricguard.api import health, kpis
+          from metricguard.api import health, kpis, sales_by_category, copilot_ask, AskRequest, incidents, acknowledge, resolve
           batch_id = 1
           result = evaluate_batch(batch_id)
           assert result["check_count"] >= 8
-          assert result["trust_state"] in {"Healthy", "At Risk", "Untrusted"}
+          assert result["trust_state"] == "Healthy"
           assert kpis(batch_id)["batch_id"] == batch_id
+          assert sales_by_category(batch_id)
           assert health()["status"] == "healthy"
-          print({"trust_state": result["trust_state"], "score": result["trust_score"], "failed": result["failed_count"]})
+          answer = copilot_ask(AskRequest(question="Summarize current revenue and trust.", batch_id=batch_id))
+          assert answer["provider"] == "evidence-fallback"
+          assert answer["evidence"]["kpis"] is not None
+          open_incidents = incidents(status="open", limit=1)
+          assert open_incidents, "Fault suite should have created incidents"
+          incident_id = open_incidents[0]["incident_id"]
+          assert acknowledge(incident_id)["status"] == "acknowledged"
+          assert resolve(incident_id)["status"] == "resolved"
+          print({"trust_state": result["trust_state"], "score": result["trust_score"], "failed": result["failed_count"], "copilot": answer["provider"], "incident_lifecycle": "passed"})
           PY
