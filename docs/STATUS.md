@@ -98,3 +98,26 @@ The previous phase assessment above is retained as the historical implementation
 - This confirms the Docker image build is now part of the passing CI gate; the earlier statement that the final Docker build was still being added is superseded.
 
 Remaining release work is outside the scope of this CI run: browser-level visual review and hosted deployment of the Streamlit dashboard, activation and observation of a real scheduled Dagster run, live OpenAI-backed copilot validation using a user-provided key, and authoring/publishing the Power BI report. These remain pending and must not be described as complete until demonstrated.
+
+
+## Dashboard verification update (2026-12-22)
+
+- Improved Streamlit navigation, executive overview, business-performance views, quality/trust panel, incident operations and AI copilot states in commit `0053b031b5bc88574ee86eb1c7694a0b4b683074`.
+- Updated the Streamlit AppTest fixture and entrypoint path in commit `ec43eb25a45208fa95f45ad8f3381fc3b85e03ed`.
+- GitHub Actions run #96: https://github.com/gurusumiran25/metricguard-ai/actions/runs/51101509071 — **success**.
+- Run #96 completed PostgreSQL initialization, pytest, API/Dagster imports, Python compilation, Compose validation, Docker image build, deterministic generation, transactional/idempotent ingestion, dbt build/tests, clean/fault-injection scenarios, and API/coplan/incident smoke checks. The Streamlit smoke test is included in the pytest step.
+- Run #95 failed on the preceding dashboard-only commit before the updated test fixture was included; run #96 on the updated commit is the authoritative verification for the current dashboard change.
+
+## Current phase and remaining release gates
+
+The roadmap contains **eight phases**, not nine. Phases 1–7 are implemented, with their CI-covered paths verified. **Phase 8 — Automation, evaluation and portfolio release — remains in progress**; it is not complete merely because the core code and CI workflow pass.
+
+Still outstanding:
+- Browser-level visual review of the Streamlit dashboard.
+- A real local/hosted Dagster daemon run and proof of an automatically triggered 08:07 Asia/Kolkata schedule tick.
+- Hosted dashboard/API deployment and deployed smoke checks.
+- Live OpenAI-backed copilot test using a user-supplied API key.
+- Power BI Desktop report authoring, refresh configuration and publishing.
+- Measured evaluation report and portfolio demo assets (screenshots/video/case study).
+
+Do not mark Phase 8 complete until the relevant acceptance evidence is recorded. The current Docker Compose configuration is a local demo stack, not a secured public production deployment.
