@@ -68,3 +68,32 @@ def test_missing_admin_token_fails_closed(monkeypatch):
         headers={"Authorization": "Bearer read-token"},
     )
     assert response.status_code == 503
+
+
+def test_every_non_health_route_declares_an_auth_dependency():
+    """Prevent newly added API routes from silently becoming public."""
+    from fastapi.routing import APIRoute
+
+    protected = {
+        "/batches": api.require_api_token,
+        "/kpis/{batch_id}": api.require_api_token,
+        "/sales/category/{batch_id}": api.require_api_token,
+        "/sales/city/{batch_id}": api.require_api_token,
+        "/quality/{batch_id}": api.require_api_token,
+        "/quality/{batch_id}/evaluate": api.require_admin_token,
+        "/incidents": api.require_api_token,
+        "/incidents/{incident_id}/acknowledge": api.require_admin_token,
+        "/incidents/{incident_id}/resolve": api.require_admin_token,
+        "/copilot/ask": api.require_api_token,
+    }
+    routes = {
+        route.path: route
+        for route in api.app.routes
+        if isinstance(route, APIRoute)
+    }
+
+    assert set(routes) == set(protected) | {"/health"}
+    assert routes["/health"].dependant.dependencies == []
+    for path, expected_dependency in protected.items():
+        declared = {dependency.call for dependency in routes[path].dependant.dependencies}
+        assert expected_dependency in declared, f"{path} is missing its required auth dependency"
