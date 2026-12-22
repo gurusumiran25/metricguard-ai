@@ -18,6 +18,7 @@ class FakeResponse:
 
 
 def test_dashboard_renders_without_live_api(monkeypatch):
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "dashboard-test-token")
     def fake_get(url, *args, **kwargs):
         if url.endswith("/batches"):
             return FakeResponse([{
