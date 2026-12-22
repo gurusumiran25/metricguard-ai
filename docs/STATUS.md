@@ -43,7 +43,7 @@ No feature, automation, performance or detection metric is described as working 
 
 ## Session 04 — Phases 4–8 implementation foundation
 - Added trust and incident persistence schemas in sql/002_trust_incident_schema.sql and included the migration in fresh Docker Compose initialisation.
-- Added a rule-based quality evaluator with checks for missing payment records, negative payment amounts, refunds exceeding orders, unknown product/customer references, invalid order timestamps, schema drift, explicit row-count-drop fault scenarios and net-revenue reconciliation.
+- Added a rule-based quality evaluator with checks for missing payment records, negative/invalid amounts, payment-to-order reconciliation, refunds exceeding orders, unknown product/customer references, invalid timestamps, schema drift, unexpected categories, late batches, changed KPI-definition versions, simulated join-cardinality faults, explicit row-count-drop fault scenarios and net-revenue reconciliation.
 - Added deterministic trust scoring (0–100) with Healthy / At Risk / Untrusted states; critical failures force Untrusted.
 - Added batch-scoped incident creation, evidence and affected-asset mappings, duplicate prevention for repeated open incidents, and acknowledge/resolve API actions.
 - Added FastAPI read-only endpoints for health, batches, KPI marts, quality evaluation and incident lifecycle.
@@ -70,3 +70,6 @@ No feature, automation, performance or detection metric is described as working 
 4. Validate Streamlit/API flow locally and provide setup instructions for Power BI.
 5. Add production-grade orchestration retry/backfill and notification handling.
 6. Complete evaluation and portfolio release with real measured evidence.
+
+- Added a CI fault-injection suite covering 14 scenario detectors plus pre-ingestion duplicate rejection; final result pending.
+- Added .env.example, Power BI connection/report guidance, category/city API endpoints, sales charts and incident lifecycle controls in Streamlit.
