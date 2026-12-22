@@ -10,7 +10,7 @@ ASSETS={"missing_payments":["mart_daily_kpis","Payment Health"],"negative_paymen
 "refund_exceeds_order":["fct_refunds","Net Revenue"],"unknown_product":["mart_sales_by_category","Category Sales"],
 "unknown_customer":["mart_sales_by_city","City Sales"],"invalid_order_timestamp":["fct_orders","Order Trends"],
 "schema_drift":["stg_orders","Transformation Pipeline"],"row_count_drop":["mart_daily_kpis","Executive Dashboard"],
-"revenue_reconciliation":["mart_daily_kpis","Net Revenue"]}
+"revenue_reconciliation":["mart_daily_kpis","Net Revenue"],"payment_order_reconciliation":["fct_payments","fct_orders","Payment Reconciliation"]}
 
 def _result(key,passed,severity,message,observed=None):
  return {"check_key":key,"passed":passed,"severity":severity,"message":message,"observed_value":observed or {}}
@@ -31,6 +31,9 @@ def evaluate_batch(batch_id:int,conninfo:str|None=None)->dict[str,Any]:
   checks.append(_result("missing_payments",n_payments>0 or n_orders==0,"critical","Payment records missing for a batch with orders." if n_orders and not n_payments else "Payment file presence check passed.",{"orders":n_orders,"payments":n_payments}))
   sql_checks=[
    ("negative_payment","select count(*) from analytics_gold.fct_payments where batch_id=%s and amount<0","critical","Negative payment amounts detected."),
+   ("invalid_order_amount","select count(*) from analytics_gold.fct_orders where batch_id=%s and (order_amount is null or order_amount<=0)","critical","Order amount is null, zero or negative."),
+   ("invalid_payment_amount","select count(*) from analytics_gold.fct_payments where batch_id=%s and amount is null","critical","Payment amount is missing or invalid."),
+   ("payment_order_reconciliation","select count(*) from (select o.order_id,o.order_amount,coalesce(sum(p.amount) filter(where p.status='success'),0) paid from analytics_gold.fct_orders o left join analytics_gold.fct_payments p on p.batch_id=o.batch_id and p.order_id=o.order_id where o.batch_id=%s and o.status='completed' group by o.order_id,o.order_amount having abs(o.order_amount-coalesce(sum(p.amount) filter(where p.status='success'),0))>0.01) q","critical","Successful payments do not reconcile to completed order amounts."),
    ("refund_exceeds_order","select count(*) from analytics_gold.fct_refunds r join analytics_gold.fct_orders o on o.batch_id=r.batch_id and o.order_id=r.order_id where r.batch_id=%s and r.status='success' and r.amount>o.order_amount","critical","Successful refund exceeds order amount."),
    ("unknown_product","select count(*) from analytics_gold.fct_orders o left join analytics_staging.stg_products p on p.batch_id=o.batch_id and p.product_id=o.product_id where o.batch_id=%s and p.product_id is null","warning","Orders reference unknown products."),
    ("unknown_customer","select count(*) from analytics_gold.fct_orders o left join analytics_staging.stg_customers c on c.batch_id=o.batch_id and c.customer_id=o.customer_id where o.batch_id=%s and c.customer_id is null","warning","Orders reference unknown customers."),
