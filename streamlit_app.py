@@ -20,13 +20,13 @@ def api_headers(admin=False):
 
 
 def api_get(path, timeout=10):
-    response = requests.get(f"{API}{path}", headers=api_headers(admin=True), timeout=timeout)
+    response = requests.get(f"{API}{path}", headers=api_headers(), timeout=timeout)
     response.raise_for_status()
     return response.json()
 
 
-def api_post(path, payload=None, timeout=20):
-    response = requests.post(f"{API}{path}", json=payload, headers=api_headers(), timeout=timeout)
+def api_post(path, payload=None, timeout=20, admin=False):
+    response = requests.post(f"{API}{path}", json=payload, headers=api_headers(admin=admin), timeout=timeout)
     response.raise_for_status()
     return response.json()
 
@@ -131,7 +131,7 @@ with trust_tab:
     st.subheader("Quality and trust")
     if st.button("Evaluate selected batch", type="primary"):
         try:
-            result = api_post(f"/quality/{batch_id}/evaluate")
+            result = api_post(f"/quality/{batch_id}/evaluate", admin=True)
             st.success(f"{result['trust_state']} · {result['trust_score']}/100")
             st.rerun()
         except (requests.RequestException, ValueError, KeyError) as exc:
@@ -172,7 +172,7 @@ with incidents_tab:
                     action, label = None, None
                 if action and right.button(label, key=f"{action}-{incident['incident_id']}"):
                     try:
-                        api_post(f"/incidents/{incident['incident_id']}/{action}")
+                        api_post(f"/incidents/{incident['incident_id']}/{action}", admin=True)
                         st.rerun()
                     except requests.RequestException as exc:
                         st.error(f"Incident update failed: {exc}")
