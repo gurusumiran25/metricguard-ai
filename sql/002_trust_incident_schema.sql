@@ -1,3 +1,4 @@
+ALTER TABLE ops.ingestion_batches ADD COLUMN IF NOT EXISTS metadata JSONB NOT NULL DEFAULT '{}'::jsonb;
 CREATE SCHEMA IF NOT EXISTS quality;
 CREATE SCHEMA IF NOT EXISTS incidents;
 CREATE TABLE IF NOT EXISTS quality.evaluation_runs (
