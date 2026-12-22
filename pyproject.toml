@@ -7,7 +7,7 @@ name = "metricguard-ai"
 version = "0.1.0"
 description = "Autonomous Data Trust & Analytics Copilot"
 requires-python = ">=3.10"
-dependencies = ["pydantic>=2.7,<3"]
+dependencies = ["pydantic>=2.7,<3", "psycopg[binary]>=3.2,<4", "dbt-postgres>=1.9,<2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<9"]
