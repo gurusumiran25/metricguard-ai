@@ -15,6 +15,12 @@ ASSETS={"missing_payments":["mart_daily_kpis","Payment Health"],"negative_paymen
 def _result(key,passed,severity,message,observed=None):
  return {"check_key":key,"passed":passed,"severity":severity,"message":message,"observed_value":observed or {}}
 
+def calculate_trust(checks:list[dict[str,Any]])->tuple[float,str,list[dict[str,Any]]]:
+ failed=[c for c in checks if not c["passed"]]
+ score=max(0.0,round(100-sum(WEIGHTS[c["severity"]] for c in failed),2))
+ state="Untrusted" if any(c["severity"]=="critical" for c in failed) else ("At Risk" if failed else "Healthy")
+ return score,state,failed
+
 def evaluate_batch(batch_id:int,conninfo:str|None=None)->dict[str,Any]:
  checks=[]
  with psycopg.connect(conninfo or database_url()) as conn:
