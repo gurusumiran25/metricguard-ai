@@ -87,3 +87,14 @@ No feature, automation, performance or detection metric is described as working 
 - Phase 7: evidence-grounded copilot and deterministic fallback verified. Live OpenAI response requires a user-provided API key and has not been tested with credentials.
 - Phase 8: Dagster pipeline, 08:07 Asia/Kolkata schedule, retries, date-scoped backfill and optional webhook are implemented. Dagster definitions import successfully; a persistent deployed daemon/schedule activation and actual scheduled run remain pending.
 - Final Docker image build is being added to the CI gate; Power BI report authoring/publishing and portfolio release assets remain pending.
+
+
+## Release verification update (2026-12-22)
+
+The previous phase assessment above is retained as the historical implementation snapshot. The latest full GitHub Actions integration run completed successfully:
+
+- Run #86: https://github.com/gurusumiran25/metricguard-ai/actions/runs/51083644758 — **success**.
+- The workflow passed Python compilation, Docker Compose validation, Docker image build, deterministic clean-batch generation, PostgreSQL schema verification, transactional ingestion and idempotent rerun, dbt connection/build/tests, clean and fault-injection scenarios, API smoke checks, evidence-grounded copilot fallback, and incident lifecycle checks.
+- This confirms the Docker image build is now part of the passing CI gate; the earlier statement that the final Docker build was still being added is superseded.
+
+Remaining release work is outside the scope of this CI run: browser-level visual review and hosted deployment of the Streamlit dashboard, activation and observation of a real scheduled Dagster run, live OpenAI-backed copilot validation using a user-provided key, and authoring/publishing the Power BI report. These remain pending and must not be described as complete until demonstrated.
