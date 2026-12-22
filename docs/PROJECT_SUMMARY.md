@@ -83,7 +83,7 @@ Dagster defines the daily pipeline:
 
 The schedule is defined for 08:07 Asia/Kolkata. Retry policies and a date-scoped backfill environment variable are implemented. A schedule definition and successful CI import do not prove that a persistent daemon has triggered a real scheduled run; that operational acceptance is still required.
 
-GitHub Actions runs unit tests and an integration workflow using PostgreSQL and Docker. It checks schema setup, generation, ingestion/idempotency, dbt, quality/fault scenarios, API/coplan and incident lifecycle. The fault-scenario script now writes a JSON evaluation artifact for CI to archive.
+GitHub Actions runs unit tests and an integration workflow using PostgreSQL and Docker. It checks schema setup, generation, ingestion/idempotency, dbt, quality/fault scenarios, API/copilot and incident lifecycle. The fault-scenario script now writes a JSON evaluation artifact for CI to archive.
 
 ## 7. Eight-phase delivery status
 
