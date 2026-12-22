@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: metricguard
       POSTGRES_USER: metricguard
-      POSTGRES_PASSWORD: metricguard_local_dev
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-metricguard_local_dev}
     ports:
       - "5432:5432"
     volumes:
@@ -18,5 +18,56 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+  api:
+    image: metricguard-ai:local
+    build: .
+    restart: unless-stopped
+    command: ["uvicorn", "metricguard.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      METRICGUARD_DATABASE_URL: postgresql://metricguard:${POSTGRES_PASSWORD:-metricguard_local_dev}@postgres:5432/metricguard
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      METRICGUARD_AI_MODEL: ${METRICGUARD_AI_MODEL:-gpt-4.1-mini}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  dashboard:
+    image: metricguard-ai:local
+    restart: unless-stopped
+    command: ["streamlit", "run", "streamlit_app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
+    environment:
+      METRICGUARD_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8501:8501"
+
+  dagster:
+    image: metricguard-ai:local
+    restart: unless-stopped
+    command: ["dagster", "dev", "-f", "metricguard/orchestration.py", "-h", "0.0.0.0", "-p", "3000"]
+    environment:
+      METRICGUARD_DATABASE_URL: postgresql://metricguard:${POSTGRES_PASSWORD:-metricguard_local_dev}@postgres:5432/metricguard
+      METRICGUARD_DB_HOST: postgres
+      METRICGUARD_DB_PORT: "5432"
+      METRICGUARD_DB_NAME: metricguard
+      METRICGUARD_DB_USER: metricguard
+      METRICGUARD_DB_PASSWORD: ${POSTGRES_PASSWORD:-metricguard_local_dev}
+      METRICGUARD_ALERT_WEBHOOK_URL: ${METRICGUARD_ALERT_WEBHOOK_URL:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
 volumes:
   metricguard_pgdata:
