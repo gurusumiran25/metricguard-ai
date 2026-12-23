@@ -184,3 +184,12 @@ Do not mark Phase 8 complete until the relevant acceptance evidence is recorded.
 - Run #135 is the latest verified CI result for the security route-audit change. Run #134 and earlier superseded runs were cancelled; they are not failures of the final commit.
 
 The earlier Phase 8 follow-up entry saying verification was pending is now superseded by runs #132 and #135. Remaining operational acceptance gates are unchanged: local Compose/browser review, a real Dagster scheduled tick, Power BI PBIX creation, optional live OpenAI validation, hosted deployment if desired, and portfolio demo assets.
+
+
+## 2026-12-23 — Phase 8 portfolio demo preparation
+
+- Added [DEMO_WALKTHROUGH.md](DEMO_WALKTHROUGH.md), an interview-oriented demo script with local startup steps, clean-batch flow, fault demonstration, incident lifecycle, copilot explanation, Dagster caveats, acceptance checklist and interview answers.
+- Linked the walkthrough from the repository README.
+- Documentation commits: `c1955916` (walkthrough) and `f2c9e453` (README link).
+- CI runs #138 and #139 were queued at the time this entry was prepared; their final outcomes must be checked before calling these documentation commits CI-verified.
+- This is documentation/release-preparation work. It does not itself prove local Docker runtime, visual dashboard acceptance, an automatic Dagster schedule tick, a Power BI PBIX, or live OpenAI provider behaviour.
