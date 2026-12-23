@@ -54,7 +54,9 @@ def test_dashboard_renders_without_live_api(monkeypatch):
 
     monkeypatch.setattr("requests.get", fake_get)
     app_path = Path(__file__).resolve().parents[1] / "streamlit_app.py"
-    app = AppTest.from_file(app_path).run()
+    # Importing pandas/Streamlit and rendering all dashboard tabs can exceed AppTest's 3s default.
+    # Keep this deterministic offline test bounded, but allow a realistic cold-start window.
+    app = AppTest.from_file(app_path).run(timeout=15)
 
     assert not app.exception
     assert any("MetricGuard AI" in item.value for item in app.title)
