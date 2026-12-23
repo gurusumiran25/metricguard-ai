@@ -116,11 +116,9 @@ Remaining release work is outside the scope of this CI run: browser-level visual
 - The observed 100% is limited to the 14 deterministic seeded scenarios and their expected check keys. It is not a measured production detection rate, precision/recall, false-positive rate or latency benchmark.
 - CI artifact retention is 30 days. [Run #100](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51107352638).
 
-## Security / deployment gate
+## Security / deployment gate — superseded historical note
 
-- The current API exposes incident mutation endpoints without authentication. It is suitable only for the controlled local demo as currently configured.
-- Do not publish this API or dashboard to the public internet until authentication/authorization, HTTPS, rate limiting, secret management, network isolation and operational monitoring are implemented and tested.
-- PostgreSQL and Dagster control UI must remain private. The Compose stack is not a production deployment.
+The earlier note in this section that API mutation routes were unauthenticated was superseded by the API bearer-token hardening recorded below. The current implementation uses separate read and admin shared tokens; see `docs/SECURITY.md`. It is still a local-demo security baseline, not enterprise RBAC or a production certification.
 
 ## Current phase and remaining release gates
 
@@ -174,3 +172,15 @@ Do not mark Phase 8 complete until the relevant acceptance evidence is recorded.
 3. Build and refresh the Power BI report in Power BI Desktop.
 4. Validate live OpenAI copilot only after the user configures a key locally; never request secrets in chat.
 5. Package a portfolio case study with screenshots, architecture, verified test results and clearly labelled limitations.
+
+
+## Latest CI and API route-audit verification (2026-12-22)
+
+- GitHub Actions run #135: https://github.com/gurusumiran25/metricguard-ai/actions/runs/51119445605 — **success** on commit `a61fe7c6`.
+- All 21 workflow steps passed. The pytest step reported **28 passed, 2 warnings**.
+- The new API route-audit regression test passed. It checks that every application route except public `GET /health` declares the expected read or admin authorization dependency; FastAPI documentation routes are excluded from the application-route audit.
+- CI also passed PostgreSQL initialization, Docker Compose validation and image build, transactional/idempotent ingestion, dbt build/tests, seeded fault scenarios, quality evaluation, API smoke checks and incident lifecycle checks.
+- CI evaluation output: clean baseline Healthy at 100/100 with zero failed checks; 14/14 seeded fault scenarios detected; duplicate-order ingestion rejected. The 14/14 result applies only to the deterministic test scenarios and is not production detection accuracy.
+- Run #135 is the latest verified CI result for the security route-audit change. Run #134 and earlier superseded runs were cancelled; they are not failures of the final commit.
+
+The earlier Phase 8 follow-up entry saying verification was pending is now superseded by runs #132 and #135. Remaining operational acceptance gates are unchanged: local Compose/browser review, a real Dagster scheduled tick, Power BI PBIX creation, optional live OpenAI validation, hosted deployment if desired, and portfolio demo assets.
