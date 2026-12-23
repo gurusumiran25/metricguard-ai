@@ -65,4 +65,4 @@ def test_dashboard_renders_without_live_api(monkeypatch):
     assert any("Sales breakdown" in item.value for item in app.subheader)
     assert any("Quality and trust" in item.value for item in app.subheader)
     assert any("Incident centre" in item.value for item in app.subheader)
-    assert any("AI analytics copilot" in item.value for item in app.subheader)
+    assert any("MetricGuard AI assistant" in item.value for item in app.subheader)
