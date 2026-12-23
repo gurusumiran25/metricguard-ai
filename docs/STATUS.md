@@ -193,3 +193,22 @@ The earlier Phase 8 follow-up entry saying verification was pending is now super
 - Documentation commits: `c1955916` (walkthrough) and `f2c9e453` (README link).
 - CI runs #138 and #139 were queued at the time this entry was prepared; their final outcomes must be checked before calling these documentation commits CI-verified.
 - This is documentation/release-preparation work. It does not itself prove local Docker runtime, visual dashboard acceptance, an automatic Dagster schedule tick, a Power BI PBIX, or live OpenAI provider behaviour.
+
+## 2026-12-23 — Phase 8 demo readiness and latest CI verification
+
+- Added the repeatable interview-oriented demo walkthrough in `docs/DEMO_WALKTHROUGH.md` and linked it from the README (commits `c1955916` and `f2c9e453`).
+- Latest repository commit: `82d8b17c78957e13c9cc18b3768f5fb79ac56d33` (`docs: record phase 8 demo preparation`).
+- GitHub Actions run #140: https://github.com/gurusumiran25/metricguard-ai/actions/runs/51281366997 — **success**. The workflow completed PostgreSQL initialization, pytest, API/Dagster imports, Python compilation, Docker Compose validation, Docker image build, deterministic generation, schema verification, transactional/idempotent ingestion, dbt debug/build/tests, fault-scenario evaluation and API/incident/copilot smoke checks.
+- Downloaded and inspected CI artifact `metricguard-fault-evaluation` (artifact ID `17641082577`). It reports a clean baseline of Healthy / 100 out of 100 / zero failed checks; 14 of 14 deterministic seeded fault scenarios detected; duplicate-order ingestion rejected.
+- The 14/14 result is limited to the deterministic seeded CI catalogue. It is not production detection accuracy, precision/recall, false-positive rate, throughput or detection-latency evidence.
+- The artifact is retained by GitHub Actions for 30 days from 2026-12-23.
+- This run verifies repository/CI behaviour only. Local Docker runtime and browser review, an actual automatically triggered 08:07 Asia/Kolkata Dagster tick, live OpenAI provider behaviour, Power BI PBIX authoring/refresh, and hosted deployment remain unverified and pending.
+
+## Next Phase 8 acceptance sequence
+
+1. Run the local Docker Compose stack and visually inspect all Streamlit pages and interactions.
+2. Execute a Dagster manual run, then leave the daemon running across an 08:07 Asia/Kolkata tick and capture evidence of the automatic run.
+3. Build the four-page Power BI PBIX in Power BI Desktop, reconcile its measures against the API, and test refresh.
+4. Optionally test the live OpenAI provider using a key configured locally (never send credentials in chat or commit them).
+5. Capture genuine screenshots/demo evidence and complete the portfolio case study.
+6. Only then decide whether to deploy publicly; production deployment requires private database/orchestration networking, managed secrets, HTTPS, backups, monitoring and a separate deployment smoke test.
