@@ -35,7 +35,7 @@ docker compose ps
 
 Wait until PostgreSQL and the API report healthy. Then check:
 
-- Streamlit: http://localhost:8501
+- Streamlit: http://localhost:8502
 - FastAPI health: http://localhost:8000/health
 - FastAPI docs: http://localhost:8000/docs
 - Dagster: http://localhost:3000
@@ -45,8 +45,8 @@ Wait until PostgreSQL and the API report healthy. Then check:
 Run inside the API container:
 
 ```bash
-docker compose exec api python -m metricguard generate --date 2026-12-22 --scenario clean --seed 42 --sessions 120 --output data/generated
-docker compose exec api python -m metricguard ingest --file data/generated/2026-12-22_clean_seed-42.json
+docker compose exec api python -m metricguard generate --date 2026-12-23 --scenario clean --seed 42 --sessions 120 --output data/generated
+docker compose exec api python -m metricguard ingest --file data/generated/2026-12-23_clean_seed-42.json
 docker compose exec api dbt debug --project-dir analytics/dbt --profiles-dir analytics/dbt
 docker compose exec api dbt build --project-dir analytics/dbt --profiles-dir analytics/dbt
 ```
