@@ -1,5 +1,7 @@
 """MetricGuard AI command centre — governed analytics and data trust."""
 import os
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import requests
@@ -78,15 +80,16 @@ except (requests.RequestException, ValueError) as exc:
     st.stop()
 
 st.subheader("Executive overview")
-metric_columns = st.columns(5)
-metrics = [
-    ("Net revenue", money(kpis.get("net_revenue"))),
+revenue_column, other_metric_area = st.columns([1.6, 4])
+revenue_column.metric("Net revenue (INR)", money(kpis.get("net_revenue")))
+other_metric_columns = other_metric_area.columns(4)
+other_metrics = [
     ("Orders placed", f"{kpis.get('orders_placed', 0):,}"),
     ("Payment failure", percent(kpis.get("payment_failure_rate"))),
     ("Conversion", percent(kpis.get("session_conversion_rate"))),
     ("Trust score", f"{selected_batch.get('trust_score')}/100" if selected_batch.get("trust_score") is not None else "—"),
 ]
-for column, (label, value) in zip(metric_columns, metrics):
+for column, (label, value) in zip(other_metric_columns, other_metrics):
     column.metric(label, value)
 
 if trust_state != "Healthy":
@@ -182,20 +185,82 @@ with incidents_tab:
         st.error(f"Incident records unavailable: {exc}")
 
 with copilot_tab:
-    st.subheader("AI analytics copilot")
-    st.caption("Answers are grounded in the selected batch's KPI and quality evidence.")
-    question = st.chat_input("Ask about revenue, conversion, quality or incidents")
-    if question:
-        with st.spinner("Checking the evidence pack..."):
-            try:
-                answer = api_post(
-                    "/copilot/ask",
-                    {"question": question, "batch_id": batch_id},
-                    timeout=45,
-                )
-                st.markdown(answer["answer"])
-                st.caption(f"Answer mode: {answer.get('provider', 'unknown')}")
+    st.subheader("MetricGuard AI assistant")
+    st.caption("Your data-trust and analytics copilot · Answers are grounded in the selected batch.")
+
+    # Use India Standard Time so the greeting matches the user's local business day.
+    ist_now = datetime.now(ZoneInfo("Asia/Kolkata"))
+    if 5 <= ist_now.hour < 12:
+        greeting = "Good morning"
+    elif 12 <= ist_now.hour < 17:
+        greeting = "Good afternoon"
+    elif 17 <= ist_now.hour < 21:
+        greeting = "Good evening"
+    else:
+        greeting = "Hello"
+
+    if "metricguard_chat_history" not in st.session_state:
+        st.session_state.metricguard_chat_history = [
+            {
+                "role": "assistant",
+                "content": (
+                    f"{greeting}! I'm MetricGuard AI, your data-trust and analytics assistant. "
+                    "I help you understand whether the data behind your business KPIs is reliable.\n\n"
+                    "**Why MetricGuard matters in today's data-driven market**\n"
+                    "- **Prevent bad data from reaching decisions:** catch quality failures before teams rely on misleading dashboards.\n"
+                    "- **Detect issues early:** identify missing or late data, schema drift, duplicates, reconciliation failures and unusual KPI movements.\n"
+                    "- **Build confidence in analytics:** connect KPI results to quality checks and traceable evidence.\n"
+                    "- **Speed up incident response:** surface what failed, which batch is affected and where teams should investigate.\n"
+                    "- **Reduce manual monitoring:** automate repeatable data validation and trust checks across the analytics pipeline.\n\n"
+                    "Ask me about this batch's revenue, orders, conversion, data quality or incidents."
+                ),
+            }
+        ]
+
+    for message in st.session_state.metricguard_chat_history:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+            if message.get("provider"):
+                st.caption(f"Answer mode: {message['provider']}")
+            if message.get("evidence"):
                 with st.expander("Evidence used"):
-                    st.json(answer.get("evidence", {}))
-            except (requests.RequestException, ValueError, KeyError) as exc:
-                st.error(f"Copilot request failed: {exc}")
+                    st.json(message["evidence"])
+
+    question = st.chat_input("Message MetricGuard AI…")
+    if question:
+        st.session_state.metricguard_chat_history.append(
+            {"role": "user", "content": question}
+        )
+        with st.chat_message("user"):
+            st.markdown(question)
+
+        with st.chat_message("assistant"):
+            with st.spinner("Checking the selected batch's evidence..."):
+                try:
+                    answer = api_post(
+                        "/copilot/ask",
+                        {"question": question, "batch_id": batch_id},
+                        timeout=45,
+                    )
+                    answer_text = answer["answer"]
+                    st.markdown(answer_text)
+                    provider = answer.get("provider", "unknown")
+                    st.caption(f"Answer mode: {provider}")
+                    evidence = answer.get("evidence", {})
+                    if evidence:
+                        with st.expander("Evidence used"):
+                            st.json(evidence)
+                    st.session_state.metricguard_chat_history.append(
+                        {
+                            "role": "assistant",
+                            "content": answer_text,
+                            "provider": provider,
+                            "evidence": evidence,
+                        }
+                    )
+                except (requests.RequestException, ValueError, KeyError) as exc:
+                    error_text = f"Copilot request failed: {exc}"
+                    st.error(error_text)
+                    st.session_state.metricguard_chat_history.append(
+                        {"role": "assistant", "content": error_text}
+                    )
