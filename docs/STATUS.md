@@ -212,3 +212,10 @@ The earlier Phase 8 follow-up entry saying verification was pending is now super
 4. Optionally test the live OpenAI provider using a key configured locally (never send credentials in chat or commit them).
 5. Capture genuine screenshots/demo evidence and complete the portfolio case study.
 6. Only then decide whether to deploy publicly; production deployment requires private database/orchestration networking, managed secrets, HTTPS, backups, monitoring and a separate deployment smoke test.
+
+
+## 2026-12-23 — CI #142 confirmation
+
+- GitHub Actions run #142 completed successfully on commit `fb556cbbe9f0041f3b7b36c7dd1cc557537ce594`: https://github.com/gurusumiran25/metricguard-ai/actions/runs/51381375945
+- This run validates the repository state containing the deployment runbook update. It does not close the local runtime, visual dashboard, automatic Dagster tick, Power BI, live OpenAI, hosted deployment or portfolio-evidence gates.
+- The next practical acceptance task remains starting the Compose stack on a machine with Docker Desktop and recording the runtime/browser results.
