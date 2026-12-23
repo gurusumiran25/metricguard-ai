@@ -100,32 +100,43 @@ GitHub Actions runs unit tests and an integration workflow using PostgreSQL and 
 
 ## 8. Verification evidence
 
-Use the GitHub Actions history as the source of truth:
-- [Run #96](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51101509071) — successful full integration workflow including updated Streamlit smoke tests.
-- [Run #97](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51106275254) — successful status-documentation CI.
-- [Run #98](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51107315573), [#99](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51107340971) and [#100](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51107352638) — fault-evaluation artifact changes; check their final conclusions before treating the artifact path as verified.
+Latest source of truth: [GitHub Actions run #135](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51119445605) — **success**, on commit `a61fe7c6`.
 
-A seeded fault-suite detection percentage is a test-suite result, not a production detection rate. The project has not yet measured false positives, detection latency, recovery time, throughput or production availability.
+The run completed all 21 workflow steps successfully:
+- PostgreSQL service startup and schema initialization.
+- Python test suite: **28 passed, 2 warnings**.
+- API and Dagster definition imports.
+- Python compilation, Docker Compose validation and Docker image build.
+- Deterministic batch generation, PostgreSQL schema verification, transactional ingestion and idempotent rerun.
+- dbt connection validation, staging/Gold build and tests.
+- Clean and fault-injection scenarios, archived evaluation artifact, quality evaluation and API smoke checks.
 
-## 9. Verified fault evaluation and security boundary
-
-The CI artifact from run #100 was downloaded and inspected:
+The CI evaluation output reported:
 - Clean baseline: Healthy, trust score 100/100, zero failed checks.
-- Seeded fault scenarios: 14 tested, 14 expected check keys detected (100% within this deterministic test set).
-- Duplicate-order ingestion was rejected.
-- This result does not establish production precision/recall, false-positive rate, detection latency, throughput or reliability.
+- 14 of 14 deterministic seeded fault scenarios detected, with their expected check keys.
+- Duplicate-order ingestion rejected.
+- Evidence-fallback copilot and incident acknowledgement/resolution smoke checks passed.
 
-The current API includes incident state-changing endpoints without an authentication layer. Treat the API/dashboard as local-demo-only until access control, HTTPS, rate limiting, secret handling, private database/orchestration networking and monitoring are added and verified.
+The 14/14 result is scoped only to this deterministic seeded scenario suite. It is not a production detection rate and does not measure precision/recall, false positives, detection latency, throughput or availability.
 
-## 10. Remaining acceptance gates## 9. Remaining acceptance gates
+## 9. Current security boundary and application limitations
 
-1. Complete the latest CI run and download/inspect the archived fault-evaluation JSON.
-2. Start the complete Docker Compose stack and visually inspect all Streamlit pages in a browser.
-3. Enable Dagster and verify a manual run plus an automatically triggered 08:07 Asia/Kolkata schedule run.
-4. Decide on a hosting provider, configure managed secrets and deploy the API/dashboard with authentication, HTTPS, backups and monitoring. The current Compose stack is a local demo, not a public production deployment.
-5. If desired, configure an OpenAI key outside Git and validate live copilot responses against the evidence pack.
-6. Build and validate the PBIX in Power BI Desktop; configure gateway/cloud refresh only if a hosted database is available.
-7. Capture screenshots, a demo walkthrough and a case study; publish only after reviewing the evidence and removing local-only credentials/configuration.
+The API now has two shared Bearer credentials:
+- `METRICGUARD_API_TOKEN` protects read-only data, KPI, quality-read and copilot endpoints.
+- `METRICGUARD_ADMIN_TOKEN` protects quality evaluation and incident acknowledgement/resolution endpoints.
+- `GET /health` remains public for container health checks.
+- The Streamlit app uses the read token for reads/copilot and the admin token for state-changing actions.
+
+The latest CI run includes regression coverage for the read/admin boundary and a route-audit test requiring every application route other than `/health` to declare the expected authorization dependency. This is a basic shared-secret boundary, not enterprise RBAC or individual user identity. HTTPS, ingress rate limiting, secret-manager integration, audit trails, network isolation and production monitoring are still required before public deployment.
+
+## 10. Remaining acceptance gates
+
+1. Start the complete Docker Compose stack in a local environment and visually inspect all Streamlit pages.
+2. Enable Dagster and verify a real run, then observe an automatically triggered 08:07 Asia/Kolkata schedule tick. CI verifies the schedule definition, not the live daemon.
+3. Build and validate the PBIX in Power BI Desktop; configure refresh only when an appropriate hosted database/gateway path exists.
+4. Optionally configure an OpenAI key outside Git and validate live provider responses against the evidence pack. The deterministic fallback is what CI currently verifies.
+5. If public hosting is pursued, select a provider and configure HTTPS, managed secrets, backups, monitoring and appropriate access controls. The current Compose stack is a local demo, not a production deployment.
+6. Capture screenshots, a demo walkthrough and a case study; publish only after reviewing the evidence and removing local-only credentials/configuration.
 
 ## 10. Run locally
 
