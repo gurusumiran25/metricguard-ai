@@ -4,10 +4,11 @@ This runbook separates what CI has proven from what must be demonstrated in a ru
 
 ## 1. CI baseline
 
-The latest full integration workflow passed on 2026-12-22:
+The latest full integration workflow passed on 2026-12-23:
 
-- [GitHub Actions run #86](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51083644758)
-- Covers unit tests, Python compilation, Docker Compose validation, Docker image build, PostgreSQL schema checks, transactional/idempotent ingestion, dbt build/tests, fault scenarios, API smoke tests, copilot fallback, and incident lifecycle.
+- [GitHub Actions run #140](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51281366997)
+- Covers pytest, PostgreSQL schema initialization, transactional/idempotent ingestion, dbt debug/build/tests, deterministic fault scenarios, API/copilot/incident smoke checks, Python compilation, Docker Compose validation and Docker image build.
+- The archived evaluation artifact reports a Healthy clean baseline (100/100, zero failed checks), 14/14 seeded fault scenarios detected, and duplicate-order rejection. This is deterministic CI evidence, not production accuracy or latency measurement.
 
 A passing CI run does not prove that the application has been deployed or that a real scheduled run has occurred.
 
