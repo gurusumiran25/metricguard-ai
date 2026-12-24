@@ -41,6 +41,8 @@ def test_notification_includes_failed_check_evidence():
     assert "batch 42" in message
     assert "[CRITICAL] payment_order_reconciliation" in message
     assert "do not reconcile" in message
+    assert "\n" in message
+    assert "\\n" not in message
 
 
 def test_notification_limits_detail_and_reports_remaining_failures():
