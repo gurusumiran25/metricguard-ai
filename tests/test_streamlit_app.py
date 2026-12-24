@@ -79,4 +79,4 @@ def test_dashboard_renders_without_live_api(monkeypatch):
     assert any("Pipeline operations" in item.value for item in app.subheader)
     assert any("MetricGuard AI assistant" in item.value for item in app.subheader)
     assert any("Recorded runs" in item.label for item in app.metric)
-    assert any("transform_daily_batch" in str(item.value) for item in app.dataframe)
+    assert any("1 pipeline run(s) failed" in item.value for item in app.warning)
