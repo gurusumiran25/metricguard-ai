@@ -79,6 +79,13 @@ def quality(batch_id:int):
 def run_quality(batch_id:int):
  try: return evaluate_batch(batch_id)
  except ValueError as exc: raise HTTPException(404,str(exc)) from exc
+@app.get("/pipeline/runs", dependencies=[Depends(require_api_token)])
+def pipeline_runs(limit: int = 30):
+    """Return recent Dagster run outcomes, including failed step and error context."""
+    return query("""select run_id,job_name,status,started_at,finished_at,failed_step,error,updated_at
+                   from ops.pipeline_runs order by started_at desc nulls last limit %s""",
+                 (max(1, min(limit, 100)),))
+
 @app.get("/incidents", dependencies=[Depends(require_api_token)])
 def incidents(status:str|None=None,limit:int=100):
  if status and status not in {"open","acknowledged","resolved"}: raise HTTPException(400,"Invalid status.")
