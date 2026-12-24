@@ -8,7 +8,7 @@ A synthetic-data portfolio platform that generates commerce data, validates it, 
 
 Synthetic generator → PostgreSQL raw and operations layers → dbt staging and Gold models → quality and trust evaluation → evidence-backed incidents → FastAPI read-only tools → Streamlit command centre / Power BI → evidence-grounded AI copilot.
 
-Dagster defines the daily orchestration schedule (08:07 Asia/Kolkata). GitHub Actions validates Python, PostgreSQL ingestion, dbt transformations, trust evaluation and API smoke tests.
+Dagster defines an auto-starting daily orchestration schedule (08:07 Asia/Kolkata); the daemon must remain running for scheduled execution. GitHub Actions validates Python, PostgreSQL ingestion, dbt transformations, trust evaluation and API smoke tests.
 
 ## Eight delivery phases
 
@@ -45,7 +45,7 @@ The application endpoints are available after Compose starts:
 - FastAPI docs: http://localhost:8000/docs
 - Dagster UI: http://localhost:3000
 
-Open the Dagster UI and enable the metricguard_daily_0807 schedule when you want scheduled runs. To backfill a date, set METRICGUARD_BUSINESS_DATE in the Dagster service environment before launching the run. The webhook notifier is optional and uses METRICGUARD_ALERT_WEBHOOK_URL.
+The metricguard_daily_0807 schedule defaults to RUNNING and should start automatically when the Dagster daemon and code location are running. A real daemon-triggered tick still needs runtime verification. To backfill a date, set METRICGUARD_BUSINESS_DATE in the Dagster service environment before launching the run. The webhook notifier is optional and uses METRICGUARD_ALERT_WEBHOOK_URL.
 
 ## Database configuration
 
