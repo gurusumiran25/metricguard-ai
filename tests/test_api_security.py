@@ -105,7 +105,8 @@ def test_copilot_fallback_returns_plain_language_bullets(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     def fake_query(sql, params=()):
-        if "from ops.ingestion_batches" in sql:
+        normalized_sql = " ".join(sql.lower().split())
+        if "from ops.ingestion_batches" in normalized_sql:
             return [{
                 "batch_id": 16,
                 "business_date": "2026-12-22",
@@ -115,7 +116,7 @@ def test_copilot_fallback_returns_plain_language_bullets(monkeypatch):
                 "trust_state": "At Risk",
                 "failed_count": 1,
             }]
-        if "mart_daily_kpis" in sql:
+        if "mart_daily_kpis" in normalized_sql:
             return [{
                 "net_revenue": 549676.75,
                 "orders_placed": 72,
@@ -125,7 +126,7 @@ def test_copilot_fallback_returns_plain_language_bullets(monkeypatch):
                 "average_order_value": 7797.8055,
                 "successful_refund_amount": 11765.75,
             }]
-        if "quality.check_results" in sql:
+        if "quality.check_results" in normalized_sql:
             return [{
                 "check_key": "unknown_customer_reference",
                 "severity": "high",
@@ -146,6 +147,7 @@ def test_copilot_fallback_returns_plain_language_bullets(monkeypatch):
     payload = response.json()
     answer = payload["answer"]
     assert payload["provider"] == "evidence-fallback"
+    assert payload["evidence"]["kpis"] is not None
     assert "### 1. Overall status" in answer
     assert "### 2. Business performance" in answer
     assert "### 3. Data-quality risks" in answer
