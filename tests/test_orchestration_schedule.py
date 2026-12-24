@@ -65,3 +65,24 @@ def test_clean_notification_says_all_checks_passed():
     })
     assert "Healthy" in message
     assert "All evaluated quality checks passed" in message
+
+
+def test_failure_notification_includes_step_run_and_actionable_error():
+    from metricguard.orchestration import build_failure_notification_text
+
+    message = build_failure_notification_text(
+        "transform_daily_batch", "run-123", "dbt build exited with status 1"
+    )
+    assert "pipeline FAILED" in message
+    assert "transform_daily_batch" in message
+    assert "run-123" in message
+    assert "dbt build exited with status 1" in message
+    assert "retry or backfill" in message
+
+
+def test_failure_notification_bounds_long_error_text():
+    from metricguard.orchestration import build_failure_notification_text
+
+    message = build_failure_notification_text("ingest_daily_batch", "run-456", "x" * 900)
+    error_line = next(line for line in message.splitlines() if line.startswith("Error:"))
+    assert len(error_line.removeprefix("Error: ")) == 500
