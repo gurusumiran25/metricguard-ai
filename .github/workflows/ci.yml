@@ -45,6 +45,7 @@ jobs:
         run: |
           PGPASSWORD="$METRICGUARD_DB_PASSWORD" psql -h localhost -U "$METRICGUARD_DB_USER" -d "$METRICGUARD_DB_NAME" -v ON_ERROR_STOP=1 -f sql/001_raw_schema.sql
           PGPASSWORD="$METRICGUARD_DB_PASSWORD" psql -h localhost -U "$METRICGUARD_DB_USER" -d "$METRICGUARD_DB_NAME" -v ON_ERROR_STOP=1 -f sql/002_trust_incident_schema.sql
+          PGPASSWORD="$METRICGUARD_DB_PASSWORD" psql -h localhost -U "$METRICGUARD_DB_USER" -d "$METRICGUARD_DB_NAME" -v ON_ERROR_STOP=1 -f sql/003_pipeline_run_history.sql
       - name: Run unit tests
         run: pytest -q
       - name: Import API and Dagster definitions
