@@ -5,9 +5,10 @@ from zoneinfo import ZoneInfo
 import os
 import subprocess
 import requests
+import psycopg
 from dagster import DefaultScheduleStatus, Definitions, RetryPolicy, ScheduleDefinition, failure_hook, job, op
 from metricguard.generator import generate_batch
-from metricguard.database import ingest_batch
+from metricguard.database import database_url, ingest_batch
 from metricguard.trust import evaluate_batch
 
 RETRY = RetryPolicy(max_retries=2, delay=15)
@@ -80,11 +81,48 @@ def deliver_failure_notification(context, webhook: str | None) -> bool:
 @failure_hook
 def notify_pipeline_failure(context):
     """Send a best-effort webhook alert when any pipeline op fails."""
+    _record_run_event(context.run_id, "metricguard_daily_pipeline", "failed", context.op.name,
+                      str(context.op_exception)[:1000] if context.op_exception else None)
     deliver_failure_notification(context, os.getenv("METRICGUARD_ALERT_WEBHOOK_URL"))
 
 
+def _record_run_event(run_id: str, job_name: str, status: str, failed_step: str | None = None, error: str | None = None) -> bool:
+    """Persist a Dagster run lifecycle state; never mask the pipeline outcome."""
+    try:
+        with psycopg.connect(database_url()) as conn:
+            conn.execute(
+                """INSERT INTO ops.pipeline_runs (run_id, job_name, status, started_at, finished_at, failed_step, error, updated_at)
+                   VALUES (%s, %s, %s, CASE WHEN %s='running' THEN NOW() ELSE NULL END,
+                           CASE WHEN %s IN ('succeeded','failed') THEN NOW() ELSE NULL END, %s, %s, NOW())
+                   ON CONFLICT (run_id) DO UPDATE SET status=EXCLUDED.status,
+                     finished_at=CASE WHEN EXCLUDED.status IN ('succeeded','failed') THEN NOW() ELSE ops.pipeline_runs.finished_at END,
+                     failed_step=COALESCE(EXCLUDED.failed_step, ops.pipeline_runs.failed_step),
+                     error=COALESCE(EXCLUDED.error, ops.pipeline_runs.error), updated_at=NOW()""",
+                (run_id, job_name, status, status, status, failed_step, error),
+            )
+        return True
+    except Exception:
+        return False
+
+
+@op
+def start_pipeline_run(context):
+    """Create run history without making observability a hard dependency."""
+    if not _record_run_event(context.run_id, "metricguard_daily_pipeline", "running"):
+        context.log.warning("Pipeline run history could not be written; continuing without it.")
+    return context.run_id
+
+
+@op
+def complete_pipeline_run(context, notification_result, run_id: str):
+    """Mark a fully completed pipeline run as successful."""
+    if not _record_run_event(run_id, "metricguard_daily_pipeline", "succeeded"):
+        context.log.warning("Pipeline succeeded, but its run-history status could not be updated.")
+    return {"run_id": run_id, "status": "succeeded"}
+
+
 @op(retry_policy=RETRY)
-def generate_daily_batch(context):
+def generate_daily_batch(context, run_id: str):
     configured_date = os.getenv("METRICGUARD_BUSINESS_DATE")
     business_date = date.fromisoformat(configured_date) if configured_date else datetime.now(ZoneInfo("Asia/Kolkata")).date()
     batch = generate_batch(business_date, os.getenv("METRICGUARD_SCENARIO", "clean"),
@@ -126,8 +164,10 @@ def notify_daily_result(context, result):
 
 @job(hooks={notify_pipeline_failure})
 def metricguard_daily_pipeline():
-    result = evaluate_daily_batch(transform_daily_batch(ingest_daily_batch(generate_daily_batch())))
-    notify_daily_result(result)
+    run_id = start_pipeline_run()
+    result = evaluate_daily_batch(transform_daily_batch(ingest_daily_batch(generate_daily_batch(run_id))))
+    notification = notify_daily_result(result)
+    complete_pipeline_run(notification, run_id)
 
 
 daily_schedule = ScheduleDefinition(
