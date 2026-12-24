@@ -64,7 +64,7 @@ Failed checks create or update batch-scoped incidents with evidence, severity an
 Read-only endpoints expose health, batch metadata, KPI marts, category/city sales, quality evaluation/results, incident lifecycle and copilot answers. User questions are not converted into arbitrary SQL.
 
 ### Streamlit
-The command centre includes batch selection, executive KPI overview, business-performance breakdowns, quality/trust results, incident operations and an AI copilot interface. Browser-level visual acceptance remains a separate task from the passing automated smoke test.
+The command centre includes batch selection, executive KPI overview, business-performance breakdowns, quality/trust results, incident operations, Pipeline Operations and an AI copilot interface. Pipeline Operations reads the protected pipeline-run history endpoint and displays run counts, status, timestamps and failure context. Its dashboard regression test is covered by successful GitHub Actions run #191. Browser-level visual acceptance remains a separate task from the passing automated smoke test.
 
 ### Power BI
 PostgreSQL Gold marts and quality/incident tables are documented for a four-page report: Executive Overview, Sales Performance, Data Trust and Incident Operations. The repository contains connection guidance, model relationships, DAX measures and validation instructions. A PBIX has not yet been authored or published.
