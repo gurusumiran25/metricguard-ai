@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 import os
 import subprocess
 import requests
-from dagster import DefaultScheduleStatus, Definitions, RetryPolicy, ScheduleDefinition, job, op
+from dagster import DefaultScheduleStatus, Definitions, RetryPolicy, ScheduleDefinition, failure_hook, job, op
 from metricguard.generator import generate_batch
 from metricguard.database import ingest_batch
 from metricguard.trust import evaluate_batch
@@ -37,6 +37,38 @@ def build_notification_text(result: dict) -> str:
         if remaining > 0:
             lines.append(f"- …and {remaining} additional failed checks.")
     return "\n".join(lines)
+
+def build_failure_notification_text(op_name: str, run_id: str, error: str) -> str:
+    """Format a concise, safe-to-share Dagster step failure alert."""
+    safe_error = " ".join(str(error).split())[:500] or "No error detail was supplied."
+    return "\\n".join([
+        "MetricGuard daily pipeline FAILED",
+        f"Failed step: {op_name or 'unknown'}",
+        f"Dagster run: {run_id or 'unknown'}",
+        f"Error: {safe_error}",
+        "Action: inspect this Dagster run's step logs, correct the cause, then retry or backfill.",
+    ])
+
+
+@failure_hook
+def notify_pipeline_failure(context):
+    """Send a best-effort webhook alert when any pipeline op fails."""
+    webhook = os.getenv("METRICGUARD_ALERT_WEBHOOK_URL")
+    if not webhook:
+        context.log.warning("Pipeline failed; no alert webhook is configured.")
+        return
+    error = context.op_exception
+    message = build_failure_notification_text(
+        context.op.name,
+        context.run_id,
+        str(error) if error is not None else "Dagster reported an operation failure without exception detail.",
+    )
+    try:
+        response = requests.post(webhook, json={"text": message}, timeout=10)
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        context.log.error(f"Failure alert delivery also failed: {exc}")
+
 
 @op(retry_policy=RETRY)
 def generate_daily_batch(context):
