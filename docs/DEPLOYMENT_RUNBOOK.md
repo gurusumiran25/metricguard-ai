@@ -4,12 +4,7 @@ This runbook separates what CI has proven from what must be demonstrated in a ru
 
 ## 1. CI baseline
 
-The latest full integration workflow passed on 2026-12-23:
-
-- [GitHub Actions run #142](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51381375945) — latest confirmed run on the current documentation baseline.
-- [GitHub Actions run #140](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51281366997) — archived fault-evaluation artifact evidence described below.
-- Covers pytest, PostgreSQL schema initialization, transactional/idempotent ingestion, dbt debug/build/tests, deterministic fault scenarios, API/copilot/incident smoke checks, Python compilation, Docker Compose validation and Docker image build.
-- The run #140 archived evaluation artifact reports a Healthy clean baseline (100/100, zero failed checks), 14/14 seeded fault scenarios detected, and duplicate-order rejection. This is deterministic CI evidence, not production accuracy or latency measurement.
+The full integration workflow validates pytest, PostgreSQL schema initialization, transactional/idempotent ingestion, dbt debug/build/tests, deterministic fault scenarios, API/copilot/incident smoke checks, Python compilation, Docker Compose validation and Docker image build. See the latest successful run linked from the repository Actions page.
 
 A passing CI run does not prove that the application has been deployed or that a real scheduled run has occurred.
 
@@ -65,17 +60,13 @@ docker compose exec api python scripts/run_fault_scenarios.py
 
 Confirm the expected fault cases produce quality failures and incidents. In Streamlit, acknowledge an open incident and then resolve it. Check that the status changes persist after refreshing the page.
 
-## 5. Activate and verify Dagster automation
+## 5. Dagster automation
 
-1. Open http://localhost:3000.
-2. Find the `metricguard_daily_0807` schedule.
-3. Confirm its timezone is Asia/Kolkata and inspect the job before enabling it.
-4. Enable the schedule.
-5. For an immediate acceptance test, launch the job manually from Dagster. A manual launch proves the job path, not the scheduled trigger.
-6. Confirm the run completes and inspect each step: generation, ingestion, dbt build, trust evaluation, and optional alert.
-7. To prove the schedule itself, leave the Dagster daemon running across the next 08:07 Asia/Kolkata tick and verify that a run is created automatically.
+The `metricguard_daily_0807` schedule is configured with `DefaultScheduleStatus.RUNNING`; when the Dagster code location and daemon are running, it is intended to start automatically without a manual enable action. It runs daily at 08:07 Asia/Kolkata.
 
-The schedule is not considered operationally verified until step 7 succeeds. Keep the Dagster service running; stopping the local stack stops scheduling. Dagster's instance home is mounted on the `metricguard_dagster_home` named volume so local instance state can survive container recreation.
+For operational acceptance, keep the Dagster service running across the next scheduled tick and inspect the run history for an automatically created run. A manual launch proves the job path only; it does not prove that the schedule triggered. The Dagster instance home is mounted on the `metricguard_dagster_home` named volume so local instance state can survive container recreation. Stopping the local stack stops scheduling.
+
+The schedule definition and its default-running configuration are unit-tested in CI. A real daemon-triggered run remains pending until observed in a persistent runtime.
 
 ## 6. Optional AI and alert credentials
 
@@ -91,11 +82,11 @@ Never commit real keys or webhook URLs. After configuring a key, ask a grounded 
 
 Follow [POWER_BI_SETUP.md](POWER_BI_SETUP.md) for the Gold marts and model relationships. Connect Power BI Desktop to the PostgreSQL database using a secured network path and a least-privilege read-only account. Do not expose the local PostgreSQL port to the public internet. The PBIX authoring, refresh configuration, and published report are separate deliverables and remain pending.
 
-## 8.1 API security configuration
+## 8. API security configuration
 
-The API uses `METRICGUARD_API_TOKEN` for read-only data, KPI, quality-read and copilot endpoints. Quality evaluation and incident acknowledgement/resolution require the separate `METRICGUARD_ADMIN_TOKEN`. The Streamlit dashboard uses the read token for reads and the admin token only for state-changing operations. `GET /health` is public for container health checks. Both credentials are required by Docker Compose; use different long random values and never commit them. This is a basic shared-secret read/admin boundary, not user identity or enterprise RBAC.
+The API uses `METRICGUARD_API_TOKEN` for read-only data, KPI, quality-read and copilot endpoints. Quality evaluation and incident acknowledgement/resolution require the separate `METRICGUARD_ADMIN_TOKEN`. The Streamlit dashboard uses the read token for reads and the admin token for state-changing actions. `GET /health` is public for container health checks. Both credentials are required by Docker Compose; use different long random values and never commit them. This is a basic shared-secret read/admin boundary, not user identity or enterprise RBAC.
 
-## 8. Deployment readiness and security
+## 9. Deployment readiness and security
 
 The current Compose stack is a local development/demo deployment, not a production-ready public hosting configuration. Before any public deployment:
 
