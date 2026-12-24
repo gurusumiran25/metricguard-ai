@@ -163,7 +163,15 @@ def _plain_language_fallback(batch: dict[str, Any], kpis: dict[str, Any] | None,
             key = str(item.get("check_key") or "Quality check").replace("_", " ").capitalize()
             message = item.get("message") or "The check did not pass."
             observed = item.get("observed_value")
-            detail = f" Observed value: {observed}." if observed is not None else ""
+            if isinstance(observed, dict):
+                readable = ", ".join(
+                    f"{str(k).replace('_', ' ')}: {v}" for k, v in observed.items()
+                )
+                detail = f" Affected details: {readable}." if readable else ""
+            elif observed is not None:
+                detail = f" Observed value: {observed}."
+            else:
+                detail = ""
             lines.append(f"- **{key}:** {message}{detail}")
         lines.append("- **Why this matters:** affected records or joins may make otherwise plausible KPIs incomplete or misleading.")
     else:
