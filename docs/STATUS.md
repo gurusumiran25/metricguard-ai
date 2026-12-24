@@ -228,3 +228,19 @@ The earlier Phase 8 follow-up entry saying verification was pending is now super
 - Daily webhook notifications now include the trust state, score, batch ID, failed-check count and up to five failed-check keys/messages, plus a count of any remaining failures. Clean batches report that all evaluated checks passed.
 - Added tests for actionable alert content, clean notifications and bounded alert detail. These changes are committed; the new CI run is pending.
 - Corrected the README's outdated instruction to manually enable the schedule and synchronized the project summary with the latest successful CI evidence.
+
+
+## 2026-12-24 — Pipeline Operations dashboard and CI #191
+
+- Added a read-only **Pipeline Operations** tab to the Streamlit command centre. It retrieves recent Dagster lifecycle records from the protected `GET /pipeline/runs` endpoint and displays recorded/successful/failed/running counts, run timestamps, pipeline names, failed steps and error context.
+- Added API tests for pipeline-run failure context, read-token authorization and limit clamping; extended API route-security coverage to include the pipeline history route.
+- Dashboard regression coverage now checks the visible failure warning and pipeline tab. An earlier test attempted to inspect rendered dataframe cell contents through an AppTest property that does not expose them; that brittle assertion was replaced with a user-visible warning assertion.
+- Relevant commits: `b7b169b7` (route security), `5d4884b0` (pipeline history API tests), `9eec1a4d` (dashboard tab), `1171df4c` (dashboard test fixture), and `0a397c55` (stable warning assertion).
+- GitHub Actions #187 and #188 passed; #190 failed on the brittle dataframe assertion; the corrected commit is verified by **run #191 — success**: https://github.com/gurusumiran25/metricguard-ai/actions/runs/51644142995.
+- This verifies the repository integration workflow and dashboard AppTest, not a live browser session or a deployed Streamlit instance. A real Dagster daemon-triggered 08:07 Asia/Kolkata tick remains unobserved.
+
+### Phase 8 release status after CI #191
+
+- Pipeline run history is now surfaced in the dashboard and protected by the read-token API boundary.
+- Still pending: local Docker Compose/browser acceptance, a real automatic Dagster schedule tick, Power BI PBIX authoring and refresh validation, optional live OpenAI provider validation, portfolio screenshots/case study, and any hosted deployment acceptance.
+- No live deployment, live scheduled tick, PBIX, or live OpenAI result is claimed by this update.
