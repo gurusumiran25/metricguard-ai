@@ -104,7 +104,18 @@ def _display_number(value: Any, style: str = "number") -> str:
     except (TypeError, ValueError):
         return str(value)
     if style == "money":
-        return f"₹{number:,.2f}"
+        # Indian digit grouping: 549676.75 -> 5,49,676.75
+        whole, fraction = f"{abs(number):.2f}".split(".")
+        if len(whole) > 3:
+            last_three = whole[-3:]
+            leading = whole[:-3]
+            groups = []
+            while leading:
+                groups.insert(0, leading[-2:])
+                leading = leading[:-2]
+            whole = ",".join(groups + [last_three])
+        sign = "-" if number < 0 else ""
+        return f"₹{sign}{whole}.{fraction}"
     if style == "percent":
         return f"{number:.1%}"
     if style == "score":
