@@ -180,3 +180,31 @@ def test_failure_delivery_error_does_not_mask_pipeline_failure(monkeypatch):
     assert logs and logs[0][0] == "error"
     assert "notification service unavailable" in logs[0][1]
     assert str(context.op_exception) == "dbt build failed"
+
+
+def test_run_history_persistence_is_best_effort(monkeypatch):
+    from metricguard.orchestration import _record_run_event
+    calls = []
+
+    class FakeConnection:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def execute(self, sql, params): calls.append((sql, params))
+
+    monkeypatch.setattr("metricguard.orchestration.psycopg.connect", lambda url: FakeConnection())
+    monkeypatch.setattr("metricguard.orchestration.database_url", lambda: "postgresql://test")
+    assert _record_run_event("run-1", "metricguard_daily_pipeline", "running") is True
+    assert calls[0][1][:3] == ("run-1", "metricguard_daily_pipeline", "running")
+
+
+def test_run_history_failure_does_not_escape(monkeypatch):
+    from metricguard.orchestration import _record_run_event
+    monkeypatch.setattr("metricguard.orchestration.psycopg.connect", lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("db down")))
+    assert _record_run_event("run-2", "metricguard_daily_pipeline", "failed", "dbt", "failed") is False
+
+
+def test_pipeline_job_tracks_start_and_completion():
+    from metricguard.orchestration import metricguard_daily_pipeline
+    names = {node.name for node in metricguard_daily_pipeline.graph.node_defs}
+    assert "start_pipeline_run" in names
+    assert "complete_pipeline_run" in names
