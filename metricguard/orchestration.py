@@ -12,6 +12,29 @@ from metricguard.trust import evaluate_batch
 
 RETRY = RetryPolicy(max_retries=2, delay=15)
 
+
+def build_notification_text(result: dict) -> str:
+    """Build a concise daily alert with actionable failed-check evidence."""
+    state = result.get("trust_state", "Unknown")
+    lines = [
+        f"MetricGuard {state} · score {result.get('trust_score', 'n/a')} · batch {result.get('batch_id', 'unknown')}",
+        f"Failed checks: {result.get('failed_count', 0)}",
+    ]
+    failed_checks = [check for check in result.get("checks", []) if not check.get("passed", True)]
+    if not failed_checks:
+        lines.append("All evaluated quality checks passed, or check-level evidence was not supplied.")
+    else:
+        lines.append("Actionable quality evidence:")
+        for check in failed_checks[:5]:
+            severity = str(check.get("severity", "unknown")).upper()
+            key = check.get("check_key", "unknown_check")
+            message = check.get("message", "No check message supplied.")
+            lines.append(f"- [{severity}] {key}: {message}")
+        remaining = len(failed_checks) - 5
+        if remaining > 0:
+            lines.append(f"- …and {remaining} additional failed checks.")
+    return "\\n".join(lines)
+
 @op(retry_policy=RETRY)
 def generate_daily_batch(context):
     configured_date = os.getenv("METRICGUARD_BUSINESS_DATE")
@@ -45,9 +68,7 @@ def notify_daily_result(context, result):
     if not webhook:
         context.log.info("No alert webhook configured; notification skipped.")
         return {"sent": False, "reason": "webhook_not_configured"}
-    response = requests.post(webhook, json={
-        "text": f"MetricGuard {result['trust_state']} · score {result['trust_score']} · batch {result['batch_id']} · failed checks {result['failed_count']}"
-    }, timeout=15)
+    response = requests.post(webhook, json={"text": build_notification_text(result)}, timeout=15)
     response.raise_for_status()
     return {"sent": True, "status_code": response.status_code}
 
