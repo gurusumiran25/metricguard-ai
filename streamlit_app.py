@@ -95,8 +95,8 @@ for column, (label, value) in zip(other_metric_columns, other_metrics):
 if trust_state != "Healthy":
     st.warning(f"Data trust requires attention: {trust_state}. Review failed checks before relying on these KPIs.")
 
-overview_tab, trust_tab, incidents_tab, copilot_tab = st.tabs(
-    ["Business performance", "Data trust", "Incident operations", "AI copilot"]
+overview_tab, trust_tab, incidents_tab, pipeline_tab, copilot_tab = st.tabs(
+    ["Business performance", "Data trust", "Incident operations", "Pipeline operations", "AI copilot"]
 )
 
 with overview_tab:
@@ -183,6 +183,64 @@ with incidents_tab:
             st.success("No incidents recorded for this batch.")
     except (requests.RequestException, ValueError) as exc:
         st.error(f"Incident records unavailable: {exc}")
+
+
+with pipeline_tab:
+    st.subheader("Pipeline operations")
+    st.caption("Recent automated generate → ingest → dbt → trust runs, including failure context.")
+    try:
+        pipeline_rows = api_get("/pipeline/runs?limit=50")
+        if not isinstance(pipeline_rows, list):
+            raise ValueError("Pipeline history returned an unexpected response format.")
+
+        if not pipeline_rows:
+            st.info("No pipeline runs have been recorded yet. Run the scheduled pipeline to populate this history.")
+        else:
+            pipeline_frame = pd.DataFrame(pipeline_rows)
+            status_values = pipeline_frame.get("status", pd.Series(dtype="object")).fillna("unknown").astype(str).str.lower()
+            total_runs = len(pipeline_frame)
+            successful_runs = int(status_values.isin(["succeeded", "success"]).sum())
+            failed_runs = int(status_values.eq("failed").sum())
+            running_runs = int(status_values.eq("running").sum())
+
+            metric_columns = st.columns(4)
+            metric_columns[0].metric("Recorded runs", f"{total_runs:,}")
+            metric_columns[1].metric("Successful", f"{successful_runs:,}")
+            metric_columns[2].metric("Failed", f"{failed_runs:,}")
+            metric_columns[3].metric("Running", f"{running_runs:,}")
+
+            display_columns = [
+                ("run_id", "Run ID"),
+                ("job_name", "Pipeline"),
+                ("status", "Status"),
+                ("started_at", "Started"),
+                ("finished_at", "Finished"),
+                ("failed_step", "Failed step"),
+                ("error", "Error details"),
+                ("updated_at", "Last updated"),
+            ]
+            available_columns = [column for column, _ in display_columns if column in pipeline_frame.columns]
+            readable_names = {column: label for column, label in display_columns if column in available_columns}
+            if available_columns:
+                st.dataframe(
+                    pipeline_frame[available_columns].rename(columns=readable_names),
+                    use_container_width=True,
+                    hide_index=True,
+                )
+            else:
+                st.warning("Pipeline history exists, but it does not contain the expected run fields.")
+
+            failed_rows = pipeline_frame[status_values.eq("failed")]
+            if not failed_rows.empty:
+                st.warning(f"{len(failed_rows)} pipeline run(s) failed. Check the Failed step and Error details columns above.")
+            elif running_runs:
+                st.info("A pipeline run is currently in progress.")
+            else:
+                st.success("No failed pipeline runs are present in the returned history.")
+    except (requests.RequestException, ValueError, TypeError) as exc:
+        st.warning(f"Pipeline history is temporarily unavailable: {exc}")
+        st.caption("Business KPIs, data-trust checks, incidents and the copilot remain available.")
+
 
 with copilot_tab:
     st.subheader("MetricGuard AI assistant")
