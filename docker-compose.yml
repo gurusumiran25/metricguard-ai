@@ -13,6 +13,7 @@ services:
       - metricguard_pgdata:/var/lib/postgresql/data
       - ./sql/001_raw_schema.sql:/docker-entrypoint-initdb.d/001_raw_schema.sql:ro
       - ./sql/002_trust_incident_schema.sql:/docker-entrypoint-initdb.d/002_trust_incident_schema.sql:ro
+      - ./sql/003_pipeline_run_history.sql:/docker-entrypoint-initdb.d/003_pipeline_run_history.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U metricguard -d metricguard"]
       interval: 5s
