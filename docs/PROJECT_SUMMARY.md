@@ -100,7 +100,7 @@ GitHub Actions runs unit tests and an integration workflow using PostgreSQL and 
 
 ## 8. Verification evidence
 
-Latest source of truth: [GitHub Actions run #161](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51630684309) — **success**, on commit `04cbeaf9635c143be42af46c0717c1c453dd3b3`.
+Latest full integration verification: [GitHub Actions run #191](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51644142995) — **success**, on commit `0a397c5570d0fdbed4786a0101fda3eeec75860b`. Run #191 completed PostgreSQL startup/schema initialization, pytest, API/Dagster imports, Python compilation and Compose validation, deterministic generation, schema verification, transactional/idempotent ingestion, dbt connection/build/tests, clean and fault-injection scenarios, artifact archival, and quality/API smoke checks. It also verifies the Pipeline Operations dashboard regression coverage.
 
 The run completed all 21 workflow steps successfully:
 - PostgreSQL service startup and schema initialization.
