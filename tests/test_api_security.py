@@ -85,6 +85,7 @@ def test_every_non_health_route_declares_an_auth_dependency():
         "/incidents/{incident_id}/acknowledge": api.require_admin_token,
         "/incidents/{incident_id}/resolve": api.require_admin_token,
         "/copilot/ask": api.require_api_token,
+        "/pipeline/runs": api.require_api_token,
     }
     framework_docs = {"/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
     routes = {
