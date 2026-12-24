@@ -219,3 +219,12 @@ The earlier Phase 8 follow-up entry saying verification was pending is now super
 - GitHub Actions run #142 completed successfully on commit `fb556cbbe9f0041f3b7b36c7dd1cc557537ce594`: https://github.com/gurusumiran25/metricguard-ai/actions/runs/51381375945
 - This run validates the repository state containing the deployment runbook update. It does not close the local runtime, visual dashboard, automatic Dagster tick, Power BI, live OpenAI, hosted deployment or portfolio-evidence gates.
 - The next practical acceptance task remains starting the Compose stack on a machine with Docker Desktop and recording the runtime/browser results.
+
+
+## Automation and alerting update (2026-12-24)
+
+- GitHub Actions run #161 passed on commit 04cbeaf9635c143be42af46c0717c1c453dd3b3: https://github.com/gurusumiran25/metricguard-ai/actions/runs/51630684309.
+- The Dagster daily schedule is configured with DefaultScheduleStatus.RUNNING at 08:07 Asia/Kolkata. CI verifies its cron, timezone, default status and registration. A live daemon-triggered run remains unobserved and is not claimed.
+- Daily webhook notifications now include the trust state, score, batch ID, failed-check count and up to five failed-check keys/messages, plus a count of any remaining failures. Clean batches report that all evaluated checks passed.
+- Added tests for actionable alert content, clean notifications and bounded alert detail. These changes are committed; the new CI run is pending.
+- Corrected the README's outdated instruction to manually enable the schedule and synchronized the project summary with the latest successful CI evidence.
