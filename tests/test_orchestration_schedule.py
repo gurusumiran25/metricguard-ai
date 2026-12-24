@@ -7,6 +7,7 @@ from dagster import DefaultScheduleStatus
 from metricguard.orchestration import (
     build_notification_text,
     daily_schedule,
+    deliver_failure_notification,
     defs,
     metricguard_daily_pipeline,
     notify_pipeline_failure,
@@ -118,3 +119,64 @@ def test_webhook_notification_propagates_delivery_errors(monkeypatch):
     monkeypatch.setattr("metricguard.orchestration.requests.post", fake_post)
     with pytest.raises(requests.Timeout, match="timed out"):
         send_webhook_notification("https://hooks.example/test", "failure alert")
+
+
+
+def _failure_context():
+    logs = []
+    return SimpleNamespace(
+        op=SimpleNamespace(name="transform_daily_batch"),
+        run_id="run-failure-789",
+        op_exception=RuntimeError("dbt build failed"),
+        log=SimpleNamespace(
+            warning=lambda message: logs.append(("warning", message)),
+            error=lambda message: logs.append(("error", message)),
+        ),
+    ), logs
+
+
+def test_failure_delivery_sends_actionable_alert(monkeypatch):
+    context, logs = _failure_context()
+    calls = []
+
+    def fake_send(webhook, message, timeout):
+        calls.append((webhook, message, timeout))
+        return 204
+
+    monkeypatch.setattr("metricguard.orchestration.send_webhook_notification", fake_send)
+
+    assert deliver_failure_notification(context, "https://hooks.example/fail") is True
+    assert len(calls) == 1
+    assert calls[0][0] == "https://hooks.example/fail"
+    assert calls[0][2] == 10
+    assert "transform_daily_batch" in calls[0][1]
+    assert "run-failure-789" in calls[0][1]
+    assert "dbt build failed" in calls[0][1]
+    assert logs == []
+
+
+def test_failure_delivery_without_webhook_logs_and_skips(monkeypatch):
+    context, logs = _failure_context()
+
+    def unexpected_send(*args, **kwargs):
+        raise AssertionError("Webhook must not be called without configuration")
+
+    monkeypatch.setattr("metricguard.orchestration.send_webhook_notification", unexpected_send)
+
+    assert deliver_failure_notification(context, None) is False
+    assert logs and logs[0][0] == "warning"
+    assert "no alert webhook is configured" in logs[0][1]
+
+
+def test_failure_delivery_error_does_not_mask_pipeline_failure(monkeypatch):
+    context, logs = _failure_context()
+
+    def failed_send(*args, **kwargs):
+        raise RuntimeError("notification service unavailable")
+
+    monkeypatch.setattr("metricguard.orchestration.send_webhook_notification", failed_send)
+
+    assert deliver_failure_notification(context, "https://hooks.example/fail") is False
+    assert logs and logs[0][0] == "error"
+    assert "notification service unavailable" in logs[0][1]
+    assert str(context.op_exception) == "dbt build failed"
