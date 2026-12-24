@@ -48,8 +48,8 @@ def test_notification_includes_failed_check_evidence():
     assert "batch 42" in message
     assert "[CRITICAL] payment_order_reconciliation" in message
     assert "do not reconcile" in message
-    assert "\\n" in message
-    assert "\\\\n" not in message
+    assert "\n" in message
+    assert "\\n" not in message
 
 
 def test_notification_limits_detail_and_reports_remaining_failures():
@@ -85,8 +85,8 @@ def test_failure_notification_includes_step_run_and_actionable_error():
     assert "run-123" in message
     assert "dbt build exited with status 1" in message
     assert "retry or backfill" in message
-    assert "\\n" in message
-    assert "\\\\n" not in message
+    assert "\n" in message
+    assert "\\n" not in message
 
 
 def test_failure_notification_bounds_long_error_text():
