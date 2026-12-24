@@ -126,7 +126,7 @@ def _plain_language_fallback(batch: dict[str, Any], kpis: dict[str, Any] | None,
         f"- **Data trust:** **{trust}** (score: {score}).",
         f"- **Quality checks:** {passed} passed and {len(failed)} failed.",
     ]
-    if kpis:
+    if kpis is not None:
         metric_specs = [
             ("Net revenue", "net_revenue", "money"),
             ("Orders placed", "orders_placed", "number"),
@@ -138,13 +138,14 @@ def _plain_language_fallback(batch: dict[str, Any], kpis: dict[str, Any] | None,
         ]
         lines += ["", "### 2. Business performance"]
         for label, key, style in metric_specs:
-            if key in kpis:
-                lines.append(f"- **{label}:** {_display_number(kpis.get(key), style)}.")
-        orders = kpis.get("orders_placed")
-        completed = kpis.get("completed_orders")
+            value = kpis.get(key) if hasattr(kpis, "get") else None
+            if value is not None:
+                lines.append(f"- **{label}:** {_display_number(value, style)}.")
+        orders = kpis.get("orders_placed") if hasattr(kpis, "get") else None
+        completed = kpis.get("completed_orders") if hasattr(kpis, "get") else None
         if orders is not None and completed is not None:
             lines.append(f"- **Order completion:** {completed} of {orders} orders were completed.")
-        failure_rate = kpis.get("payment_failure_rate")
+        failure_rate = kpis.get("payment_failure_rate") if hasattr(kpis, "get") else None
         if failure_rate is not None:
             try:
                 if float(failure_rate) == 0:
