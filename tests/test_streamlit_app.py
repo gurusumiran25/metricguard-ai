@@ -50,6 +50,17 @@ def test_dashboard_renders_without_live_api(monkeypatch):
             }])
         if url.endswith("/incidents"):
             return FakeResponse([])
+        if url.endswith("/pipeline/runs?limit=50"):
+            return FakeResponse([{
+                "run_id": "dashboard-run-001",
+                "job_name": "metricguard_daily_pipeline",
+                "status": "failed",
+                "started_at": "2026-12-24T08:07:00+05:30",
+                "finished_at": "2026-12-24T08:08:00+05:30",
+                "failed_step": "transform_daily_batch",
+                "error": "Fixture failure context",
+                "updated_at": "2026-12-24T08:08:00+05:30",
+            }])
         raise AssertionError(f"Unexpected dashboard API request: {url}")
 
     monkeypatch.setattr("requests.get", fake_get)
@@ -65,4 +76,7 @@ def test_dashboard_renders_without_live_api(monkeypatch):
     assert any("Sales breakdown" in item.value for item in app.subheader)
     assert any("Quality and trust" in item.value for item in app.subheader)
     assert any("Incident centre" in item.value for item in app.subheader)
+    assert any("Pipeline operations" in item.value for item in app.subheader)
     assert any("MetricGuard AI assistant" in item.value for item in app.subheader)
+    assert any("Recorded runs" in item.label for item in app.metric)
+    assert any("transform_daily_batch" in str(item.value) for item in app.dataframe)
