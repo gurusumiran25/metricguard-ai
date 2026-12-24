@@ -81,7 +81,7 @@ Dagster defines the daily pipeline:
 4. Evaluate data quality and trust.
 5. Optionally send a webhook summary.
 
-The schedule is defined for 08:07 Asia/Kolkata. Retry policies and a date-scoped backfill environment variable are implemented. A schedule definition and successful CI import do not prove that a persistent daemon has triggered a real scheduled run; that operational acceptance is still required.
+The schedule is defined for 08:07 Asia/Kolkata and defaults to RUNNING, so it is configured to auto-start when the Dagster daemon and code location are running. Retry policies and a date-scoped backfill environment variable are implemented. CI verifies the schedule configuration, but a persistent daemon-triggered run has not yet been observed.
 
 GitHub Actions runs unit tests and an integration workflow using PostgreSQL and Docker. It checks schema setup, generation, ingestion/idempotency, dbt, quality/fault scenarios, API/copilot and incident lifecycle. The fault-scenario script now writes a JSON evaluation artifact for CI to archive.
 
@@ -100,7 +100,7 @@ GitHub Actions runs unit tests and an integration workflow using PostgreSQL and 
 
 ## 8. Verification evidence
 
-Latest source of truth: [GitHub Actions run #135](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51119445605) — **success**, on commit `a61fe7c6`.
+Latest source of truth: [GitHub Actions run #161](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51630684309) — **success**, on commit `04cbeaf9635c143be42af46c0717c1c453dd3b3`.
 
 The run completed all 21 workflow steps successfully:
 - PostgreSQL service startup and schema initialization.
