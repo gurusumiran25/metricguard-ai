@@ -58,13 +58,11 @@ def send_webhook_notification(webhook: str, message: str, timeout: int = 15) -> 
     return response.status_code
 
 
-@failure_hook
-def notify_pipeline_failure(context):
-    """Send a best-effort webhook alert when any pipeline op fails."""
-    webhook = os.getenv("METRICGUARD_ALERT_WEBHOOK_URL")
+def deliver_failure_notification(context, webhook: str | None) -> bool:
+    """Deliver a failure alert without allowing alert errors to mask the run failure."""
     if not webhook:
         context.log.warning("Pipeline failed; no alert webhook is configured.")
-        return
+        return False
     error = context.op_exception
     message = build_failure_notification_text(
         context.op.name,
@@ -73,8 +71,16 @@ def notify_pipeline_failure(context):
     )
     try:
         send_webhook_notification(webhook, message, timeout=10)
-    except requests.RequestException as exc:
+        return True
+    except Exception as exc:  # alerting is best-effort; preserve the original pipeline failure
         context.log.error(f"Failure alert delivery also failed: {exc}")
+        return False
+
+
+@failure_hook
+def notify_pipeline_failure(context):
+    """Send a best-effort webhook alert when any pipeline op fails."""
+    deliver_failure_notification(context, os.getenv("METRICGUARD_ALERT_WEBHOOK_URL"))
 
 
 @op(retry_policy=RETRY)
