@@ -36,7 +36,7 @@ def build_notification_text(result: dict) -> str:
         remaining = len(failed_checks) - 5
         if remaining > 0:
             lines.append(f"- …and {remaining} additional failed checks.")
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 @op(retry_policy=RETRY)
 def generate_daily_batch(context):
