@@ -30,7 +30,7 @@ Show the complete path from source data to business metrics, data-trust decision
    ```
 
 5. Wait for PostgreSQL and API health checks. Open:
-   - Streamlit: http://localhost:8501
+   - Streamlit: http://localhost:8502
    - FastAPI docs: http://localhost:8000/docs
    - Dagster: http://localhost:3000
 
@@ -78,12 +78,16 @@ Show the resulting evaluation/incident evidence in the dashboard or API. Explain
 
 Open Incident Operations. Select an open incident, acknowledge it, then resolve it using the dashboard controls. Refresh and verify that the lifecycle state persists.
 
+### 5. Pipeline operations — 45 seconds
+
+Open Pipeline Operations. Explain that the dashboard reads recent Dagster run history and displays run counts, status, timestamps, failed steps and error context. This is an operational audit view: it helps an analyst or operator distinguish a successful refresh from a failed or still-running pipeline. The tab is read-only; it does not launch or mutate pipeline runs. The dashboard regression test and API authorization checks are covered by successful CI run #191.
+
 Explain the distinction:
 - A quality check records the technical condition.
 - An incident turns a failed condition into an actionable operational record.
 - The incident carries evidence, severity and affected-asset context.
 
-### 5. Evidence-backed copilot — 75 seconds
+### 6. Evidence-backed copilot — 75 seconds
 
 Ask a question that can be answered from the selected batch, for example:
 
@@ -95,13 +99,13 @@ Without `OPENAI_API_KEY`, the deterministic evidence fallback is expected. With 
 
 Do not claim the copilot can answer arbitrary questions about external systems or execute user-provided SQL.
 
-### 6. Automation and engineering evidence — 60 seconds
+### 7. Automation and engineering evidence — 60 seconds
 
 Open Dagster and explain the daily `metricguard_daily_0807` schedule in the `Asia/Kolkata` timezone. A schedule definition is not proof of a real scheduled execution: only claim automation is operationally verified after observing an automatically triggered run at the scheduled tick.
 
 Show the GitHub Actions workflow and its latest successful full integration run. State the exact test count and workflow run that is currently green; do not use a stale result if a newer full run exists.
 
-### 7. Close with boundaries — 45 seconds
+### 8. Close with boundaries — 45 seconds
 
 Be explicit:
 - Data is synthetic.
