@@ -98,3 +98,61 @@ def test_every_non_health_route_declares_an_auth_dependency():
     for path, expected_dependency in protected.items():
         declared = {dependency.call for dependency in routes[path].dependant.dependencies}
         assert expected_dependency in declared, f"{path} is missing its required auth dependency"
+
+
+def test_copilot_fallback_returns_plain_language_bullets(monkeypatch):
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+
+    def fake_query(sql, params=()):
+        if "from ops.ingestion_batches" in sql:
+            return [{
+                "batch_id": 16,
+                "business_date": "2026-12-22",
+                "scenario": "null_customer_id",
+                "loaded_at": "2026-12-23T17:35:32Z",
+                "trust_score": 92,
+                "trust_state": "At Risk",
+                "failed_count": 1,
+            }]
+        if "mart_daily_kpis" in sql:
+            return [{
+                "net_revenue": 549676.75,
+                "orders_placed": 72,
+                "completed_orders": 72,
+                "payment_failure_rate": 0,
+                "session_conversion_rate": 0.6,
+                "average_order_value": 7797.8055,
+                "successful_refund_amount": 11765.75,
+            }]
+        if "quality.check_results" in sql:
+            return [{
+                "check_key": "unknown_customer_reference",
+                "severity": "high",
+                "passed": False,
+                "message": "One or more orders reference a missing customer.",
+                "observed_value": 1,
+            }]
+        raise AssertionError(f"Unexpected query: {sql}")
+
+    monkeypatch.setattr(api, "query", fake_query)
+    response = TestClient(api.app).post(
+        "/copilot/ask",
+        headers={"Authorization": "Bearer read-token"},
+        json={"question": "Explain this batch in simple terms", "batch_id": 16},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    answer = payload["answer"]
+    assert payload["provider"] == "evidence-fallback"
+    assert "### 1. Overall status" in answer
+    assert "### 2. Business performance" in answer
+    assert "### 3. Data-quality risks" in answer
+    assert "### 4. Recommended actions" in answer
+    assert "### 5. Evidence and scope" in answer
+    assert "₹5,49,676.75" in answer
+    assert "60.0%" in answer
+    assert "missing customer" in answer
+    assert "{" not in answer
+    assert "OPENAI_API_KEY" not in answer
