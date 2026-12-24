@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 import os
 import subprocess
 import requests
-from dagster import Definitions, RetryPolicy, ScheduleDefinition, job, op
+from dagster import DefaultScheduleStatus, Definitions, RetryPolicy, ScheduleDefinition, job, op
 from metricguard.generator import generate_batch
 from metricguard.database import ingest_batch
 from metricguard.trust import evaluate_batch
@@ -61,5 +61,6 @@ daily_schedule = ScheduleDefinition(
     cron_schedule="7 8 * * *",
     execution_timezone="Asia/Kolkata",
     name="metricguard_daily_0807",
+    default_status=DefaultScheduleStatus.RUNNING,
 )
 defs = Definitions(jobs=[metricguard_daily_pipeline], schedules=[daily_schedule])
