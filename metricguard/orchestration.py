@@ -22,7 +22,10 @@ def build_notification_text(result: dict) -> str:
     ]
     failed_checks = [check for check in result.get("checks", []) if not check.get("passed", True)]
     if not failed_checks:
-        lines.append("All evaluated quality checks passed, or check-level evidence was not supplied.")
+        if result.get("failed_count", 0):
+            lines.append("Failed-check detail was not included in the evaluation payload.")
+        else:
+            lines.append("All evaluated quality checks passed.")
     else:
         lines.append("Actionable quality evidence:")
         for check in failed_checks[:5]:
