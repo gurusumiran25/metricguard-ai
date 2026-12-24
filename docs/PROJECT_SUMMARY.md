@@ -104,7 +104,7 @@ Latest full integration verification: [GitHub Actions run #191](https://github.c
 
 The run completed all 21 workflow steps successfully:
 - PostgreSQL service startup and schema initialization.
-- Python test suite: **28 passed, 2 warnings**.
+- Python test suite: **46 passed, 2 warnings** (run #191).
 - API and Dagster definition imports.
 - Python compilation, Docker Compose validation and Docker image build.
 - Deterministic batch generation, PostgreSQL schema verification, transactional ingestion and idempotent rerun.
