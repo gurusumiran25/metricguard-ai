@@ -36,18 +36,26 @@ def build_notification_text(result: dict) -> str:
         remaining = len(failed_checks) - 5
         if remaining > 0:
             lines.append(f"- …and {remaining} additional failed checks.")
-    return "\n".join(lines)
+    return "\\n".join(lines)
+
 
 def build_failure_notification_text(op_name: str, run_id: str, error: str) -> str:
     """Format a concise, safe-to-share Dagster step failure alert."""
     safe_error = " ".join(str(error).split())[:500] or "No error detail was supplied."
-    return "\n".join([
+    return "\\n".join([
         "MetricGuard daily pipeline FAILED",
         f"Failed step: {op_name or 'unknown'}",
         f"Dagster run: {run_id or 'unknown'}",
         f"Error: {safe_error}",
         "Action: inspect this Dagster run's step logs, correct the cause, then retry or backfill.",
     ])
+
+
+def send_webhook_notification(webhook: str, message: str, timeout: int = 15) -> int:
+    """Post a notification and raise on transport or non-success HTTP responses."""
+    response = requests.post(webhook, json={"text": message}, timeout=timeout)
+    response.raise_for_status()
+    return response.status_code
 
 
 @failure_hook
@@ -64,8 +72,7 @@ def notify_pipeline_failure(context):
         str(error) if error is not None else "Dagster reported an operation failure without exception detail.",
     )
     try:
-        response = requests.post(webhook, json={"text": message}, timeout=10)
-        response.raise_for_status()
+        send_webhook_notification(webhook, message, timeout=10)
     except requests.RequestException as exc:
         context.log.error(f"Failure alert delivery also failed: {exc}")
 
@@ -80,10 +87,12 @@ def generate_daily_batch(context):
     context.log.info(f"Generated batch for {business_date}: {len(batch['orders'])} orders")
     return batch
 
+
 @op(retry_policy=RETRY)
 def ingest_daily_batch(batch):
     result = ingest_batch(batch)
     return result["batch_id"]
+
 
 @op(retry_policy=RETRY)
 def transform_daily_batch(batch_id):
@@ -91,11 +100,13 @@ def transform_daily_batch(batch_id):
     subprocess.run(["dbt", "build", "--project-dir", project, "--profiles-dir", project], check=True)
     return batch_id
 
+
 @op(retry_policy=RETRY)
 def evaluate_daily_batch(context, batch_id):
     result = evaluate_batch(batch_id)
     context.log.info(f"Trust {result['trust_state']} ({result['trust_score']}); failed checks={result['failed_count']}")
     return result
+
 
 @op(retry_policy=RETRY)
 def notify_daily_result(context, result):
@@ -103,14 +114,15 @@ def notify_daily_result(context, result):
     if not webhook:
         context.log.info("No alert webhook configured; notification skipped.")
         return {"sent": False, "reason": "webhook_not_configured"}
-    response = requests.post(webhook, json={"text": build_notification_text(result)}, timeout=15)
-    response.raise_for_status()
-    return {"sent": True, "status_code": response.status_code}
+    status_code = send_webhook_notification(webhook, build_notification_text(result))
+    return {"sent": True, "status_code": status_code}
+
 
 @job(hooks={notify_pipeline_failure})
 def metricguard_daily_pipeline():
     result = evaluate_daily_batch(transform_daily_batch(ingest_daily_batch(generate_daily_batch())))
     notify_daily_result(result)
+
 
 daily_schedule = ScheduleDefinition(
     job=metricguard_daily_pipeline,
