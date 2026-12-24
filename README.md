@@ -40,7 +40,7 @@ docker compose exec api dbt debug --project-dir analytics/dbt --profiles-dir ana
 docker compose exec api dbt build --project-dir analytics/dbt --profiles-dir analytics/dbt
 ```
 
-The application endpoints are available after Compose starts:
+The Streamlit command centre includes Business Performance, Data Trust, Incident Operations, Pipeline Operations (recent Dagster run outcomes and failure context), and the AI Copilot. Pipeline history is read-only and uses the protected API read token. The application endpoints are available after Compose starts:
 - Streamlit command centre: http://localhost:8502
 - FastAPI docs: http://localhost:8000/docs
 - Dagster UI: http://localhost:3000
