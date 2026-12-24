@@ -41,7 +41,7 @@ def build_notification_text(result: dict) -> str:
 def build_failure_notification_text(op_name: str, run_id: str, error: str) -> str:
     """Format a concise, safe-to-share Dagster step failure alert."""
     safe_error = " ".join(str(error).split())[:500] or "No error detail was supplied."
-    return "\\n".join([
+    return "\n".join([
         "MetricGuard daily pipeline FAILED",
         f"Failed step: {op_name or 'unknown'}",
         f"Dagster run: {run_id or 'unknown'}",
@@ -107,7 +107,7 @@ def notify_daily_result(context, result):
     response.raise_for_status()
     return {"sent": True, "status_code": response.status_code}
 
-@job
+@job(hooks={notify_pipeline_failure})
 def metricguard_daily_pipeline():
     result = evaluate_daily_batch(transform_daily_batch(ingest_daily_batch(generate_daily_batch())))
     notify_daily_result(result)
