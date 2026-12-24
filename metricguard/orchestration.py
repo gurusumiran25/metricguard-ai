@@ -36,13 +36,13 @@ def build_notification_text(result: dict) -> str:
         remaining = len(failed_checks) - 5
         if remaining > 0:
             lines.append(f"- …and {remaining} additional failed checks.")
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def build_failure_notification_text(op_name: str, run_id: str, error: str) -> str:
     """Format a concise, safe-to-share Dagster step failure alert."""
     safe_error = " ".join(str(error).split())[:500] or "No error detail was supplied."
-    return "\\n".join([
+    return "\n".join([
         "MetricGuard daily pipeline FAILED",
         f"Failed step: {op_name or 'unknown'}",
         f"Dagster run: {run_id or 'unknown'}",
