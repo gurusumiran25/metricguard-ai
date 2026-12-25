@@ -72,3 +72,8 @@ See [Security model and deployment gate](docs/SECURITY.md) for API bearer-token 
 ## Power BI starter assets
 
 The repository includes [Power BI authoring inputs](powerbi/README.md): batch-safe DAX measures and a report theme JSON, aligned to the four-page build specification in [docs/POWER_BI_REPORT_SPEC.md](docs/POWER_BI_REPORT_SPEC.md). These are not a finished PBIX; Desktop authoring, refresh and API reconciliation remain required.
+
+
+## Portfolio case study
+
+See [docs/CASE_STUDY.md](docs/CASE_STUDY.md) for the business problem, architecture, implementation decisions, verified CI evidence, current limitations and a two-minute interview explanation.
