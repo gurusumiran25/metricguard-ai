@@ -265,4 +265,15 @@ The earlier Phase 8 follow-up entry saying verification was pending is now super
 ## 2026-12-25 — Power BI starter-asset regression tests
 
 - Added `tests/test_powerbi_assets.py` to verify the report theme parses as JSON and includes semantic status colors, the DAX starter pack contains the expected batch-safe measures and single-batch trust guard, and the docs clearly distinguish starter inputs from a finished PBIX.
-- These tests are now part of the normal pytest suite; CI verification is pending the latest workflow run.
+- These tests are now part of the normal pytest suite. GitHub Actions run #210 passed all 49 tests, including the three Power BI starter-asset tests.
+
+
+## 2026-12-25 — Full integration verification restored (CI #210)
+
+- GitHub Actions [run #210](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51773156859) passed on commit `8ee1ff9b1f96053785254c1697c6e3e5a330eb72`.
+- Test result: **49 passed, 2 warnings**. This includes the Power BI theme, DAX measure and documentation-boundary tests.
+- All 21 integration workflow steps succeeded: PostgreSQL initialization, unit tests, API/Dagster imports, Python compilation, Compose validation, deterministic generation, schema verification, transactional/idempotent ingestion, dbt connection/build/tests, clean/fault scenarios, artifact archival, and quality/API smoke checks.
+- The CI evaluation artifact reports a clean baseline of Healthy / 100 out of 100 / zero failed checks, and all 14 deterministic seeded fault scenarios detected with expected check keys. This is a test-suite result, not production detection accuracy.
+- Copilot evidence fallback and incident lifecycle smoke checks passed.
+- The Power BI kit remains authoring source only; CI does not create or refresh a PBIX. Local browser acceptance, a real automatic Dagster tick, Power BI Desktop acceptance, optional live OpenAI validation and hosted deployment remain outstanding.
+- The portfolio case study is now present at `docs/CASE_STUDY.md`; genuine runtime screenshots/demo capture remain outstanding.
