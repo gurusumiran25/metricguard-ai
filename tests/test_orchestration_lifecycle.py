@@ -11,24 +11,24 @@ def test_start_pipeline_run_records_running_state(monkeypatch):
         "_record_run_event",
         lambda *args: calls.append(args) or True,
     )
-    context = build_op_context(run_id="dagster-run-start-1")
+    context = build_op_context()
 
     result = orchestration.start_pipeline_run(context)
 
-    assert result == "dagster-run-start-1"
+    assert result == context.run_id
     assert calls == [(
-        "dagster-run-start-1",
+        context.run_id,
         "metricguard_daily_pipeline",
         "running",
     )]
 
 
-def test_start_pipeline_run_continues_when_history_is_unavailable(monkeypatch, caplog):
+def test_start_pipeline_run_continues_when_history_is_unavailable(monkeypatch, capsys):
     monkeypatch.setattr(orchestration, "_record_run_event", lambda *args: False)
-    context = build_op_context(run_id="dagster-run-start-2")
+    context = build_op_context()
 
-    assert orchestration.start_pipeline_run(context) == "dagster-run-start-2"
-    assert "continuing without it" in caplog.text
+    assert orchestration.start_pipeline_run(context) == context.run_id
+    assert "continuing without it" in capsys.readouterr().err
 
 
 def test_complete_pipeline_run_records_success_state(monkeypatch):
@@ -57,7 +57,7 @@ def test_complete_pipeline_run_records_success_state(monkeypatch):
     )]
 
 
-def test_complete_pipeline_run_warns_if_success_history_cannot_be_updated(monkeypatch, caplog):
+def test_complete_pipeline_run_warns_if_success_history_cannot_be_updated(monkeypatch, capsys):
     monkeypatch.setattr(orchestration, "_record_run_event", lambda *args: False)
     context = build_op_context()
 
@@ -68,4 +68,4 @@ def test_complete_pipeline_run_warns_if_success_history_cannot_be_updated(monkey
     )
 
     assert result["status"] == "succeeded"
-    assert "run-history status could not be updated" in caplog.text
+    assert "run-history status could not be updated" in capsys.readouterr().err
