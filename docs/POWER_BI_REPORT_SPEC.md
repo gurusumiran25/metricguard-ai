@@ -137,3 +137,14 @@ Before calling the report complete:
 ## 5. Completion boundary
 
 The PostgreSQL marts and supporting API are implemented and CI-tested. The PBIX file, visuals, formatting, gateway, scheduled cloud refresh and published report must still be created and tested in Power BI Desktop / the user's Power BI tenant. This document does not represent those external steps as complete.
+
+
+## 6. Repository starter assets
+
+The repository now includes an authoring starter kit under [`powerbi/`](../powerbi/):
+
+- [`MetricGuard_Measures.dax`](../powerbi/MetricGuard_Measures.dax) contains batch-safe KPI measures, payment/conversion rates, trust and incident measures. Trust score/state intentionally require one selected batch rather than presenting a misleading cross-batch aggregation.
+- [`MetricGuard_Theme.json`](../powerbi/MetricGuard_Theme.json) provides the MetricGuard report palette and semantic status colors.
+- [`powerbi/README.md`](../powerbi/README.md) gives the Power BI Desktop import/build sequence and model cautions.
+
+These assets reduce report setup work but are not a PBIX/PBIP and have not been rendered or refreshed in Power BI Desktop. The external validation checklist above remains mandatory.
