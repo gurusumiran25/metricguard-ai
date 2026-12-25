@@ -89,14 +89,15 @@ jobs:
         run: |
           python - <<'PY'
           from metricguard.trust import evaluate_batch
-          from metricguard.api import health, kpis, sales_by_category, copilot_ask, AskRequest, incidents, acknowledge, resolve
+          from metricguard.api import health, liveness, kpis, sales_by_category, copilot_ask, AskRequest, incidents, acknowledge, resolve
           batch_id = 1
           result = evaluate_batch(batch_id)
           assert result["check_count"] >= 8
           assert result["trust_state"] == "Healthy"
           assert kpis(batch_id)["batch_id"] == batch_id
           assert sales_by_category(batch_id)
-          assert health()["status"] == "healthy"
+          assert liveness() == {"status": "alive", "service": "metricguard-api"}
+assert health()["status"] == "healthy"
           answer = copilot_ask(AskRequest(question="Summarize current revenue and trust.", batch_id=batch_id))
           assert answer["provider"] == "evidence-fallback"
           assert answer["evidence"]["kpis"] is not None
