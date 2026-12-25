@@ -100,11 +100,11 @@ GitHub Actions runs unit tests and an integration workflow using PostgreSQL and 
 
 ## 8. Verification evidence
 
-Latest full integration verification: [GitHub Actions run #197](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51645260390) — **success**, on commit `7556c0c480f92faf54f342ebf17dd5c50cfd7e29`. Run #197 completed PostgreSQL startup/schema initialization, pytest, API/Dagster imports, Python compilation and Compose validation, deterministic generation, schema verification, transactional/idempotent ingestion, dbt connection/build/tests, clean and fault-injection scenarios, artifact archival, and quality/API smoke checks. It includes the Pipeline Operations dashboard regression coverage and the latest documentation updates.
+Latest full integration verification: [GitHub Actions run #210](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51773156859) — **success**, on commit `8ee1ff9b1f96053785254c1697c6e3e5a330eb72`. Run #210 completed PostgreSQL startup/schema initialization, pytest, API/Dagster imports, Python compilation and Compose validation, deterministic generation, schema verification, transactional/idempotent ingestion, dbt connection/build/tests, clean and fault-injection scenarios, artifact archival, and quality/API smoke checks. It includes the Pipeline Operations dashboard regression coverage and the Power BI starter-asset regression tests.
 
-Run #197 completed all 21 workflow steps successfully:
+Run #210 completed all 21 workflow steps successfully:
 - PostgreSQL service startup and schema initialization.
-- Python test suite: **46 passed, 2 warnings** (run #191).
+- Python test suite: **49 passed, 2 warnings**.
 - API and Dagster definition imports.
 - Python compilation, Docker Compose validation and Docker image build.
 - Deterministic batch generation, PostgreSQL schema verification, transactional ingestion and idempotent rerun.
@@ -128,6 +128,8 @@ The API now has two shared Bearer credentials:
 - The Streamlit app uses the read token for reads/copilot and the admin token for state-changing actions.
 
 The latest CI run includes regression coverage for the read/admin boundary and a route-audit test requiring every application route other than `/health` to declare the expected authorization dependency. This is a basic shared-secret boundary, not enterprise RBAC or individual user identity. HTTPS, ingress rate limiting, secret-manager integration, audit trails, network isolation and production monitoring are still required before public deployment.
+
+The repository also includes a recruiter-oriented case study at `docs/CASE_STUDY.md`, covering the business problem, architecture, implementation choices, verified evidence and current limitations.
 
 ## 10. Remaining acceptance gates
 
