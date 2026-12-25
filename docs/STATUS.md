@@ -312,3 +312,14 @@ CI #221 verifies repository and integration-workflow behaviour. It does not prov
 3. Complete Power BI Desktop authoring, refresh and KPI reconciliation.
 4. Optionally validate live OpenAI integration with a key configured locally; never place credentials in chat or source control.
 5. Capture genuine portfolio evidence and complete release review.
+
+## 2026-12-25 — API health contract and CI #227
+
+- Added a dedicated public `GET /health/live` endpoint that reports process liveness without querying PostgreSQL. The existing `GET /health` remains the database readiness check and returns HTTP 503 when its database dependency is unavailable.
+- Added regression coverage proving liveness remains healthy when the database query fails, and that both health routes are public. Updated the deployment runbook to explain when to use each endpoint.
+- Added both liveness and readiness assertions to the full integration workflow. The first workflow attempt (#226) exposed an indentation error in the inline Python smoke test; this was corrected in commit `c59a41338976eca0460d4e291a77c80a913f7246`.
+- GitHub Actions run #227: https://github.com/gurusumiran25/metricguard-ai/actions/runs/51779930120 — **success** on commit `c59a41338976eca0460d4e291a77c80a913f7246`.
+- All 21 integration workflow steps passed, including PostgreSQL initialization, pytest, API/Dagster imports, Python compilation, Compose validation, Docker image build, deterministic batch generation, transactional/idempotent ingestion, dbt debug/build/tests, fault-injection scenarios, API smoke checks and incident lifecycle.
+- This verifies the liveness/readiness code and CI smoke assertion. It does not establish a deployed health-monitoring configuration or prove the local/hosted runtime acceptance gates below.
+
+The outstanding Phase 8 acceptance gates remain: local Docker/browser review, an observed automatic Dagster 08:07 Asia/Kolkata tick, Power BI Desktop PBIX authoring and refresh, optional live OpenAI provider validation with a locally configured key, hosted deployment and final portfolio demo evidence.
