@@ -225,7 +225,7 @@ def test_failure_hook_records_failed_step_and_attempts_notification(monkeypatch)
     )
     monkeypatch.setenv("METRICGUARD_ALERT_WEBHOOK_URL", "https://hooks.example/fail")
 
-    notify_pipeline_failure(context)
+    notify_pipeline_failure.decorated_fn(context)
 
     assert recorded == [(
         "run-failure-789",
@@ -241,9 +241,6 @@ def test_failure_hook_keeps_run_failure_recording_best_effort(monkeypatch):
     context, _ = _failure_context()
     delivered = []
 
-    def unavailable_history(*args):
-        raise AssertionError("The lifecycle helper should absorb persistence errors")
-
     monkeypatch.setattr(
         "metricguard.orchestration._record_run_event",
         lambda *args: False,
@@ -254,7 +251,7 @@ def test_failure_hook_keeps_run_failure_recording_best_effort(monkeypatch):
     )
     monkeypatch.delenv("METRICGUARD_ALERT_WEBHOOK_URL", raising=False)
 
-    notify_pipeline_failure(context)
+    notify_pipeline_failure.decorated_fn(context)
 
     assert delivered == [None]
 
