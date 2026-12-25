@@ -254,3 +254,9 @@ The earlier Phase 8 follow-up entry saying verification was pending is now super
 - Linked the starter kit from `docs/POWER_BI_REPORT_SPEC.md` and refreshed `docs/PROJECT_SUMMARY.md` to cite CI #197.
 - Boundary: these files are Power BI authoring inputs, not a PBIX/PBIP. They have not been opened, rendered, refreshed or reconciled in Power BI Desktop.
 - Still pending: local Compose/browser acceptance, a real automatic Dagster 08:07 Asia/Kolkata tick, PBIX authoring/refresh/reconciliation, optional live OpenAI validation, portfolio screenshots/case study and any hosted deployment acceptance.
+
+
+## 2026-12-25 — Portfolio case study added
+
+- Added `docs/CASE_STUDY.md` with the business problem, platform capabilities, architecture, technology choices, data/KPI design decisions, CI evidence, honest release limitations and a concise interview explanation.
+- Linked the case study from the repository README. It distinguishes verified CI outcomes from still-pending local runtime, Dagster schedule, Power BI Desktop, live AI and hosted deployment acceptance.
