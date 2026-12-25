@@ -86,16 +86,18 @@ Trust score + incidents                 |
 
 ## Verification evidence
 
-The latest full integration workflow is [GitHub Actions run #197](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51645260390), which completed successfully on commit `7556c0c`.
+The latest full integration workflow is [GitHub Actions run #227](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51779930120), which completed successfully on commit `c59a41338976eca0460d4e291a77c80a913f7246`.
 
-Verified in that run:
+Run #227 is the current verification evidence for the API liveness/readiness contract and the full integration gate. The workflow passed all 21 steps, including the existing end-to-end checks below. The earlier run #197 remains historical evidence, not the latest verification.
+
+Verified in run #227:
 
 - **46 tests passed, 2 warnings**.
 - PostgreSQL schema initialization and deterministic batch generation.
 - Transactional ingestion and idempotent rerun.
 - dbt connection, staging/Gold build and tests.
 - Clean and seeded fault-injection scenarios.
-- API, trust, evidence-fallback copilot and incident lifecycle smoke checks.
+- API liveness and database-readiness smoke checks, trust, evidence-fallback copilot and incident lifecycle checks.
 - Docker Compose validation and Docker image build.
 - Pipeline Operations dashboard regression coverage.
 
