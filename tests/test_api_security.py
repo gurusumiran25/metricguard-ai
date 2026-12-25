@@ -159,3 +159,27 @@ def test_copilot_fallback_returns_plain_language_bullets(monkeypatch):
     assert "missing customer" in answer
     assert "{" not in answer
     assert "OPENAI_API_KEY" not in answer
+
+
+def test_health_returns_generic_503_when_database_is_unavailable(monkeypatch):
+    def unavailable_database(sql, params=()):
+        raise RuntimeError("postgresql://user:secret@db.internal failed")
+
+    monkeypatch.setattr(api, "query", unavailable_database)
+    response = TestClient(api.app).get("/health")
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Database unavailable"}
+    assert "secret" not in response.text
+    assert "db.internal" not in response.text
+
+
+def test_admin_route_rejects_wrong_admin_token(monkeypatch):
+    monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "correct-admin-token")
+    response = TestClient(api.app).post(
+        "/quality/16/evaluate",
+        headers={"Authorization": "Bearer incorrect-admin-token"},
+    )
+
+    assert response.status_code == 403
+    assert response.headers.get("www-authenticate") == "Bearer"
