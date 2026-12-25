@@ -208,3 +208,53 @@ def test_pipeline_job_tracks_start_and_completion():
     names = {node.name for node in metricguard_daily_pipeline.graph.node_defs}
     assert "start_pipeline_run" in names
     assert "complete_pipeline_run" in names
+
+
+def test_failure_hook_records_failed_step_and_attempts_notification(monkeypatch):
+    context, _ = _failure_context()
+    recorded = []
+    delivered = []
+
+    monkeypatch.setattr(
+        "metricguard.orchestration._record_run_event",
+        lambda *args: recorded.append(args) or True,
+    )
+    monkeypatch.setattr(
+        "metricguard.orchestration.deliver_failure_notification",
+        lambda supplied_context, webhook: delivered.append((supplied_context, webhook)) or True,
+    )
+    monkeypatch.setenv("METRICGUARD_ALERT_WEBHOOK_URL", "https://hooks.example/fail")
+
+    notify_pipeline_failure(context)
+
+    assert recorded == [(
+        "run-failure-789",
+        "metricguard_daily_pipeline",
+        "failed",
+        "transform_daily_batch",
+        "dbt build failed",
+    )]
+    assert delivered == [(context, "https://hooks.example/fail")]
+
+
+def test_failure_hook_keeps_run_failure_recording_best_effort(monkeypatch):
+    context, _ = _failure_context()
+    delivered = []
+
+    def unavailable_history(*args):
+        raise AssertionError("The lifecycle helper should absorb persistence errors")
+
+    monkeypatch.setattr(
+        "metricguard.orchestration._record_run_event",
+        lambda *args: False,
+    )
+    monkeypatch.setattr(
+        "metricguard.orchestration.deliver_failure_notification",
+        lambda supplied_context, webhook: delivered.append(webhook) or False,
+    )
+    monkeypatch.delenv("METRICGUARD_ALERT_WEBHOOK_URL", raising=False)
+
+    notify_pipeline_failure(context)
+
+    assert delivered == [None]
+
