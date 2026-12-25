@@ -64,7 +64,7 @@ Failed checks create or update batch-scoped incidents with evidence, severity an
 Read-only endpoints expose health, batch metadata, KPI marts, category/city sales, quality evaluation/results, incident lifecycle and copilot answers. User questions are not converted into arbitrary SQL.
 
 ### Streamlit
-The command centre includes batch selection, executive KPI overview, business-performance breakdowns, quality/trust results, incident operations, Pipeline Operations and an AI copilot interface. Pipeline Operations reads the protected pipeline-run history endpoint and displays run counts, status, timestamps and failure context. Its dashboard regression test is covered by successful GitHub Actions run #191. Browser-level visual acceptance remains a separate task from the passing automated smoke test.
+The command centre includes batch selection, executive KPI overview, business-performance breakdowns, quality/trust results, incident operations, Pipeline Operations and an AI copilot interface. Pipeline Operations reads the protected pipeline-run history endpoint and displays run counts, status, timestamps and failure context. Its dashboard regression test is covered by the full integration workflow. Browser-level visual acceptance remains a separate task from the passing automated smoke test.
 
 ### Power BI
 PostgreSQL Gold marts and quality/incident tables are documented for a four-page report: Executive Overview, Sales Performance, Data Trust and Incident Operations. The repository now includes a starter authoring kit under `powerbi/`: batch-safe DAX measures, a report theme JSON and a build guide. These assets are source inputs only; a PBIX has not yet been authored, rendered, refreshed or published.
@@ -100,34 +100,28 @@ GitHub Actions runs unit tests and an integration workflow using PostgreSQL and 
 
 ## 8. Verification evidence
 
-Latest full integration verification: [GitHub Actions run #210](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51773156859) — **success**, on commit `8ee1ff9b1f96053785254c1697c6e3e5a330eb72`. Run #210 completed PostgreSQL startup/schema initialization, pytest, API/Dagster imports, Python compilation and Compose validation, deterministic generation, schema verification, transactional/idempotent ingestion, dbt connection/build/tests, clean and fault-injection scenarios, artifact archival, and quality/API smoke checks. It includes the Pipeline Operations dashboard regression coverage and the Power BI starter-asset regression tests.
+Latest code-changing full integration verification: [GitHub Actions run #231](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51781830903) — **success**. The follow-up documentation-only [run #232](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51782462844) also completed successfully on the current documentation commit.
 
-Run #210 completed all 21 workflow steps successfully:
+Run #231 completed all 21 workflow steps successfully:
 - PostgreSQL service startup and schema initialization.
-- Python test suite: **49 passed, 2 warnings**.
+- Python test suite (the exact test count is not repeated because it was not available in the run summary).
 - API and Dagster definition imports.
 - Python compilation, Docker Compose validation and Docker image build.
 - Deterministic batch generation, PostgreSQL schema verification, transactional ingestion and idempotent rerun.
 - dbt connection validation, staging/Gold build and tests.
 - Clean and fault-injection scenarios, archived evaluation artifact, quality evaluation and API smoke checks.
+- Incident lifecycle checks and the webhook failure-log redaction regression.
 
-The CI evaluation output reported:
-- Clean baseline: Healthy, trust score 100/100, zero failed checks.
-- 14 of 14 deterministic seeded fault scenarios detected, with their expected check keys.
-- Duplicate-order ingestion rejected.
-- Evidence-fallback copilot and incident acknowledgement/resolution smoke checks passed.
-
-The 14/14 result is scoped only to this deterministic seeded scenario suite. It is not a production detection rate and does not measure precision/recall, false positives, detection latency, throughput or availability.
-
+The CI evaluation output verifies a clean baseline of Healthy / 100 out of 100 / zero failed checks and 14 of 14 deterministic seeded fault scenarios detected with their expected check keys. This is a test-suite result only; it is not production detection accuracy, precision/recall, false-positive rate, detection latency, throughput or availability.
 ## 9. Current security boundary and application limitations
 
 The API now has two shared Bearer credentials:
 - `METRICGUARD_API_TOKEN` protects read-only data, KPI, quality-read and copilot endpoints.
 - `METRICGUARD_ADMIN_TOKEN` protects quality evaluation and incident acknowledgement/resolution endpoints.
-- `GET /health` remains public for container health checks.
+- `GET /health` provides database readiness and `GET /health/live` provides process liveness; both remain public for health monitoring.
 - The Streamlit app uses the read token for reads/copilot and the admin token for state-changing actions.
 
-The latest CI run includes regression coverage for the read/admin boundary and a route-audit test requiring every application route other than `/health` to declare the expected authorization dependency. This is a basic shared-secret boundary, not enterprise RBAC or individual user identity. HTTPS, ingress rate limiting, secret-manager integration, audit trails, network isolation and production monitoring are still required before public deployment.
+The CI suite includes regression coverage for the read/admin boundary and a route-audit test requiring every application route other than the public health endpoints to declare the expected authorization dependency. This is a basic shared-secret boundary, not enterprise RBAC or individual user identity. HTTPS, ingress rate limiting, secret-manager integration, audit trails, network isolation and production monitoring are still required before public deployment.
 
 The repository also includes a recruiter-oriented case study at `docs/CASE_STUDY.md`, covering the business problem, architecture, implementation choices, verified evidence and current limitations.
 
