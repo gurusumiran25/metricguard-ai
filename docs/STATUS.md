@@ -285,3 +285,30 @@ The earlier Phase 8 follow-up entry saying verification was pending is now super
 - Run #211 was cancelled when the subsequent documentation commit triggered run #212; run #212 is the verification result for the latest `main` commit at this checkpoint.
 - This confirms the latest documentation state passes the repository CI workflow. It does not close external acceptance gates: local browser review, a real automatic Dagster tick, Power BI PBIX authoring/refresh, optional live OpenAI validation, portfolio screenshots/demo capture, or hosted deployment.
 - Next priority: complete the remaining runtime acceptance evidence without treating CI success as proof of deployed or scheduled behaviour.
+
+
+## 2026-12-25 — CI #213–#221 verification and release checkpoint
+
+- CI #213 passed on the Phase 8 documentation refresh.
+- CI #214 passed after adding Copilot explanation-quality regression coverage for plain-language KPI explanations, failed-check evidence, missing KPI safeguards, Indian currency formatting and response structure.
+- CI #215 passed after adding optional AI-provider outcome tests for successful responses, empty responses and provider outages, with deterministic fallback retained.
+- CI #216 exposed four Dagster lifecycle test-harness failures; CI #217 exposed three remaining compatibility/capture issues. These were corrected using Dagster's supported execution context, generated run IDs and stderr warning capture.
+- CI #218 passed, verifying the corrected Dagster lifecycle tests.
+- CI #219 exposed two failure-hook test invocation issues; the tests were corrected to exercise the hook body directly.
+- CI #220 passed, verifying the Dagster failure-hook regression tests.
+- CI #221 passed on commit `add2eb426cde6c1e5c7fd236113312c89d111c29` ("test: strengthen health and admin authorization coverage"): https://github.com/gurusumiran25/metricguard-ai/actions/runs/51777812801.
+- CI #221 completed all 21 workflow steps successfully, including PostgreSQL initialization, pytest, API/Dagster imports, Python compilation, Compose validation, Docker image build, deterministic generation, transactional/idempotent ingestion, dbt build/tests, clean and fault-injection scenarios, artifact archival, quality/API smoke checks and incident lifecycle checks.
+- The new security regression coverage verifies that database failures return a generic 503 health response without leaking internal connection details and that an invalid admin token cannot invoke protected quality evaluation.
+- The CI workflow completed successfully. The test count is intentionally not stated here because the fetched run summary did not expose the pytest result line.
+
+### Release boundary after CI #221
+
+CI #221 verifies repository and integration-workflow behaviour. It does not prove local browser visual acceptance, a real automatically triggered Dagster 08:07 Asia/Kolkata tick, Power BI Desktop PBIX authoring/refresh, live OpenAI provider behaviour, portfolio screenshots/demo capture or hosted deployment. These remain open acceptance gates and must be demonstrated independently.
+
+### Next technical priorities
+
+1. Add operational observability and runtime-readiness checks with tests, keeping health responses safe and non-sensitive.
+2. Verify local Compose/browser behaviour and the automatic Dagster schedule in a running environment.
+3. Complete Power BI Desktop authoring, refresh and KPI reconciliation.
+4. Optionally validate live OpenAI integration with a key configured locally; never place credentials in chat or source control.
+5. Capture genuine portfolio evidence and complete release review.
