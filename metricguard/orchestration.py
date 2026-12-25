@@ -74,7 +74,11 @@ def deliver_failure_notification(context, webhook: str | None) -> bool:
         send_webhook_notification(webhook, message, timeout=10)
         return True
     except Exception as exc:  # alerting is best-effort; preserve the original pipeline failure
-        context.log.error(f"Failure alert delivery also failed: {exc}")
+        # HTTP client exceptions may include the full webhook URL, which can contain a secret.
+        context.log.error(
+            f"Failure alert delivery also failed ({type(exc).__name__}); "
+            "webhook details were omitted."
+        )
         return False
 
 
