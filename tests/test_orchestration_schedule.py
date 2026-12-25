@@ -171,14 +171,17 @@ def test_failure_delivery_without_webhook_logs_and_skips(monkeypatch):
 def test_failure_delivery_error_does_not_mask_pipeline_failure(monkeypatch):
     context, logs = _failure_context()
 
-    def failed_send(*args, **kwargs):
-        raise RuntimeError("notification service unavailable")
+    def failed_send(webhook, message, timeout):
+        raise RuntimeError("request failed for https://hooks.example/secret-token")
 
     monkeypatch.setattr("metricguard.orchestration.send_webhook_notification", failed_send)
 
-    assert deliver_failure_notification(context, "https://hooks.example/fail") is False
+    assert deliver_failure_notification(context, "https://hooks.example/secret-token") is False
     assert logs and logs[0][0] == "error"
-    assert "notification service unavailable" in logs[0][1]
+    assert "RuntimeError" in logs[0][1]
+    assert "webhook details were omitted" in logs[0][1]
+    assert "secret-token" not in logs[0][1]
+    assert "request failed" not in logs[0][1]
     assert str(context.op_exception) == "dbt build failed"
 
 
