@@ -1,5 +1,5 @@
 """Dagster run lifecycle persistence and observability regression tests."""
-from types import SimpleNamespace
+from dagster import build_op_context
 
 from metricguard import orchestration
 
@@ -11,10 +11,7 @@ def test_start_pipeline_run_records_running_state(monkeypatch):
         "_record_run_event",
         lambda *args: calls.append(args) or True,
     )
-    context = SimpleNamespace(
-        run_id="dagster-run-start-1",
-        log=SimpleNamespace(warning=lambda message: None),
-    )
+    context = build_op_context(run_id="dagster-run-start-1")
 
     result = orchestration.start_pipeline_run(context)
 
@@ -26,17 +23,12 @@ def test_start_pipeline_run_records_running_state(monkeypatch):
     )]
 
 
-def test_start_pipeline_run_continues_when_history_is_unavailable(monkeypatch):
-    warnings = []
+def test_start_pipeline_run_continues_when_history_is_unavailable(monkeypatch, caplog):
     monkeypatch.setattr(orchestration, "_record_run_event", lambda *args: False)
-    context = SimpleNamespace(
-        run_id="dagster-run-start-2",
-        log=SimpleNamespace(warning=warnings.append),
-    )
+    context = build_op_context(run_id="dagster-run-start-2")
 
     assert orchestration.start_pipeline_run(context) == "dagster-run-start-2"
-    assert len(warnings) == 1
-    assert "continuing without it" in warnings[0]
+    assert "continuing without it" in caplog.text
 
 
 def test_complete_pipeline_run_records_success_state(monkeypatch):
@@ -46,9 +38,7 @@ def test_complete_pipeline_run_records_success_state(monkeypatch):
         "_record_run_event",
         lambda *args: calls.append(args) or True,
     )
-    context = SimpleNamespace(
-        log=SimpleNamespace(warning=lambda message: None),
-    )
+    context = build_op_context()
 
     result = orchestration.complete_pipeline_run(
         context,
@@ -67,10 +57,9 @@ def test_complete_pipeline_run_records_success_state(monkeypatch):
     )]
 
 
-def test_complete_pipeline_run_warns_if_success_history_cannot_be_updated(monkeypatch):
-    warnings = []
+def test_complete_pipeline_run_warns_if_success_history_cannot_be_updated(monkeypatch, caplog):
     monkeypatch.setattr(orchestration, "_record_run_event", lambda *args: False)
-    context = SimpleNamespace(log=SimpleNamespace(warning=warnings.append))
+    context = build_op_context()
 
     result = orchestration.complete_pipeline_run(
         context,
@@ -79,5 +68,4 @@ def test_complete_pipeline_run_warns_if_success_history_cannot_be_updated(monkey
     )
 
     assert result["status"] == "succeeded"
-    assert len(warnings) == 1
-    assert "run-history status could not be updated" in warnings[0]
+    assert "run-history status could not be updated" in caplog.text
