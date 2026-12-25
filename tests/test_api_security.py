@@ -11,6 +11,17 @@ def test_health_remains_public(monkeypatch):
     assert response.json()["status"] == "healthy"
 
 
+def test_liveness_is_public_and_does_not_depend_on_database(monkeypatch):
+    def unavailable_database(sql, params=()):
+        raise RuntimeError("database unavailable")
+
+    monkeypatch.setattr(api, "query", unavailable_database)
+    response = TestClient(api.app).get("/health/live")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "alive", "service": "metricguard-api"}
+
+
 def test_protected_route_rejects_missing_token(monkeypatch):
     monkeypatch.setenv("METRICGUARD_API_TOKEN", "test-token")
     response = TestClient(api.app).get("/batches")
@@ -94,8 +105,9 @@ def test_every_non_health_route_declares_an_auth_dependency():
         if isinstance(route, APIRoute) and route.path not in framework_docs
     }
 
-    assert set(routes) == set(protected) | {"/health"}
+    assert set(routes) == set(protected) | {"/health", "/health/live"}
     assert routes["/health"].dependant.dependencies == []
+    assert routes["/health/live"].dependant.dependencies == []
     for path, expected_dependency in protected.items():
         declared = {dependency.call for dependency in routes[path].dependant.dependencies}
         assert expected_dependency in declared, f"{path} is missing its required auth dependency"
