@@ -244,3 +244,13 @@ The earlier Phase 8 follow-up entry saying verification was pending is now super
 - Pipeline run history is now surfaced in the dashboard and protected by the read-token API boundary.
 - Still pending: local Docker Compose/browser acceptance, a real automatic Dagster schedule tick, Power BI PBIX authoring and refresh validation, optional live OpenAI provider validation, portfolio screenshots/case study, and any hosted deployment acceptance.
 - No live deployment, live scheduled tick, PBIX, or live OpenAI result is claimed by this update.
+
+
+## 2026-12-25 — CI #197 and Power BI authoring starter kit
+
+- GitHub Actions [run #197](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51645260390) passed on commit `7556c0c480f92faf54f342ebf17dd5c50cfd7e29`; all 21 workflow steps succeeded.
+- Test log: **46 passed, 2 warnings**. Integration checks also completed PostgreSQL initialization, generation, transactional/idempotent ingestion, dbt build/tests, clean/fault scenarios, artifact archival, and API/quality smoke checks.
+- Added `powerbi/MetricGuard_Measures.dax` with batch-safe KPI measures and single-batch-only trust measures; added `powerbi/MetricGuard_Theme.json`; added `powerbi/README.md` with the Desktop build sequence and relationship cautions.
+- Linked the starter kit from `docs/POWER_BI_REPORT_SPEC.md` and refreshed `docs/PROJECT_SUMMARY.md` to cite CI #197.
+- Boundary: these files are Power BI authoring inputs, not a PBIX/PBIP. They have not been opened, rendered, refreshed or reconciled in Power BI Desktop.
+- Still pending: local Compose/browser acceptance, a real automatic Dagster 08:07 Asia/Kolkata tick, PBIX authoring/refresh/reconciliation, optional live OpenAI validation, portfolio screenshots/case study and any hosted deployment acceptance.
