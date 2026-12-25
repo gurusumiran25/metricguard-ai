@@ -260,3 +260,9 @@ The earlier Phase 8 follow-up entry saying verification was pending is now super
 
 - Added `docs/CASE_STUDY.md` with the business problem, platform capabilities, architecture, technology choices, data/KPI design decisions, CI evidence, honest release limitations and a concise interview explanation.
 - Linked the case study from the repository README. It distinguishes verified CI outcomes from still-pending local runtime, Dagster schedule, Power BI Desktop, live AI and hosted deployment acceptance.
+
+
+## 2026-12-25 — Power BI starter-asset regression tests
+
+- Added `tests/test_powerbi_assets.py` to verify the report theme parses as JSON and includes semantic status colors, the DAX starter pack contains the expected batch-safe measures and single-batch trust guard, and the docs clearly distinguish starter inputs from a finished PBIX.
+- These tests are now part of the normal pytest suite; CI verification is pending the latest workflow run.
