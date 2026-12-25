@@ -67,7 +67,7 @@ Read-only endpoints expose health, batch metadata, KPI marts, category/city sale
 The command centre includes batch selection, executive KPI overview, business-performance breakdowns, quality/trust results, incident operations, Pipeline Operations and an AI copilot interface. Pipeline Operations reads the protected pipeline-run history endpoint and displays run counts, status, timestamps and failure context. Its dashboard regression test is covered by successful GitHub Actions run #191. Browser-level visual acceptance remains a separate task from the passing automated smoke test.
 
 ### Power BI
-PostgreSQL Gold marts and quality/incident tables are documented for a four-page report: Executive Overview, Sales Performance, Data Trust and Incident Operations. The repository contains connection guidance, model relationships, DAX measures and validation instructions. A PBIX has not yet been authored or published.
+PostgreSQL Gold marts and quality/incident tables are documented for a four-page report: Executive Overview, Sales Performance, Data Trust and Incident Operations. The repository now includes a starter authoring kit under `powerbi/`: batch-safe DAX measures, a report theme JSON and a build guide. These assets are source inputs only; a PBIX has not yet been authored, rendered, refreshed or published.
 
 ### AI copilot
 The copilot constructs a bounded evidence pack containing the selected batch, KPI values and quality checks. Without an API key, it returns a deterministic evidence summary. With a user-supplied OpenAI key, it can use the configured Responses API model. Live provider behaviour has not yet been verified with credentials.
@@ -100,9 +100,9 @@ GitHub Actions runs unit tests and an integration workflow using PostgreSQL and 
 
 ## 8. Verification evidence
 
-Latest full integration verification: [GitHub Actions run #191](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51644142995) — **success**, on commit `0a397c5570d0fdbed4786a0101fda3eeec75860b`. Run #191 completed PostgreSQL startup/schema initialization, pytest, API/Dagster imports, Python compilation and Compose validation, deterministic generation, schema verification, transactional/idempotent ingestion, dbt connection/build/tests, clean and fault-injection scenarios, artifact archival, and quality/API smoke checks. It also verifies the Pipeline Operations dashboard regression coverage.
+Latest full integration verification: [GitHub Actions run #197](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51645260390) — **success**, on commit `7556c0c480f92faf54f342ebf17dd5c50cfd7e29`. Run #197 completed PostgreSQL startup/schema initialization, pytest, API/Dagster imports, Python compilation and Compose validation, deterministic generation, schema verification, transactional/idempotent ingestion, dbt connection/build/tests, clean and fault-injection scenarios, artifact archival, and quality/API smoke checks. It includes the Pipeline Operations dashboard regression coverage and the latest documentation updates.
 
-The run completed all 21 workflow steps successfully:
+Run #197 completed all 21 workflow steps successfully:
 - PostgreSQL service startup and schema initialization.
 - Python test suite: **46 passed, 2 warnings** (run #191).
 - API and Dagster definition imports.
