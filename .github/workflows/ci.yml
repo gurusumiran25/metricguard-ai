@@ -97,7 +97,7 @@ jobs:
           assert kpis(batch_id)["batch_id"] == batch_id
           assert sales_by_category(batch_id)
           assert liveness() == {"status": "alive", "service": "metricguard-api"}
-assert health()["status"] == "healthy"
+          assert health()["status"] == "healthy"
           answer = copilot_ask(AskRequest(question="Summarize current revenue and trust.", batch_id=batch_id))
           assert answer["provider"] == "evidence-fallback"
           assert answer["evidence"]["kpis"] is not None
