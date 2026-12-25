@@ -49,10 +49,20 @@ def query(sql:str,params:tuple=())->list[dict[str,Any]]:
 class AskRequest(BaseModel):
  question:str=Field(min_length=3,max_length=1200)
  batch_id:int|None=None
+@app.get("/health/live")
+def liveness():
+    """Report process liveness without depending on downstream services."""
+    return {"status": "alive", "service": "metricguard-api"}
+
+
 @app.get("/health")
 def health():
- try: query("select 1"); return {"status":"healthy","service":"metricguard-api"}
- except Exception as exc: raise HTTPException(503,"Database unavailable") from exc
+    """Report readiness by checking the database dependency."""
+    try:
+        query("select 1")
+        return {"status": "healthy", "service": "metricguard-api"}
+    except Exception as exc:
+        raise HTTPException(503, "Database unavailable") from exc
 @app.get("/batches", dependencies=[Depends(require_api_token)])
 def batches(limit:int=30):
  return query("""select b.batch_id,b.business_date,b.scenario,b.status,b.loaded_at,q.trust_score,q.trust_state,q.failed_count
