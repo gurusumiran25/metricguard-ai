@@ -323,3 +323,14 @@ CI #221 verifies repository and integration-workflow behaviour. It does not prov
 - This verifies the liveness/readiness code and CI smoke assertion. It does not establish a deployed health-monitoring configuration or prove the local/hosted runtime acceptance gates below.
 
 The outstanding Phase 8 acceptance gates remain: local Docker/browser review, an observed automatic Dagster 08:07 Asia/Kolkata tick, Power BI Desktop PBIX authoring and refresh, optional live OpenAI provider validation with a locally configured key, hosted deployment and final portfolio demo evidence.
+
+
+## 2026-12-25 — Webhook failure-log redaction and CI #231
+
+- Hardened the Dagster failure-notification fallback so HTTP client exceptions are logged by exception type only. Exception text and webhook URL details are omitted because a webhook URL can contain a secret token.
+- Added a regression test that injects an exception containing a secret-bearing webhook URL and verifies the secret, URL-bearing exception text and request detail do not appear in logs; the original pipeline failure remains intact.
+- Source change commit: `40953a1dabb0b9dcecfc372de67b8fb2d072dca4`; regression test commit: `1f96bb729d9086c1ef3110e4ac801b1300f230a3`.
+- GitHub Actions [run #231](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51781830903) completed successfully. All 21 workflow steps passed, including pytest, PostgreSQL integration, dbt build/tests, clean and fault-injection scenarios, API smoke checks and incident lifecycle checks.
+- This verifies the code-level redaction regression in CI. It does not prove live webhook delivery or a deployed Dagster daemon/schedule tick.
+
+The Phase 8 external acceptance gates remain unchanged: local Docker Compose/browser review, a real automatic 08:07 Asia/Kolkata Dagster tick, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI validation with a locally configured key, hosted deployment acceptance and genuine portfolio screenshots/demo capture.
