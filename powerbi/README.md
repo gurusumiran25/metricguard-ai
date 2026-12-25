@@ -1,6 +1,6 @@
 # Power BI starter assets
 
-This folder contains reusable source assets for authoring the MetricGuard AI report in Power BI Desktop. It is **not** a PBIX/PBIP file and does not claim that a report has been rendered, refreshed or published.
+This folder contains reusable source assets for authoring the MetricGuard AI report in Power BI Desktop. It is not a PBIX/PBIP file and does not claim that a report has been rendered, refreshed or published.
 
 ## Files
 
