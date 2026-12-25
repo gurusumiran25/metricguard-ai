@@ -31,9 +31,16 @@ docker compose ps
 Wait until PostgreSQL and the API report healthy. Then check:
 
 - Streamlit: http://localhost:8502
-- FastAPI health: http://localhost:8000/health
+- API liveness (process only): http://localhost:8000/health/live
+- API readiness (database dependency): http://localhost:8000/health
 - FastAPI docs: http://localhost:8000/docs
 - Dagster: http://localhost:3000
+
+The two health checks answer different operational questions:
+- `/health/live` returns HTTP 200 while the API process is running, even if PostgreSQL is unavailable. Use it for process/container liveness.
+- `/health` executes a lightweight database query and returns HTTP 503 if PostgreSQL cannot be reached. Use it for readiness and dependency monitoring.
+
+A live process is not necessarily ready to serve database-backed requests. Check both endpoints when diagnosing an outage.
 
 ## 3. Generate, ingest, and model a clean batch
 
@@ -84,7 +91,7 @@ Follow [POWER_BI_SETUP.md](POWER_BI_SETUP.md) for the Gold marts and model relat
 
 ## 8. API security configuration
 
-The API uses `METRICGUARD_API_TOKEN` for read-only data, KPI, quality-read and copilot endpoints. Quality evaluation and incident acknowledgement/resolution require the separate `METRICGUARD_ADMIN_TOKEN`. The Streamlit dashboard uses the read token for reads and the admin token for state-changing actions. `GET /health` is public for container health checks. Both credentials are required by Docker Compose; use different long random values and never commit them. This is a basic shared-secret read/admin boundary, not user identity or enterprise RBAC.
+The API uses `METRICGUARD_API_TOKEN` for read-only data, KPI, quality-read and copilot endpoints. Quality evaluation and incident acknowledgement/resolution require the separate `METRICGUARD_ADMIN_TOKEN`. The Streamlit dashboard uses the read token for reads and the admin token for state-changing actions. `GET /health` and `GET /health/live` are public for health monitoring. Both credentials are required by Docker Compose; use different long random values and never commit them. This is a basic shared-secret read/admin boundary, not user identity or enterprise RBAC.
 
 ## 9. Deployment readiness and security
 
