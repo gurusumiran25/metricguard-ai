@@ -1,0 +1,72 @@
+// MetricGuard AI — Power BI measures
+// Import model names and columns exactly as listed in docs/POWER_BI_REPORT_SPEC.md.
+// KPI measures deliberately iterate over selected batch IDs so repeated rows or
+// multi-batch selections do not multiply batch-level totals.
+
+Net Revenue =
+SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[net_revenue] ) ) )
+
+Gross Order Value =
+SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[gross_order_value] ) ) )
+
+Orders Placed =
+SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[orders_placed] ) ) )
+
+Completed Orders =
+SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[completed_orders] ) ) )
+
+Cancelled Orders =
+SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[cancelled_orders] ) ) )
+
+Average Order Value =
+DIVIDE ( [Gross Order Value], [Completed Orders] )
+
+Payment Failure Rate =
+DIVIDE (
+    SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[failed_payments] ) ) ),
+    SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[payment_attempts] ) ) )
+)
+
+Session Conversion Rate =
+DIVIDE (
+    SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[purchase_sessions] ) ) ),
+    SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[sessions] ) ) )
+)
+
+Trust Score =
+IF (
+    HASONEVALUE ( KPI[batch_id] ),
+    CALCULATE ( MAX ( Evaluations[trust_score] ) ),
+    BLANK ()
+)
+
+Trust State =
+IF (
+    HASONEVALUE ( KPI[batch_id] ),
+    CALCULATE ( SELECTEDVALUE ( Evaluations[trust_state] ) ),
+    "Select one batch"
+)
+
+Failed Quality Checks =
+CALCULATE ( COUNTROWS ( Checks ), Checks[passed] = FALSE () )
+
+Open Incidents =
+CALCULATE ( COUNTROWS ( Incidents ), Incidents[status] = "open" )
+
+Acknowledged Incidents =
+CALCULATE ( COUNTROWS ( Incidents ), Incidents[status] = "acknowledged" )
+
+Resolved Incidents =
+CALCULATE ( COUNTROWS ( Incidents ), Incidents[status] = "resolved" )
+
+Sales Completed Orders =
+SUM ( 'Category Sales'[completed_orders] )
+
+Sales Gross Order Value =
+SUM ( 'Category Sales'[gross_order_value] )
+
+// Recommended formatting:
+// Currency: Net Revenue, Gross Order Value, Average Order Value, Sales Gross Order Value
+// Percentage: Payment Failure Rate, Session Conversion Rate
+// Whole number: Orders Placed, Completed Orders, Cancelled Orders, Failed Quality Checks, incident counts
+// Decimal (1 place): Trust Score
