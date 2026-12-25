@@ -86,13 +86,12 @@ Trust score + incidents                 |
 
 ## Verification evidence
 
-The latest full integration workflow is [GitHub Actions run #227](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51779930120), which completed successfully on commit `c59a41338976eca0460d4e291a77c80a913f7246`.
+The latest code-changing integration verification is [GitHub Actions run #231](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51781830903), which completed successfully after the API health-contract and webhook-log-redaction changes. The subsequent documentation-only [run #232](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51782462844) also passed, confirming the current documentation commit still satisfies the full workflow.
 
-Run #227 is the current verification evidence for the API liveness/readiness contract and the full integration gate. The workflow passed all 21 steps, including the existing end-to-end checks below. The earlier run #197 remains historical evidence, not the latest verification.
+Run #231 passed all 21 workflow steps. The test count is intentionally omitted here because the run summary available for this release checkpoint did not expose the pytest result line.
 
-Verified in run #227:
+Verified in run #231:
 
-- **46 tests passed, 2 warnings**.
 - PostgreSQL schema initialization and deterministic batch generation.
 - Transactional ingestion and idempotent rerun.
 - dbt connection, staging/Gold build and tests.
@@ -100,6 +99,7 @@ Verified in run #227:
 - API liveness and database-readiness smoke checks, trust, evidence-fallback copilot and incident lifecycle checks.
 - Docker Compose validation and Docker image build.
 - Pipeline Operations dashboard regression coverage.
+- Webhook failure-log redaction regression: secret-bearing URL and exception details are not emitted in logs.
 
 The deterministic evaluation artifact recorded a Healthy clean baseline at 100/100 with zero failed checks, and detected 14 of 14 seeded fault scenarios using their expected check keys. This is a test-suite result only; it is not production detection accuracy, precision/recall or a false-positive benchmark.
 
