@@ -3,6 +3,7 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import os
+import re
 import subprocess
 import requests
 import psycopg
@@ -80,6 +81,26 @@ def deliver_failure_notification(context, webhook: str | None) -> bool:
             "webhook details were omitted."
         )
         return False
+
+
+def safe_failure_error(error: Exception | str | None) -> str | None:
+    """Return useful run-history context without persisting credential-bearing values."""
+    if error is None:
+        return None
+    message = " ".join(str(error).split())
+    message = re.sub(
+        r"(?i)\\b(password|passwd|pwd|token|api[_-]?key|secret)\\b(\\s*[:=]\\s*)[^\\s,;]+",
+        r"\\1\\2[REDACTED]",
+        message,
+    )
+    message = re.sub(
+        r"(?i)(postgres(?:ql)?://)[^\\s/@]+:[^\\s/@]+@",
+        r"\\1[REDACTED]@",
+        message,
+    )
+    # URLs may embed webhook tokens or signed query parameters; omit them entirely.
+    message = re.sub(r"https?://[^\\s]+", "[REDACTED_URL]", message)
+    return message[:1000] or type(error).__name__
 
 
 @failure_hook
