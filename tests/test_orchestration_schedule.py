@@ -282,7 +282,7 @@ def test_safe_failure_error_redacts_bearer_and_scoped_credentials():
 
     assert message == (
         "Authorization: [REDACTED] "
-        "access_token=[REDACTED] refresh-token=[REDACTED] "
+        "access_token=[REDACTED] refresh-token:[REDACTED] "
         "client_secret=[REDACTED]"
     )
     for secret in (
