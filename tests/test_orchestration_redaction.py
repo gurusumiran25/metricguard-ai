@@ -15,9 +15,13 @@ from metricguard.orchestration import safe_failure_error
         ("Bearer abc.def.ghi", "Bearer [REDACTED]"),
         (
             "postgresql://metricguard:private-pass@db:5432/metricguard",
-            "postgresql://[REDACTED]@db:5432/metricguard",
+            "[REDACTED_URL]",
         ),
         ("request failed at https://hooks.example.test/services/secret", "[REDACTED_URL]"),
+        ("redis://cache-user:redis-pass@cache.internal:6379/0", "[REDACTED_URL]"),
+        ("mongodb+srv://app:db-pass@cluster.example/db?authSource=admin", "[REDACTED_URL]"),
+        ("amqps://worker:queue-pass@broker.internal/vhost", "[REDACTED_URL]"),
+        ("mysql://reporter:sql-pass@db.internal:3306/warehouse", "[REDACTED_URL]"),
     ],
 )
 def test_safe_failure_error_redacts_credentials_and_secret_urls(raw, expected):
