@@ -331,3 +331,31 @@ def test_failure_hook_keeps_run_failure_recording_best_effort(monkeypatch):
 
     assert delivered == [None]
 
+
+
+def test_success_notification_redacts_credentials_and_bounds_untrusted_check_text():
+    message = build_notification_text({
+        "trust_state": "At Risk",
+        "trust_score": 88,
+        "batch_id": 52,
+        "failed_count": 1,
+        "checks": [{
+            "check_key": "api_token=key-secret",
+            "passed": False,
+            "severity": "high",
+            "message": (
+                "Failed at https://hooks.example/private?token=url-secret "
+                "password=db-secret Authorization: Bearer bearer-secret "
+                + "x" * 400
+            ),
+        }],
+    })
+
+    assert "api_token=[REDACTED]" in message
+    assert "[REDACTED_URL]" in message
+    assert "password=[REDACTED]" in message
+    assert "Authorization: [REDACTED]" in message
+    for secret in ("key-secret", "url-secret", "db-secret", "bearer-secret"):
+        assert secret not in message
+    evidence_line = next(line for line in message.splitlines() if line.startswith("- [HIGH]"))
+    assert len(evidence_line) < 450
