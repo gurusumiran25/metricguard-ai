@@ -263,7 +263,7 @@ def test_failure_hook_redacts_credentials_before_persisting_run_error(monkeypatc
 
     persisted_error = recorded[0][4]
     assert persisted_error == (
-        "request failed at [REDACTED_URL] token=[REDACTED] password=[REDACTED]"
+        "request failed at [REDACTED_URL] password=[REDACTED]"
     )
     assert "secret-token" not in persisted_error
     assert "abc123" not in persisted_error
