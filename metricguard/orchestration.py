@@ -89,7 +89,7 @@ def safe_failure_error(error: Exception | str | None) -> str | None:
         return None
     message = " ".join(str(error).split())
     message = re.sub(
-        r"(?i)\b(password|passwd|pwd|token|api[_-]?key|secret)\b(\s*[:=]\s*)[^\s,;]+",
+        r"(?i)\b(password|passwd|pwd|access[_-]?token|refresh[_-]?token|token|api[_-]?key|client[_-]?secret|secret|authorization)\b(\s*[:=]\s*)[^\s,;]+",
         r"\1\2[REDACTED]",
         message,
     )
@@ -98,6 +98,7 @@ def safe_failure_error(error: Exception | str | None) -> str | None:
         r"\1[REDACTED]@",
         message,
     )
+    message = re.sub(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+", "Bearer [REDACTED]", message)
     # URLs may embed webhook tokens or signed query parameters; omit them entirely.
     message = re.sub(r"https?://[^\s]+", "[REDACTED_URL]", message)
     return message[:1000] or type(error).__name__
