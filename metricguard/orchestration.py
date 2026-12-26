@@ -31,10 +31,12 @@ def build_notification_text(result: dict) -> str:
     else:
         lines.append("Actionable quality evidence:")
         for check in failed_checks[:5]:
-            severity = str(check.get("severity", "unknown")).upper()
-            key = check.get("check_key", "unknown_check")
-            message = check.get("message", "No check message supplied.")
-            lines.append(f"- [{severity}] {key}: {message}")
+            severity = str(check.get("severity", "unknown")).upper()[:30]
+            key = safe_failure_error(str(check.get("check_key", "unknown_check"))) or "unknown_check"
+            message = safe_failure_error(str(check.get("message", "No check message supplied.")))
+            safe_key = " ".join(key.split())[:100]
+            safe_message = " ".join((message or "No check message supplied.").split())[:300]
+            lines.append(f"- [{severity}] {safe_key}: {safe_message}")
         remaining = len(failed_checks) - 5
         if remaining > 0:
             lines.append(f"- …and {remaining} additional failed checks.")
