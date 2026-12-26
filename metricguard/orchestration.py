@@ -89,25 +89,24 @@ def safe_failure_error(error: Exception | str | None) -> str | None:
         return None
     message = " ".join(str(error).split())
     message = re.sub(
-        r"(?i)\\b(password|passwd|pwd|token|api[_-]?key|secret)\\b(\\s*[:=]\\s*)[^\\s,;]+",
-        r"\\1\\2[REDACTED]",
+        r"(?i)\b(password|passwd|pwd|token|api[_-]?key|secret)\b(\s*[:=]\s*)[^\s,;]+",
+        r"\1\2[REDACTED]",
         message,
     )
     message = re.sub(
-        r"(?i)(postgres(?:ql)?://)[^\\s/@]+:[^\\s/@]+@",
-        r"\\1[REDACTED]@",
+        r"(?i)(postgres(?:ql)?://)[^\s/@]+:[^\s/@]+@",
+        r"\1[REDACTED]@",
         message,
     )
     # URLs may embed webhook tokens or signed query parameters; omit them entirely.
-    message = re.sub(r"https?://[^\\s]+", "[REDACTED_URL]", message)
+    message = re.sub(r"https?://[^\s]+", "[REDACTED_URL]", message)
     return message[:1000] or type(error).__name__
-
 
 @failure_hook
 def notify_pipeline_failure(context):
     """Send a best-effort webhook alert when any pipeline op fails."""
     _record_run_event(context.run_id, "metricguard_daily_pipeline", "failed", context.op.name,
-                      str(context.op_exception)[:1000] if context.op_exception else None)
+                      safe_failure_error(context.op_exception))
     deliver_failure_notification(context, os.getenv("METRICGUARD_ALERT_WEBHOOK_URL"))
 
 
