@@ -240,6 +240,37 @@ def test_failure_hook_records_failed_step_and_attempts_notification(monkeypatch)
     assert delivered == [(context, "https://hooks.example/fail")]
 
 
+def test_failure_hook_redacts_credentials_before_persisting_run_error(monkeypatch):
+    context, _ = _failure_context()
+    context.op_exception = RuntimeError(
+        "request failed at https://hooks.example/secret-token?token=abc123 "
+        "password=hunter2"
+    )
+    recorded = []
+
+    monkeypatch.setattr(
+        "metricguard.orchestration._record_run_event",
+        lambda *args: recorded.append(args) or True,
+    )
+    monkeypatch.setattr(
+        "metricguard.orchestration.deliver_failure_notification",
+        lambda supplied_context, webhook: False,
+    )
+    monkeypatch.delenv("METRICGUARD_ALERT_WEBHOOK_URL", raising=False)
+
+    from metricguard.orchestration import safe_failure_error
+    notify_pipeline_failure.decorated_fn(context)
+
+    persisted_error = recorded[0][4]
+    assert persisted_error == (
+        "request failed at [REDACTED_URL] token=[REDACTED] password=[REDACTED]"
+    )
+    assert "secret-token" not in persisted_error
+    assert "abc123" not in persisted_error
+    assert "hunter2" not in persisted_error
+    assert safe_failure_error(None) is None
+
+
 def test_failure_hook_keeps_run_failure_recording_best_effort(monkeypatch):
     context, _ = _failure_context()
     delivered = []
