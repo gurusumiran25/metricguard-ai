@@ -90,6 +90,25 @@ def test_failure_notification_includes_step_run_and_actionable_error():
     assert "\\n" not in message
 
 
+def test_failure_notification_redacts_credentials_and_urls():
+    from metricguard.orchestration import build_failure_notification_text
+
+    message = build_failure_notification_text(
+        "ingest_daily_batch",
+        "run-secret-check",
+        "request failed at https://hooks.example/secret-token?token=abc123 "
+        "Authorization: Bearer bearer-secret access_token=access-secret "
+        "password=hunter2",
+    )
+
+    assert "[REDACTED_URL]" in message
+    assert "Authorization: [REDACTED]" in message
+    assert "access_token=[REDACTED]" in message
+    assert "password=[REDACTED]" in message
+    for secret in ("secret-token", "abc123", "bearer-secret", "access-secret", "hunter2"):
+        assert secret not in message
+
+
 def test_failure_notification_bounds_long_error_text():
     from metricguard.orchestration import build_failure_notification_text
 
