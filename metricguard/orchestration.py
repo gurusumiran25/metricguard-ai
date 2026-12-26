@@ -92,7 +92,7 @@ def safe_failure_error(error: Exception | str | None) -> str | None:
         return None
     message = " ".join(str(error).split())
     message = re.sub(
-        r"(?i)\b(password|passwd|pwd|access[_-]?token|refresh[_-]?token|token|api[_-]?key|client[_-]?secret|secret)\b(\s*[:=]\s*)[^\s,;]+",
+        r"(?i)\b(password|passwd|pwd|access[_-]?token|refresh[_-]?token|api[_-]?token|token|api[_-]?key|client[_-]?secret|secret)\b(\s*[:=]\s*)[^\s,;]+",
         r"\1\2[REDACTED]",
         message,
     )
