@@ -271,6 +271,29 @@ def test_failure_hook_redacts_credentials_before_persisting_run_error(monkeypatc
     assert safe_failure_error(None) is None
 
 
+def test_safe_failure_error_redacts_bearer_and_scoped_credentials():
+    from metricguard.orchestration import safe_failure_error
+
+    message = safe_failure_error(
+        "Authorization: Bearer eyJhbGciOiJsecret "
+        "access_token=access-secret refresh-token:refresh-secret "
+        "client_secret=client-secret"
+    )
+
+    assert message == (
+        "Authorization: Bearer [REDACTED] "
+        "access_token=[REDACTED] refresh-token=[REDACTED] "
+        "client_secret=[REDACTED]"
+    )
+    for secret in (
+        "eyJhbGciOiJsecret",
+        "access-secret",
+        "refresh-secret",
+        "client-secret",
+    ):
+        assert secret not in message
+
+
 def test_failure_hook_keeps_run_failure_recording_best_effort(monkeypatch):
     context, _ = _failure_context()
     delivered = []
