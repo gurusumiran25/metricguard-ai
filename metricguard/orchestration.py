@@ -104,7 +104,7 @@ def safe_failure_error(error: Exception | str | None) -> str | None:
     message = re.sub(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+", "Bearer [REDACTED]", message)
     message = re.sub(r"(?i)\b(authorization)(\s*[:=]\s*)(?:Bearer\s+)?[^\s,;]+", r"\1\2[REDACTED]", message)
     # URLs may embed webhook tokens or signed query parameters; omit them entirely.
-    message = re.sub(r"https?://[^\s]+", "[REDACTED_URL]", message)
+    message = re.sub(r"(?i)\b[A-Za-z][A-Za-z0-9+.-]*://[^\s]+", "[REDACTED_URL]", message)
     return message[:1000] or type(error).__name__
 
 @failure_hook
