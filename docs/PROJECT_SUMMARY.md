@@ -100,9 +100,9 @@ GitHub Actions runs unit tests and an integration workflow using PostgreSQL and 
 
 ## 8. Verification evidence
 
-Latest code-changing full integration verification: [GitHub Actions run #231](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51781830903) — **success**. The follow-up documentation-only [run #232](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51782462844) also completed successfully on the current documentation commit.
+Latest full integration verification: [GitHub Actions run #271](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52122404040) — **success** on commit `63826cd`, with all 23 job steps passing. The follow-up documentation-only [run #272](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52123064543) also completed successfully.
 
-Run #231 completed all 21 workflow steps successfully:
+Run #271 completed all 23 workflow steps successfully:
 - PostgreSQL service startup and schema initialization.
 - Python test suite (the exact test count is not repeated because it was not available in the run summary).
 - API and Dagster definition imports.
