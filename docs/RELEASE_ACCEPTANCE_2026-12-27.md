@@ -40,3 +40,13 @@ The CI and Compose runtime workflows verify repository automation and integrated
 6. Hosted deployment and deployed smoke checks, if public production hosting is pursued.
 
 Do not mark Phase 8 or production release complete until the applicable evidence exists. The accelerated daemon acceptance test is complete; the next milestones are production-clock schedule evidence and the remaining environment-dependent release gates.
+
+
+## 2026-12-27 — Power BI model contract regression and CI #302
+
+- Corrected the Power BI model-contract test's regex word-boundary construction in commit `7eee26e0bd5dedb9c5341efdd2ad4958fd00f6dd` after CI #301 exposed an over-escaped pattern. The test now checks that the DAX KPI references align with dbt Gold model columns and that the trust/quality fields and net-revenue SQL contract are present.
+- [Main CI #302](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52142484984) passed all 45 workflow steps, including package/wheel checks, PostgreSQL initialization, unit and integration tests, dbt build/tests, fault scenarios, and API checks.
+- [Compose Runtime Smoke #17](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52142484947) passed all 23 workflow steps, including complete Compose startup, API/dashboard readiness, protected API authentication, successful Dagster daemon-triggered schedule execution persisted in PostgreSQL, and cleanup.
+- CI #301's test failure is resolved. The model contract is now regression-tested in CI; this is not a substitute for authoring, opening, refreshing and reconciling a real PBIX in Power BI Desktop.
+
+The acceptance boundary and remaining Phase 8 gates are unchanged: local Windows Docker/browser review; production-clock observation of the 08:07 Asia/Kolkata schedule; Power BI Desktop PBIX authoring/refresh/reconciliation; optional live OpenAI validation with a locally configured key; genuine portfolio screenshots/demo evidence; and hosted deployment/smoke checks if public hosting is pursued. The accelerated CI schedule test verifies daemon auto-trigger behaviour but does not prove a real production-clock tick. Do not mark Phase 8 or production release complete until applicable environment-dependent evidence exists.
