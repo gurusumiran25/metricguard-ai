@@ -81,7 +81,7 @@ Dagster defines the daily pipeline:
 4. Evaluate data quality and trust.
 5. Optionally send a webhook summary.
 
-The schedule is defined for 08:07 Asia/Kolkata and defaults to RUNNING, so it is configured to auto-start when the Dagster daemon and code location are running. Retry policies and a date-scoped backfill environment variable are implemented. CI verifies the schedule configuration, but a persistent daemon-triggered run has not yet been observed.
+The schedule is defined for 08:07 Asia/Kolkata and defaults to RUNNING. Compose Runtime Smoke #7, #8 and subsequent runtime runs verify that the Dagster daemon automatically triggers a successful scheduled pipeline run and persists it to PostgreSQL using a CI-only one-minute cron override. This proves the daemon-trigger mechanism, not an actual 08:07 production-clock tick in a persistent deployment. Retry policies and date-scoped backfill are implemented.
 
 GitHub Actions runs unit tests and an integration workflow using PostgreSQL and Docker. It checks schema setup, generation, ingestion/idempotency, dbt, quality/fault scenarios, API/copilot and incident lifecycle. The fault-scenario script now writes a JSON evaluation artifact for CI to archive.
 
@@ -94,25 +94,20 @@ GitHub Actions runs unit tests and an integration workflow using PostgreSQL and 
 | 3. Transformation and KPI governance | dbt staging/facts/Gold marts and KPI dictionary | Implemented; dbt build/tests pass in CI |
 | 4. Quality and trust engine | Quality rules, trust score and states | Implemented; seeded fault scenarios run in CI |
 | 5. Incident and impact engine | Evidence, affected assets and lifecycle | Implemented; API lifecycle checks pass in CI |
-| 6. BI dashboards | Streamlit and Power BI model | Streamlit code/smoke test implemented; visual review and PBIX pending |
-| 7. AI analytics copilot | Evidence-grounded API/copilot | Deterministic fallback verified; live OpenAI test pending |
-| 8. Automation, evaluation and portfolio release | Dagster, CI, measured evaluation, deployment and demo assets | In progress; CI evidence exists, operational and portfolio acceptance remains |
+| 6. BI dashboards | Streamlit and Power BI model | Streamlit implementation, AppTest and Compose runtime startup verified; local browser review and PBIX authoring/refresh remain pending |
+| 7. AI analytics copilot | Evidence-grounded API/copilot | Fixed evidence-pack and deterministic fallback verified; live OpenAI provider test remains optional and pending |
+| 8. Automation, evaluation and portfolio release | Dagster, CI, measured evaluation, deployment and demo assets | CI integration and accelerated daemon schedule acceptance verified; production-clock observation, environment-specific release gates and portfolio evidence remain |
 
 ## 8. Verification evidence
 
-Latest full integration verification: [GitHub Actions run #271](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52122404040) — **success** on commit `63826cd`, with all 23 job steps passing. The follow-up documentation-only [run #272](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52123064543) also completed successfully.
+Latest verified repository state (2026-12-28):
 
-Run #271 completed all 23 workflow steps successfully:
-- PostgreSQL service startup and schema initialization.
-- Python test suite (the exact test count is not repeated because it was not available in the run summary).
-- API and Dagster definition imports.
-- Python compilation, Docker Compose validation and Docker image build.
-- Deterministic batch generation, PostgreSQL schema verification, transactional ingestion and idempotent rerun.
-- dbt connection validation, staging/Gold build and tests.
-- Clean and fault-injection scenarios, archived evaluation artifact, quality evaluation and API smoke checks.
-- Incident lifecycle checks and the webhook failure-log redaction regression.
+- [Main CI #326](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150966061) passed on commit `def34d7c3594f8fb539269a7e32bb4362c3f0602`; all 28 reported job steps succeeded.
+- [Compose Runtime Smoke #41](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150965826) passed on the same commit; all 14 reported steps succeeded, including complete Compose startup, API/dashboard readiness, accelerated daemon-triggered schedule execution, protected API rejection and cleanup.
+- The latest recorded full test suite (CI #324) reported **95 passed, 2 warnings**. The CI #326 job also completed its test step successfully.
+- The clean evaluation baseline scored Healthy / 100 out of 100 with zero failed checks; all 14 deterministic seeded fault scenarios were detected. This is a deterministic test-catalogue result, not production precision, recall, false-positive rate or detection latency.
+- Python dependency audit: no known vulnerabilities were reported for auditable PyPI dependencies. Pillow is pinned to an upstream Git revision and its direct ImageMath integer-overflow regression tests pass, but `pip-audit` skips that Git-sourced development build because it is not indexed on PyPI. This is an explicit audit limitation, not a complete advisory-database clearance for Pillow.
 
-The CI evaluation output verifies a clean baseline of Healthy / 100 out of 100 / zero failed checks and 14 of 14 deterministic seeded fault scenarios detected with their expected check keys. This is a test-suite result only; it is not production detection accuracy, precision/recall, false-positive rate, detection latency, throughput or availability.
 ## 9. Current security boundary and application limitations
 
 The API now has two shared Bearer credentials:
@@ -127,12 +122,12 @@ The repository also includes a recruiter-oriented case study at `docs/CASE_STUDY
 
 ## 10. Remaining acceptance gates
 
-1. Start the complete Docker Compose stack in a local environment and visually inspect all Streamlit pages.
-2. Enable Dagster and verify a real run, then observe an automatically triggered 08:07 Asia/Kolkata schedule tick. CI verifies the schedule definition, not the live daemon.
-3. Build and validate the PBIX in Power BI Desktop; configure refresh only when an appropriate hosted database/gateway path exists.
-4. Optionally configure an OpenAI key outside Git and validate live provider responses against the evidence pack. The deterministic fallback is what CI currently verifies.
-5. If public hosting is pursued, select a provider and configure HTTPS, managed secrets, backups, monitoring and appropriate access controls. The current Compose stack is a local demo, not a production deployment.
-6. Capture screenshots, a demo walkthrough and a case study; publish only after reviewing the evidence and removing local-only credentials/configuration.
+1. Run the Compose stack on the target Windows machine and complete the browser-level visual/interaction review; GitHub-hosted Compose smoke is already passing.
+2. Keep a persistent Dagster runtime running through an actual 08:07 Asia/Kolkata tick and record its run history. The daemon auto-trigger mechanism is CI-verified with an accelerated one-minute schedule, not the production-clock tick.
+3. Author the four-page PBIX in Power BI Desktop, refresh it against a secured PostgreSQL connection and reconcile its KPIs against the API. The repository currently contains DAX/theme authoring assets, not a PBIX.
+4. Optionally configure an OpenAI key outside Git and verify a live provider response against the bounded evidence pack; deterministic fallback is already verified.
+5. If public hosting is desired, choose a provider and configure HTTPS, managed secrets, private database/orchestration networking, backups, monitoring and deployed smoke tests. No provider has been selected or deployed.
+6. Capture genuine dashboard screenshots and a short demo using synthetic data; review all images for secrets and local-only configuration before publishing.
 
 ## 10. Run locally
 
