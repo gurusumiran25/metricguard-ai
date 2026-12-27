@@ -60,3 +60,15 @@ def test_cli_force_rotates_existing_environment_without_printing_secrets(tmp_pat
     assert "METRICGUARD_API_TOKEN=" in content
     assert "METRICGUARD_ADMIN_TOKEN=" in content
     assert output.stat().st_size > 100
+
+def test_repository_gitignore_excludes_local_environment_secrets():
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parents[1]
+    ignored_entries = {
+        line.strip()
+        for line in (repo_root / ".gitignore").read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    }
+    assert ".env" in ignored_entries
+
