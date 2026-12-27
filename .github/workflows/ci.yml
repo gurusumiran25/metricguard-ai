@@ -1,5 +1,9 @@
 name: MetricGuard CI
 
+# The workflow only reads the repository; keep GITHUB_TOKEN least-privileged.
+permissions:
+  contents: read
+
 concurrency:
   group: metricguard-ci-${{ github.ref }}
   cancel-in-progress: true
