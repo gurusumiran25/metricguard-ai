@@ -21,6 +21,9 @@
 - [Main CI #296](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52139680563) passed all 45 workflow steps on the current release-evidence commit, repeating package/wheel, PostgreSQL, ingestion/idempotency, dbt, fault-scenario, and API verification.
 - [Compose Runtime Smoke #11](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52139680614) passed all 23 workflow steps, including full Compose startup, API/dashboard readiness, protected API authentication, and a successful daemon-triggered scheduled pipeline run recorded in PostgreSQL.
 
+- [Main CI #297](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52140183194) passed all 45 integration steps on commit `30ce7d0`, including package/wheel verification, PostgreSQL, idempotent ingestion, dbt, fault scenarios and API checks.
+- [Compose Runtime Smoke #12](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52140183124) passed all 23 runtime steps on the same commit, including full-stack readiness, protected API authentication and daemon-triggered scheduled pipeline execution.
+
 ## Acceptance boundary
 
 The CI and Compose runtime workflows verify repository automation and integrated container startup in GitHub Actions. Runtime Smoke #7 and #8 additionally prove automatic daemon-triggered execution using a one-minute CI-only schedule override; it does not prove that the production 08:07 Asia/Kolkata schedule has ticked on its real clock. These workflows also do not prove a local Windows browser session, a Power BI Desktop PBIX, live OpenAI provider behaviour, public hosting, or genuine portfolio screenshots/video.
