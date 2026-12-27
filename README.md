@@ -8,7 +8,7 @@ A synthetic-data portfolio platform that generates commerce data, validates it, 
 
 Synthetic generator → PostgreSQL raw and operations layers → dbt staging and Gold models → quality and trust evaluation → evidence-backed incidents → FastAPI read-only tools → Streamlit command centre / Power BI → evidence-grounded AI copilot.
 
-Dagster defines an auto-starting daily orchestration schedule (08:07 Asia/Kolkata); the daemon must remain running for scheduled execution. GitHub Actions validates Python, PostgreSQL ingestion, dbt transformations, trust evaluation and API smoke tests.
+Dagster defines an auto-starting daily orchestration schedule (08:07 Asia/Kolkata); the daemon must remain running for scheduled execution. GitHub Actions has verified automatic daemon-triggered execution in the Compose stack using an accelerated, CI-only one-minute cron override. The real production-clock 08:07 tick still requires observation in a persistent runtime.
 
 ## Eight delivery phases
 
@@ -59,7 +59,7 @@ The Streamlit command centre includes Business Performance, Data Trust, Incident
 - FastAPI docs: http://localhost:8000/docs
 - Dagster UI: http://localhost:3000
 
-The metricguard_daily_0807 schedule defaults to RUNNING and should start automatically when the Dagster daemon and code location are running. A real daemon-triggered tick still needs runtime verification. To backfill a date, set METRICGUARD_BUSINESS_DATE in the Dagster service environment before launching the run. The webhook notifier is optional and uses METRICGUARD_ALERT_WEBHOOK_URL.
+The `metricguard_daily_0807` schedule defaults to RUNNING and is configured for 08:07 Asia/Kolkata. The Dagster daemon must remain running for automatic execution. CI has verified the daemon-trigger mechanism with a one-minute test schedule and a successful database-recorded run; the production-clock 08:07 tick still needs observation in a persistent deployment. To backfill a date, set `METRICGUARD_BUSINESS_DATE` in the Dagster service environment before launching the run. The webhook notifier is optional and uses `METRICGUARD_ALERT_WEBHOOK_URL`.
 
 ## Database configuration
 
@@ -71,22 +71,19 @@ The two SQL files in sql/ initialise raw ingestion, trust and incident schemas o
 
 ## Copilot configuration
 
-Set OPENAI_API_KEY in the API process to enable model-generated answers. METRICGUARD_AI_MODEL defaults to gpt-4.1-mini. Without a key, the copilot returns a deterministic evidence summary. It never runs user-provided SQL. Never commit credentials to Git.
+Set `OPENAI_API_KEY` in the API process to enable model-generated answers. `METRICGUARD_AI_MODEL` defaults to gpt-4.1-mini. Without a key, the copilot returns a deterministic evidence summary. It never runs user-provided SQL. Never commit credentials to Git.
 
 ## Data safety
 
 All generated records are synthetic. Do not load real customer, payment or personally identifiable information into this demo. Keep PostgreSQL local unless secured with production-grade authentication and network controls.
 
-
 ## Security
 
 See [Security model and deployment gate](docs/SECURITY.md) for API bearer-token configuration, local setup and production deployment requirements.
 
-
 ## Power BI starter assets
 
 The repository includes [Power BI authoring inputs](powerbi/README.md): batch-safe DAX measures and a report theme JSON, aligned to the four-page build specification in [docs/POWER_BI_REPORT_SPEC.md](docs/POWER_BI_REPORT_SPEC.md). These are not a finished PBIX; Desktop authoring, refresh and API reconciliation remain required.
-
 
 ## Portfolio case study
 
