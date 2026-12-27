@@ -86,30 +86,24 @@ Trust score + incidents                 |
 
 ## Verification evidence
 
-The latest full integration verification is [GitHub Actions run #271](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52122404040), which passed on commit `63826cd`. All 23 job steps succeeded, including PostgreSQL initialization, pytest, API/Dagster imports, Python compilation, Compose security validation, secure environment bootstrap, deterministic generation, transactional/idempotent ingestion, dbt build/tests, clean and fault-injection scenarios, quality evaluation and API smoke checks. The follow-up documentation-only [run #272](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52123064543) also passed.
+Latest repository verification (2026-12-28):
 
-Verified in run #271:
+- [Main CI #326](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150966061) passed on commit `def34d7c3594f8fb539269a7e32bb4362c3f0602`; all 28 reported workflow steps succeeded.
+- [Compose Runtime Smoke #41](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150965826) passed on the same commit; all 14 reported steps succeeded, including full Compose startup, API/dashboard readiness, automatic scheduled-run assertion under the accelerated CI cron, protected API checks and cleanup.
+- The latest recorded full test count is 95 passed with 2 warnings (CI #324); CI #326 also passed its test step.
+- The deterministic evaluation catalogue recorded a Healthy 100/100 clean baseline and detected 14/14 seeded fault scenarios. This does not establish production precision/recall, false-positive rate, detection latency, throughput or availability.
+- The Python dependency audit found no known vulnerabilities in auditable PyPI dependencies. Pillow is Git-sourced and therefore skipped by pip-audit; direct regression tests pass, but the advisory-database audit is incomplete for that package.
 
-- PostgreSQL schema initialization and deterministic batch generation.
-- Transactional ingestion and idempotent rerun.
-- dbt connection, staging/Gold build and tests.
-- Clean and seeded fault-injection scenarios.
-- API liveness and database-readiness smoke checks, trust, evidence-fallback copilot and incident lifecycle checks.
-- Docker Compose validation and Docker image build.
-- Pipeline Operations dashboard regression coverage.
-- Webhook failure-log redaction regression: secret-bearing URL and exception details are not emitted in logs.
+## Current limitations and release acceptance
 
-The deterministic evaluation artifact recorded a Healthy clean baseline at 100/100 with zero failed checks, and detected 14 of 14 seeded fault scenarios using their expected check keys. This is a test-suite result only; it is not production detection accuracy, precision/recall or a false-positive benchmark.
-
-## Current limitations — stated honestly
-
-- The project is a local demo stack, not a public production deployment.
-- Browser-level visual acceptance of the local Streamlit stack remains outstanding.
-- The Dagster schedule definition is CI-tested, but a real daemon-triggered 08:07 Asia/Kolkata tick has not yet been observed.
-- Power BI authoring inputs exist (DAX measures, theme and build guide), but a PBIX has not yet been authored, rendered, refreshed or reconciled in Power BI Desktop.
-- The copilot's deterministic evidence fallback is verified; a live OpenAI-backed response has not been validated with a configured key.
+- The project is a verified local-demo codebase, not a public production deployment.
+- GitHub Compose runtime smoke passes; local Windows browser-level visual and interaction acceptance has not been captured.
+- The Dagster daemon's automatic schedule trigger is verified in CI using a one-minute override. An actual 08:07 Asia/Kolkata tick in a persistent deployment has not been observed.
+- Power BI DAX/theme/model-contract assets exist, but a PBIX has not been authored, rendered, refreshed or reconciled in Power BI Desktop.
+- The deterministic copilot fallback is verified; live OpenAI-backed behaviour requires a privately configured key and remains untested.
 - The API's shared read/admin tokens are a basic access boundary, not enterprise identity/RBAC.
 - Hosted deployment, gateway refresh, monitoring, backup/restore and production operations are not claimed.
+- Genuine portfolio screenshots/video still need to be captured from a running, reviewed application.
 
 ## Two-minute interview explanation
 
