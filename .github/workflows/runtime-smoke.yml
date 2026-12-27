@@ -30,6 +30,9 @@ jobs:
       - name: Generate isolated local credentials
         run: python scripts/init_local_env.py --output .env
 
+      - name: Configure accelerated schedule for daemon acceptance
+        run: echo "METRICGUARD_DAILY_CRON=* * * * *" >> .env
+
       - name: Build and start the complete Compose stack
         run: docker compose up --build -d
 
@@ -65,6 +68,31 @@ jobs:
                   time.sleep(5)
           if pending:
               raise SystemExit("Runtime smoke checks did not become healthy: " + repr({name: last_errors.get(name) for name in pending}))
+          PY
+
+
+      - name: Verify Dagster daemon automatically executes the scheduled pipeline
+        run: |
+          python - <<'PY'
+          import subprocess
+          import time
+
+          query = "SELECT count(*) FROM ops.pipeline_runs WHERE job_name='metricguard_daily_pipeline' AND status='succeeded';"
+          deadline = time.monotonic() + 240
+          last_output = ""
+          while time.monotonic() < deadline:
+              result = subprocess.run(
+                  ["docker", "compose", "exec", "-T", "postgres", "psql", "-U", "metricguard", "-d", "metricguard", "-Atc", query],
+                  capture_output=True, text=True,
+              )
+              if result.returncode == 0:
+                  last_output = result.stdout.strip()
+                  if last_output.isdigit() and int(last_output) > 0:
+                      print("PASS Dagster daemon produced a successful automatically scheduled pipeline run")
+                      break
+              time.sleep(10)
+          else:
+              raise SystemExit("No successful daemon-triggered scheduled pipeline run was recorded. Last result: " + repr(last_output) + " " + result.stderr[-1500:])
           PY
 
       - name: Verify protected API rejects missing credentials
