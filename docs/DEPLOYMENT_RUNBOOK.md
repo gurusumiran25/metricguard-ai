@@ -36,6 +36,8 @@ Wait until PostgreSQL and the API report healthy. Then check:
 - FastAPI docs: http://localhost:8000/docs
 - Dagster: http://localhost:3000
 
+**Local network exposure:** Docker Compose binds the published PostgreSQL, API, Streamlit and Dagster ports to `127.0.0.1`. They are intended to be reachable from the same computer only, not from other devices on the LAN or the public internet. Do not remove the loopback host binding for a public deployment; instead design a separate reviewed ingress/network configuration.
+
 The two health checks answer different operational questions:
 - `/health/live` returns HTTP 200 while the API process is running, even if PostgreSQL is unavailable. Use it for process/container liveness.
 - `/health` executes a lightweight database query and returns HTTP 503 if PostgreSQL cannot be reached. Use it for readiness and dependency monitoring.
