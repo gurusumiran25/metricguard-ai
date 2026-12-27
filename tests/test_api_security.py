@@ -71,6 +71,17 @@ def test_admin_token_can_reach_incident_mutation(monkeypatch):
     assert response.json()["status"] == "acknowledged"
 
 
+def test_identical_read_and_admin_tokens_fail_closed(monkeypatch):
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "shared-token")
+    monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "shared-token")
+    response = TestClient(api.app).post(
+        "/incidents/42/acknowledge",
+        headers={"Authorization": "Bearer shared-token"},
+    )
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Admin authorization is not configured safely."}
+
+
 def test_missing_admin_token_fails_closed(monkeypatch):
     monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token")
     monkeypatch.delenv("METRICGUARD_ADMIN_TOKEN", raising=False)
