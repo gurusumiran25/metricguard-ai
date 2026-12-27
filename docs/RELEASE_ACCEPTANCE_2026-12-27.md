@@ -69,3 +69,13 @@ The acceptance boundary and remaining Phase 8 gates are unchanged: local Windows
 - Compose Runtime Smoke [#39](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150262929) passed all 14 reported steps.
 - Security audit qualification: `pip-audit` reported no known vulnerabilities for auditable PyPI dependencies but explicitly skipped Pillow 13.1.0.dev0 because it is Git-sourced and not found on PyPI. The direct Pillow regression tests pass, but this does not constitute a complete advisory-database audit of Pillow. Keep this limitation visible until an official audited release is available or an equivalent source-level advisory check is integrated.
 - The environment-dependent Phase 8 gates remain unchanged: local Windows/browser review, a production-clock 08:07 Asia/Kolkata schedule observation, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI validation, genuine portfolio demo evidence, and hosted deployment acceptance if public hosting is pursued.
+
+
+## 2026-12-28 — Latest repository acceptance: CI #326 and Runtime Smoke #41
+
+- [Main CI #326](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150966061) passed on commit `def34d7c3594f8fb539269a7e32bb4362c3f0602`; all 28 reported steps succeeded, including dependency installation/audit, wheel build, PostgreSQL schema, unit tests, dbt integration, clean/fault evaluation and API checks.
+- [Compose Runtime Smoke #41](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150965826) passed on the same commit; all 14 reported steps succeeded, including full stack startup, API/dashboard readiness, accelerated Dagster schedule execution, protected API checks and cleanup.
+- The latest recorded test count remains 95 passed, 2 warnings from CI #324. CI #326's test step passed, but this run summary did not expose a new test count.
+- The clean baseline remains Healthy 100/100 and all 14 deterministic seeded fault scenarios are detected. These are test-catalogue outcomes, not production detection accuracy metrics.
+- Security qualification remains: pip-audit covers auditable PyPI dependencies but skips the Git-sourced Pillow development build. Its direct integer-overflow regression tests pass; full Pillow advisory-database coverage is not claimed.
+- These passing runs close repository/CI acceptance for the latest documentation commit. They do not close local Windows visual acceptance, real production-clock 08:07 observation, PBIX authoring/refresh/reconciliation, optional live OpenAI validation, genuine portfolio capture or hosted deployment.
