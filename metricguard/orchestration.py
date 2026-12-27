@@ -201,7 +201,7 @@ def metricguard_daily_pipeline():
 
 daily_schedule = ScheduleDefinition(
     job=metricguard_daily_pipeline,
-    cron_schedule="7 8 * * *",
+    cron_schedule=os.getenv("METRICGUARD_DAILY_CRON", "7 8 * * *"),
     execution_timezone="Asia/Kolkata",
     name="metricguard_daily_0807",
     default_status=DefaultScheduleStatus.RUNNING,
