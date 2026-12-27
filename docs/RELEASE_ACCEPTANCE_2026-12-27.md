@@ -59,3 +59,13 @@ The acceptance boundary and remaining Phase 8 gates are unchanged: local Windows
 - [Main CI #307](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52143696002) passed: the `test-and-integration` job completed all 26 steps with no failed steps.
 - [Compose Runtime Smoke #22](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52143696020) passed: the `compose-runtime` job completed all 14 steps with no failed steps.
 - These results verify the latest repository changes and runtime-smoke workflow. They do not create or validate a PBIX in Power BI Desktop, prove a production-clock 08:07 tick, or close the local browser, live-provider, portfolio-capture or optional hosted-deployment gates.
+
+
+## 2026-12-27 — Pillow advisory regression coverage and CI #324
+
+- Pinned Pillow to the upstream source revision containing the fix for the reported ImageMath integer-overflow advisory. The dependency is built from source in CI and the Compose image; native build libraries are installed in both environments.
+- Added `tests/test_pillow_security.py` to exercise signed 32-bit minimum integer division and modulo by negative one through Pillow ImageMath.
+- Main CI [#324](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150263058) passed all 28 reported job steps. Pytest: **95 passed, 2 warnings**. The dbt evaluation retained a Healthy 100/100 clean baseline and detected all 14 deterministic fault scenarios.
+- Compose Runtime Smoke [#39](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150262929) passed all 14 reported steps.
+- Security audit qualification: `pip-audit` reported no known vulnerabilities for auditable PyPI dependencies but explicitly skipped Pillow 13.1.0.dev0 because it is Git-sourced and not found on PyPI. The direct Pillow regression tests pass, but this does not constitute a complete advisory-database audit of Pillow. Keep this limitation visible until an official audited release is available or an equivalent source-level advisory check is integrated.
+- The environment-dependent Phase 8 gates remain unchanged: local Windows/browser review, a production-clock 08:07 Asia/Kolkata schedule observation, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI validation, genuine portfolio demo evidence, and hosted deployment acceptance if public hosting is pursued.
