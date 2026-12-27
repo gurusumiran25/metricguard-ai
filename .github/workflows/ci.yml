@@ -26,6 +26,7 @@ jobs:
           --health-timeout 3s
           --health-retries 20
     env:
+      POSTGRES_PASSWORD: metricguard_local_dev
       METRICGUARD_DATABASE_URL: postgresql://metricguard:metricguard_local_dev@localhost:5432/metricguard
       METRICGUARD_DB_HOST: localhost
       METRICGUARD_DB_USER: metricguard
