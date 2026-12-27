@@ -53,7 +53,7 @@ Format revenue and AOV as currency, rates as percentages, counts as whole number
 ## 3. Report pages
 
 ### Page 1 — Executive Overview
-- KPI cards: Net Revenue, Gross Order Value, Completed Orders, Average Order Value, Payment Failure Rate, Conversion Rate.
+- KPI cards: Net Revenue, Gross Order Value, Completed Orders, Average Order Value, Payment Failure Rate, Session Conversion Rate.
 - Trend/column view: revenue by business date (if multiple daily batches are loaded).
 - Slicers: business date, scenario and batch ID.
 - Add a visible warning when selected trust state is not Healthy.
