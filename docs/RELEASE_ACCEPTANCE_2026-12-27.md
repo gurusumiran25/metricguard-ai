@@ -11,19 +11,19 @@
 - [Main CI #287](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52136362535) passed all integration steps, including package/wheel verification, PostgreSQL, dbt, fault-injection scenarios, and API checks.
 - [Compose Runtime Smoke #2](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52136362642) passed full-stack startup, API liveness/readiness, Streamlit and Dagster HTTP checks, unauthenticated API rejection, and cleanup.
 - [Main CI #288](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52136798842) passed package/wheel verification, unit and integration tests, PostgreSQL schema and ingestion/idempotency checks, dbt build/tests, clean and fault-injection scenarios, API checks, and Dagster definition import.
-- [Compose Runtime Smoke #3](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52136798881) passed full Compose startup, API readiness, Streamlit and Dagster HTTP checks, unauthenticated API rejection, and cleanup.
+- [Compose Runtime Smoke #3](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52136798881) passed full Compose startup, API readiness, Streamlit and Dagster HTTP checks, unauthenticated API rejection, and cleanup.\n- [Main CI #289](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52137373953) and [Compose Runtime Smoke #4](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52137373960) passed.\n- [Main CI #292](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52138055769) passed package installation and wheel build, unit/integration checks, PostgreSQL schema and idempotent ingestion, dbt build/tests, fault scenarios, and API quality checks.\n- [Compose Runtime Smoke #7](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52138055980) passed full Compose startup, API liveness/readiness, Streamlit and Dagster HTTP checks, protected API authentication, and cleanup. Crucially, the accelerated CI-only cron override produced a successful scheduled pipeline run recorded in PostgreSQL, proving that the Dagster daemon automatically triggers the configured schedule.
 
 ## Acceptance boundary
 
-The CI and Compose runtime workflows verify repository automation and integrated container startup in GitHub Actions. They do not prove a local Windows browser session, a daemon-triggered automatic 08:07 Asia/Kolkata Dagster tick, a Power BI Desktop PBIX, live OpenAI provider behaviour, public hosting, or genuine portfolio screenshots/video.
+The CI and Compose runtime workflows verify repository automation and integrated container startup in GitHub Actions. Runtime Smoke #7 additionally proves automatic daemon-triggered execution using a one-minute CI-only schedule override; it does not prove that the production 08:07 Asia/Kolkata schedule has ticked on its real clock. These workflows also do not prove a local Windows browser session, a Power BI Desktop PBIX, live OpenAI provider behaviour, public hosting, or genuine portfolio screenshots/video.
 
 ## Remaining Phase 8 acceptance gates
 
 1. Local Windows Docker/browser review and confirmation of dashboard usability with the user's local environment.
-2. Evidence of a genuinely automatic Dagster 08:07 Asia/Kolkata schedule tick (not merely the schedule definition or Dagster webserver responding).
+2. Evidence of the production Dagster 08:07 Asia/Kolkata schedule ticking on its real clock. The daemon auto-trigger mechanism is now CI-verified with an accelerated schedule.
 3. Power BI Desktop report authoring, refresh and KPI reconciliation; the repository starter kit is not a PBIX.
 4. Optional live OpenAI copilot validation with a key configured locally; never commit or share the key.
 5. Genuine portfolio screenshots/demo capture and final case-study evidence.
 6. Hosted deployment and deployed smoke checks, if public production hosting is pursued.
 
-Do not mark Phase 8 or production release complete until the applicable evidence exists. The next automation milestone is to capture a real Dagster daemon schedule tick without misrepresenting an HTTP or unit-test check as a scheduled execution.
+Do not mark Phase 8 or production release complete until the applicable evidence exists. The accelerated daemon acceptance test is complete; the next milestones are production-clock schedule evidence and the remaining environment-dependent release gates.
