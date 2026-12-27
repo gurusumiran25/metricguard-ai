@@ -37,62 +37,18 @@ Use single-direction filtering from KPI to child tables. Confirm uniqueness of t
 
 ## 2. DAX measures
 
-Create these measures in the KPI table. The source marts already contain batch-level measures; use `SUMX(VALUES(KPI[batch_id]), ...)` to avoid accidental totals across multiple selected batches.
+Use the canonical definitions in [powerbi/MetricGuard_Measures.dax](../powerbi/MetricGuard_Measures.dax) rather than maintaining a second, divergent copy. Create the measures in the KPI table unless the expression references another model table. KPI measures iterate over selected batch IDs so batch-level totals are not multiplied by detail-table relationships.
 
-```dax
-Net Revenue =
-SUMX(VALUES(KPI[batch_id]), CALCULATE(MAX(KPI[net_revenue])))
+The starter file includes:
+- Executive and order measures: Net Revenue, Gross Order Value, Orders Placed, Completed Orders, Cancelled Orders, Average Order Value.
+- Rate measures: Payment Failure Rate and Session Conversion Rate.
+- Trust measures: Trust Score and Trust State. Both intentionally require exactly one selected batch; the score is blank and the state prompts for a single batch when multiple/no batches are selected.
+- Quality and operations measures: Failed Quality Checks, Open Incidents, Acknowledged Incidents, Resolved Incidents.
+- Sales detail measures: Sales Completed Orders and Sales Gross Order Value, sourced from the Category Sales table.
 
-Gross Order Value =
-SUMX(VALUES(KPI[batch_id]), CALCULATE(MAX(KPI[gross_order_value])))
+The trust measures are deliberately guarded by `HASONEVALUE(KPI[batch_id])`. Do not replace this with a simple `MAX(Evaluations[trust_score])` or average across batches: trust is a batch-level assessment, not an additive KPI.
 
-Orders Placed =
-SUMX(VALUES(KPI[batch_id]), CALCULATE(MAX(KPI[orders_placed])))
-
-Completed Orders =
-SUMX(VALUES(KPI[batch_id]), CALCULATE(MAX(KPI[completed_orders])))
-
-Average Order Value =
-DIVIDE([Gross Order Value], [Completed Orders])
-
-Payment Failure Rate =
-DIVIDE(
-    SUMX(VALUES(KPI[batch_id]), CALCULATE(MAX(KPI[failed_payments]))),
-    SUMX(VALUES(KPI[batch_id]), CALCULATE(MAX(KPI[payment_attempts])))
-)
-
-Conversion Rate =
-DIVIDE(
-    SUMX(VALUES(KPI[batch_id]), CALCULATE(MAX(KPI[purchase_sessions]))),
-    SUMX(VALUES(KPI[batch_id]), CALCULATE(MAX(KPI[sessions])))
-)
-
-Trust Score =
-MAX(Evaluations[trust_score])
-
-Failed Quality Checks =
-CALCULATE(COUNTROWS(Checks), Checks[passed] = FALSE())
-
-Open Incidents =
-CALCULATE(
-    COUNTROWS(Incidents),
-    Incidents[status] = "open"
-)
-
-Acknowledged Incidents =
-CALCULATE(
-    COUNTROWS(Incidents),
-    Incidents[status] = "acknowledged"
-)
-
-Resolved Incidents =
-CALCULATE(
-    COUNTROWS(Incidents),
-    Incidents[status] = "resolved"
-)
-```
-
-Format revenue and AOV as currency, rates as percentages, counts as whole numbers, and trust score as 0.0. Do not aggregate trust scores across batches as if they were additive.
+Format revenue and AOV as currency, rates as percentages, counts as whole numbers, and trust score as one decimal place. Refer to the DAX starter file for the exact expressions and formatting notes.
 
 ## 3. Report pages
 
