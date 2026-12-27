@@ -73,3 +73,13 @@ def test_power_bi_model_contract_matches_dbt_and_postgres_sources():
     assert "successful_payment_amount" in kpi_sql
     assert "successful_refund_amount" in kpi_sql
     assert "successful_payment_amount, 0) - coalesce(r.successful_refund_amount, 0)" in kpi_sql
+
+
+def test_power_bi_spec_uses_canonical_measures_without_stale_definitions():
+    specification = (ROOT / "docs" / "POWER_BI_REPORT_SPEC.md").read_text(encoding="utf-8")
+
+    assert "powerbi/MetricGuard_Measures.dax" in specification
+    assert "Session Conversion Rate" in specification
+    assert "Conversion Rate =" not in specification
+    assert "HASONEVALUE(KPI[batch_id])" in specification
+    assert "Do not replace this with a simple" in specification
