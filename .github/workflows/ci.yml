@@ -51,9 +51,13 @@ jobs:
         run: pytest -q
       - name: Import API and Dagster definitions
         run: python -c "from metricguard.api import app; from metricguard.orchestration import defs; assert app and defs"
-      - name: Compile Python modules and validate Compose
+      - name: Compile Python modules and validate Compose security
         run: |
           python -m compileall -q metricguard streamlit_app.py scripts
+          if env -u POSTGRES_PASSWORD docker compose config --quiet; then
+            echo "Compose unexpectedly accepted a missing POSTGRES_PASSWORD"
+            exit 1
+          fi
           docker compose config --quiet
           docker build -t metricguard-ci .
       - name: Generate deterministic clean batch
