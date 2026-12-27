@@ -1,0 +1,92 @@
+name: MetricGuard Compose Runtime Smoke
+
+permissions:
+  contents: read
+
+concurrency:
+  group: metricguard-runtime-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  compose-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate isolated local credentials
+        run: python scripts/init_local_env.py --output .env
+
+      - name: Build and start the complete Compose stack
+        run: docker compose up --build -d
+
+      - name: Wait for API readiness and dashboard HTTP response
+        run: |
+          python - <<'PY'
+          import time
+          import urllib.error
+          import urllib.request
+
+          checks = {
+              "API liveness": "http://127.0.0.1:8000/health/live",
+              "API readiness": "http://127.0.0.1:8000/health",
+              "Streamlit dashboard": "http://127.0.0.1:8502/",
+              "Dagster webserver": "http://127.0.0.1:3000/server_info",
+          }
+          deadline = time.monotonic() + 240
+          pending = set(checks)
+          last_errors = {}
+          while pending and time.monotonic() < deadline:
+              for label in list(pending):
+                  try:
+                      request = urllib.request.Request(checks[label], headers={"User-Agent": "MetricGuard-CI-Smoke"})
+                      with urllib.request.urlopen(request, timeout=5) as response:
+                          if response.status == 200:
+                              print(f"PASS {label}: HTTP {response.status}")
+                              pending.remove(label)
+                          else:
+                              last_errors[label] = f"HTTP {response.status}"
+                  except Exception as exc:
+                      last_errors[label] = f"{type(exc).__name__}: {exc}"
+              if pending:
+                  time.sleep(5)
+          if pending:
+              raise SystemExit("Runtime smoke checks did not become healthy: " + repr({name: last_errors.get(name) for name in pending}))
+          PY
+
+      - name: Verify protected API rejects missing credentials
+        run: |
+          python - <<'PY'
+          import urllib.error
+          import urllib.request
+
+          url = "http://127.0.0.1:8000/batches"
+          try:
+              urllib.request.urlopen(url, timeout=5)
+          except urllib.error.HTTPError as exc:
+              assert exc.code == 401, f"Expected 401 without bearer token, got {exc.code}"
+              print("PASS protected API rejects unauthenticated request with HTTP 401")
+          else:
+              raise SystemExit("Protected API unexpectedly accepted a request without credentials")
+          PY
+
+      - name: Capture service logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop Compose stack
+        if: always()
+        run: docker compose down -v
