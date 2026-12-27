@@ -334,3 +334,12 @@ The outstanding Phase 8 acceptance gates remain: local Docker/browser review, an
 - This verifies the code-level redaction regression in CI. It does not prove live webhook delivery or a deployed Dagster daemon/schedule tick.
 
 The Phase 8 external acceptance gates remain unchanged: local Docker Compose/browser review, a real automatic 08:07 Asia/Kolkata Dagster tick, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI validation with a locally configured key, hosted deployment acceptance and genuine portfolio screenshots/demo capture.
+
+## 2026-12-27 — Secure local environment regression and CI #268
+
+- Added a regression test that verifies the repository .gitignore excludes .env, protecting locally generated PostgreSQL and API credentials from accidental Git tracking.
+- The repository already ignores .env; the new test makes that security requirement executable and guards against future removal.
+- The local environment bootstrap tests now cover independent credentials, database URL consistency, incomplete templates, refusal to overwrite an existing environment, deliberate forced rotation, and avoiding secret output.
+- GitHub Actions [run #267](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52119921776) passed on commit 360e425c44973e1e47823f5b7ff4a859e03f9c82.
+- GitHub Actions [run #268](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52121149781) passed on commit b955b81134decc7d739b28436b7cb5af951ebfb9, including the new .env ignore regression test.
+- The secure bootstrap and CI checks are repository-verified. Local Docker/browser acceptance, a real automatically triggered Dagster schedule run, Power BI Desktop PBIX authoring/refresh/reconciliation, live OpenAI provider validation, portfolio demo evidence and hosted production deployment remain open acceptance gates.
