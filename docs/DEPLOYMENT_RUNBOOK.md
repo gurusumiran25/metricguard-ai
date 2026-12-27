@@ -4,7 +4,7 @@ This runbook separates what CI has proven from what must be demonstrated in a ru
 
 ## 1. CI baseline
 
-The full integration workflow validates pytest, PostgreSQL schema initialization, transactional/idempotent ingestion, dbt debug/build/tests, deterministic fault scenarios, API/copilot/incident smoke checks, Python compilation, Docker Compose validation and Docker image build. See the latest successful run linked from the repository Actions page.
+The full integration workflow validates pytest, PostgreSQL schema initialization, transactional/idempotent ingestion, dbt debug/build/tests, deterministic fault scenarios, API/copilot/incident smoke checks, Python compilation, Docker Compose security validation, secure local environment generation and Docker image build. See the latest successful run linked from the repository Actions page.
 
 A passing CI run does not prove that the application has been deployed or that a real scheduled run has occurred.
 
@@ -12,21 +12,23 @@ A passing CI run does not prove that the application has been deployed or that a
 
 Prerequisites: Docker Desktop, Git, and a terminal.
 
-From the repository root:
+From the repository root, generate a private local environment file and start the stack:
 
 ```bash
-cp .env.example .env
+python scripts/init_local_env.py
 docker compose up --build -d
 docker compose ps
 ```
 
-On Windows PowerShell, use:
+On Windows PowerShell, the same commands work:
 
 ```powershell
-Copy-Item .env.example .env
+python .\scripts\init_local_env.py
 docker compose up --build -d
 docker compose ps
 ```
+
+The bootstrap script creates independent random PostgreSQL, read API, and admin credentials, updates the database connection URL consistently, and writes `.env` with owner-only permissions where supported. It does not print the secrets. It refuses to overwrite an existing `.env`; use `--force` only when you intend to rotate and replace the local credentials. Keep `.env` private and never commit it. The database password is generated in URL-safe hexadecimal form.
 
 Wait until PostgreSQL and the API report healthy. Then check:
 
@@ -93,13 +95,13 @@ Follow [POWER_BI_SETUP.md](POWER_BI_SETUP.md) for the Gold marts and model relat
 
 ## 8. API security configuration
 
-The API uses `METRICGUARD_API_TOKEN` for read-only data, KPI, quality-read and copilot endpoints. Quality evaluation and incident acknowledgement/resolution require the separate `METRICGUARD_ADMIN_TOKEN`. The Streamlit dashboard uses the read token for reads and the admin token for state-changing actions. `GET /health` and `GET /health/live` are public for health monitoring. Both credentials are required by Docker Compose; use different long random values and never commit them. This is a basic shared-secret read/admin boundary, not user identity or enterprise RBAC.
+The API uses `METRICGUARD_API_TOKEN` for read-only data, KPI, quality-read and copilot endpoints. Quality evaluation and incident acknowledgement/resolution require the separate `METRICGUARD_ADMIN_TOKEN`. The Streamlit dashboard uses the read token for reads and the admin token for state-changing actions. `GET /health` and `GET /health/live` are public for health monitoring. The bootstrap utility generates different long random values for both tokens. This is a basic shared-secret read/admin boundary, not user identity or enterprise RBAC.
 
 ## 9. Deployment readiness and security
 
 The current Compose stack is a local development/demo deployment, not a production-ready public hosting configuration. Before any public deployment:
 
-- Replace the development database password and use managed secrets.
+- Use managed secrets and a unique production database password.
 - Do not publish PostgreSQL or Dagster's control UI directly to the internet.
 - Put public API/dashboard traffic behind HTTPS and appropriate authentication/access controls.
 - Configure persistent database backups and restore testing.
