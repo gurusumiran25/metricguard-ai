@@ -60,6 +60,18 @@ jobs:
           fi
           docker compose config --quiet
           docker build -t metricguard-ci .
+      - name: Verify local environment bootstrap
+        run: |
+          python scripts/init_local_env.py --output /tmp/metricguard-ci.env
+          python - <<'PY'
+          from pathlib import Path
+          values = dict(line.split("=", 1) for line in Path("/tmp/metricguard-ci.env").read_text().splitlines() if "=" in line and not line.startswith("#"))
+          assert len(values["POSTGRES_PASSWORD"]) == 64
+          assert values["METRICGUARD_DB_PASSWORD"] == values["POSTGRES_PASSWORD"]
+          assert values["METRICGUARD_DATABASE_URL"] == f"postgresql://metricguard:{values['POSTGRES_PASSWORD']}@localhost:5432/metricguard"
+          assert values["METRICGUARD_API_TOKEN"] != values["METRICGUARD_ADMIN_TOKEN"]
+          print("Local environment bootstrap generated independent credentials and a consistent database URL.")
+          PY
       - name: Generate deterministic clean batch
         run: python -m metricguard generate --date 2026-12-22 --scenario clean --seed 42 --sessions 120 --output data/generated
       - name: Verify PostgreSQL schema
