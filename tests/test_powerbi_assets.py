@@ -58,20 +58,17 @@ def test_power_bi_model_contract_matches_dbt_and_postgres_sources():
     trust_schema = (ROOT / "sql" / "002_trust_incident_schema.sql").read_text(encoding="utf-8")
     measures = (POWER_BI / "MetricGuard_Measures.dax").read_text(encoding="utf-8")
 
-    kpi_columns = set(re.findall(r"\bas\\s+([a-z][a-z0-9_]*)", kpi_sql, re.IGNORECASE))
-    referenced_kpi_columns = set(re.findall(r"KPI\\[([a-z][a-z0-9_]*)\\]", measures))
+    word = chr(92) + "b"
+    kpi_columns = set(re.findall(word + r"as\s+([a-z][a-z0-9_]*)", kpi_sql, re.IGNORECASE))
+    referenced_kpi_columns = set(re.findall(r"KPI\[([a-z][a-z0-9_]*)\]", measures))
     assert referenced_kpi_columns <= kpi_columns | {"batch_id"}
 
     for column in ("completed_orders", "gross_order_value"):
-        assert re.search(rf"\bas\\s+{column}\b", category_sql, re.IGNORECASE)
-        assert re.search(rf"\bas\\s+{column}\b", city_sql, re.IGNORECASE)
+        assert re.search(word + rf"as\s+{column}" + word, category_sql, re.IGNORECASE)
+        assert re.search(word + rf"as\s+{column}" + word, city_sql, re.IGNORECASE)
 
-    for column in ("trust_score", "trust_state"):
-        assert re.search(rf"\b{column}\b", trust_schema, re.IGNORECASE)
-    for column in ("passed",):
-        assert re.search(rf"\b{column}\b", trust_schema, re.IGNORECASE)
-    for column in ("status", "batch_id"):
-        assert re.search(rf"\b{column}\b", trust_schema, re.IGNORECASE)
+    for column in ("trust_score", "trust_state", "passed", "status", "batch_id"):
+        assert re.search(word + column + word, trust_schema, re.IGNORECASE)
 
     assert "successful_payment_amount" in kpi_sql
     assert "successful_refund_amount" in kpi_sql
