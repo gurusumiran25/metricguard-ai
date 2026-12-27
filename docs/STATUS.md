@@ -385,3 +385,13 @@ The Phase 8 external acceptance gates remain unchanged: local Docker Compose/bro
 - This verifies that the Dagster daemon in the Compose stack automatically launches the schedule and that a successful run is persisted. The CI test deliberately overrides the cron to every minute; it does **not** prove that the production 08:07 Asia/Kolkata clock tick has occurred in a persistent deployment.
 - Phase 8 remains in progress. Outstanding acceptance gates: local Windows Docker/browser review; production-clock 08:07 schedule observation; Power BI Desktop PBIX authoring, refresh and KPI reconciliation; optional live OpenAI validation with a locally configured key; genuine portfolio screenshots/demo evidence; and hosted deployment/smoke checks if public hosting is pursued.
 - Do not claim production release or Phase 8 completion from these CI results alone.
+
+
+## 2026-12-27 — Latest release verification: CI #302 and Runtime Smoke #17
+
+- Fixed the Power BI model-contract regression test patterns in commit `7eee26e0bd5dedb9c5341efdd2ad4958fd00f6dd`; the previously failing CI #301 test is resolved.
+- Main CI [#302](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52142484984) passed all 45 workflow steps.
+- Compose Runtime Smoke [#17](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52142484947) passed all 23 workflow steps, including full stack startup, API/dashboard readiness, protected API checks and automatic Dagster schedule execution persisted in PostgreSQL.
+- The Power BI DAX/dbt/PostgreSQL model contract is now covered by a passing regression test. A finished PBIX and Power BI Desktop refresh/reconciliation are still not evidenced.
+- Phase 8 remains open for local Windows browser acceptance, production-clock 08:07 Asia/Kolkata schedule observation, Power BI Desktop PBIX validation, optional live OpenAI validation, genuine portfolio demo evidence, and hosted deployment acceptance if pursued. The accelerated CI cron test does not prove a real production-clock tick.
+- Detailed evidence: [release acceptance log](RELEASE_ACCEPTANCE_2026-12-27.md).
