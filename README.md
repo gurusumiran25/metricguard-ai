@@ -27,18 +27,32 @@ Follow the [portfolio demo walkthrough](docs/DEMO_WALKTHROUGH.md) to run an inte
 
 Requires Python 3.11+, Docker Desktop and PostgreSQL 16 via Docker Compose.
 
+Generate a private local environment file first. The script creates separate random database, read API and admin credentials; it does not print them and refuses to overwrite an existing `.env`.
+
 ```bash
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
+python scripts/init_local_env.py
 docker compose up --build -d
-docker compose exec api python -m metricguard generate --date 2026-12-22 --scenario clean --seed 42 --output data/generated
-docker compose exec api python -m metricguard ingest --file data/generated/2026-12-22_clean_seed-42.json
+docker compose ps
+```
+
+On Windows PowerShell:
+
+```powershell
+python .\\scripts\\init_local_env.py
+docker compose up --build -d
+docker compose ps
+```
+
+Then generate and ingest a clean synthetic batch and build the governed models:
+
+```bash
+docker compose exec api python -m metricguard generate --date 2026-12-27 --scenario clean --seed 42 --output data/generated
+docker compose exec api python -m metricguard ingest --file data/generated/2026-12-27_clean_seed-42.json
 docker compose exec api dbt debug --project-dir analytics/dbt --profiles-dir analytics/dbt
 docker compose exec api dbt build --project-dir analytics/dbt --profiles-dir analytics/dbt
 ```
+
+Keep the generated `.env` private and never commit it. Use `python scripts/init_local_env.py --force` only when intentionally rotating the local credentials.
 
 The Streamlit command centre includes Business Performance, Data Trust, Incident Operations, Pipeline Operations (recent Dagster run outcomes and failure context), and the AI Copilot. Pipeline history is read-only and uses the protected API read token. The application endpoints are available after Compose starts:
 - Streamlit command centre: http://localhost:8502
@@ -49,9 +63,9 @@ The metricguard_daily_0807 schedule defaults to RUNNING and should start automat
 
 ## Database configuration
 
-Local defaults: postgresql://metricguard:metricguard_local_dev@localhost:5432/metricguard.
+Docker Compose requires `POSTGRES_PASSWORD` and the bootstrap utility generates it automatically in the private `.env` file. The same value is used by PostgreSQL and the application/dbt connection settings. Read and admin API tokens are generated independently. Do not rely on a committed or hard-coded database password.
 
-Override with METRICGUARD_DATABASE_URL for Python or METRICGUARD_DB_HOST, METRICGUARD_DB_PORT, METRICGUARD_DB_NAME, METRICGUARD_DB_USER and METRICGUARD_DB_PASSWORD for dbt. The default password is for local development only; change it before exposing PostgreSQL beyond your machine.
+Override `METRICGUARD_DATABASE_URL` for Python or `METRICGUARD_DB_HOST`, `METRICGUARD_DB_PORT`, `METRICGUARD_DB_NAME`, `METRICGUARD_DB_USER` and `METRICGUARD_DB_PASSWORD` for dbt only when configuring a deliberate local or hosted environment. Keep secrets in a local ignored `.env` file or managed secret store.
 
 The two SQL files in sql/ initialise raw ingestion, trust and incident schemas on a fresh Docker volume. If the volume already existed before the second migration was added, apply sql/002_trust_incident_schema.sql manually.
 
