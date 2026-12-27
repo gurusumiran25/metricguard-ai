@@ -23,6 +23,8 @@
 
 - [Main CI #297](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52140183194) passed all 45 integration steps on commit `30ce7d0`, including package/wheel verification, PostgreSQL, idempotent ingestion, dbt, fault scenarios and API checks.
 - [Compose Runtime Smoke #12](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52140183124) passed all 23 runtime steps on the same commit, including full-stack readiness, protected API authentication and daemon-triggered scheduled pipeline execution.
+- [Main CI #298](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52140789584) passed all 45 workflow steps, repeating package/wheel verification, PostgreSQL, transactional/idempotent ingestion, dbt build/tests, fault-injection scenarios and API checks.
+- [Compose Runtime Smoke #13](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52140789478) passed all 23 workflow steps, including complete Compose startup, API/dashboard readiness, protected API authentication, and successful automatic Dagster schedule execution recorded in PostgreSQL.
 
 ## Acceptance boundary
 
