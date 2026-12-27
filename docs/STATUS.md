@@ -414,3 +414,25 @@ The Phase 8 external acceptance gates remain unchanged: local Docker Compose/bro
 - Security-audit limitation: pip-audit skips the Git-sourced Pillow 13.1.0.dev0 build because it is not indexed on PyPI. Other auditable dependencies returned no known vulnerabilities. Do not describe this as a complete Pillow advisory audit.
 - Phase 8 remains open for local Windows/browser acceptance, a real production-clock 08:07 Asia/Kolkata schedule tick, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI validation, portfolio demo capture, and hosted deployment acceptance if pursued.
 - Detailed evidence: [release acceptance log](RELEASE_ACCEPTANCE_2026-12-27.md).
+
+
+## 2026-12-28 — Full project audit and latest acceptance checkpoint
+
+- Audited the project summary, release acceptance record, deployment runbook, security boundary, Power BI specification, demo walkthrough and portfolio case study against the current repository and Actions evidence.
+- [Main CI #326](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150966061) passed on commit `def34d7c3594f8fb539269a7e32bb4362c3f0602`; all 28 reported steps succeeded.
+- [Compose Runtime Smoke #41](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150965826) passed on the same commit; all 14 reported steps succeeded.
+- Latest recorded full pytest count: **95 passed, 2 warnings** in CI #324. CI #326's test step passed; its summary did not expose a refreshed count.
+- Clean baseline: Healthy / 100 out of 100 / zero failed checks. Deterministic fault catalogue: 14/14 scenarios detected. These results do not establish production precision/recall, false-positive rate, latency, throughput or availability.
+- Updated `docs/PROJECT_SUMMARY.md`, `docs/CASE_STUDY.md` and this status log to reflect the current CI evidence and distinguish verified CI schedule triggering from a real production-clock 08:07 tick. Updated the release acceptance log with runs #326 and #41.
+- Security limitation remains explicit: pip-audit reports no known vulnerabilities for auditable PyPI dependencies but skips the Git-sourced Pillow development build. Direct Pillow ImageMath regression tests pass; a complete advisory-database audit of Pillow is not claimed.
+
+### Remaining release acceptance (not safely automatable from repository CI alone)
+
+1. Local Windows browser visual/interaction acceptance of Streamlit.
+2. An actual 08:07 Asia/Kolkata scheduled run in a persistent runtime.
+3. Power BI Desktop PBIX authoring, refresh and KPI reconciliation; source DAX/theme assets are not a finished report.
+4. Optional live OpenAI provider validation with a locally configured secret.
+5. Genuine screenshots/video from the running application and final portfolio publication.
+6. Hosted deployment and deployed smoke checks, only if public hosting is chosen and its account/secrets/network are configured.
+
+No live deployment, PBIX, live provider response or production-clock schedule tick is claimed. Repository-side implementation and CI verification are strong; the remaining items require a real target environment or explicit hosting/provider configuration.
