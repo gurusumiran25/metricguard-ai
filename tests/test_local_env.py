@@ -1,15 +1,19 @@
 """Tests for secure local environment bootstrap."""
-from scripts.init_local_env import generate_env_content
+from scripts.init_local_env import generate_env_content, main
 
 
-def test_generated_environment_uses_independent_secrets_and_consistent_database_url():
-    content = generate_env_content(
+def _template() -> str:
+    return (
         "POSTGRES_PASSWORD=placeholder\n"
         "METRICGUARD_DATABASE_URL=postgresql://placeholder\n"
         "METRICGUARD_DB_PASSWORD=placeholder\n"
         "METRICGUARD_API_TOKEN=placeholder\n"
         "METRICGUARD_ADMIN_TOKEN=placeholder\n"
     )
+
+
+def test_generated_environment_uses_independent_secrets_and_consistent_database_url():
+    content = generate_env_content(_template())
     values = dict(line.split("=", 1) for line in content.splitlines())
     password = values["POSTGRES_PASSWORD"]
     assert len(password) == 64
@@ -28,3 +32,31 @@ def test_environment_generation_rejects_incomplete_template():
 
     with pytest.raises(ValueError, match="missing required keys"):
         generate_env_content("POSTGRES_PASSWORD=placeholder\n")
+
+
+def test_cli_refuses_to_overwrite_existing_environment(tmp_path, monkeypatch):
+    import pytest
+
+    output = tmp_path / ".env"
+    output.write_text("KEEP_THIS_SECRET=unchanged\n", encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["init_local_env", "--output", str(output)])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 2
+    assert output.read_text(encoding="utf-8") == "KEEP_THIS_SECRET=unchanged\n"
+
+
+def test_cli_force_rotates_existing_environment_without_printing_secrets(tmp_path, monkeypatch, capsys):
+    output = tmp_path / ".env"
+    output.write_text("OLD_SECRET=old-value\n", encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["init_local_env", "--output", str(output), "--force"])
+    assert main() == 0
+    captured = capsys.readouterr()
+    content = output.read_text(encoding="utf-8")
+    assert "Created" in captured.out
+    assert "old-value" not in content
+    assert "OLD_SECRET" not in content
+    assert "POSTGRES_PASSWORD=" in content
+    assert "METRICGUARD_API_TOKEN=" in content
+    assert "METRICGUARD_ADMIN_TOKEN=" in content
+    assert output.stat().st_size > 100
