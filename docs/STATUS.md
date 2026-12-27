@@ -343,3 +343,11 @@ The Phase 8 external acceptance gates remain unchanged: local Docker Compose/bro
 - GitHub Actions [run #267](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52119921776) passed on commit 360e425c44973e1e47823f5b7ff4a859e03f9c82.
 - GitHub Actions [run #268](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52121149781) passed on commit b955b81134decc7d739b28436b7cb5af951ebfb9, including the new .env ignore regression test.
 - The secure bootstrap and CI checks are repository-verified. Local Docker/browser acceptance, a real automatically triggered Dagster schedule run, Power BI Desktop PBIX authoring/refresh/reconciliation, live OpenAI provider validation, portfolio demo evidence and hosted production deployment remain open acceptance gates.
+
+
+## 2026-12-27 — Secure bootstrap CI #269 and documentation alignment
+
+- GitHub Actions [run #269](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52121862029) passed on commit `5aa50030b647a1510b669df0b11ff3bfb2154281`.
+- All 39 reported workflow steps completed successfully, including secure environment bootstrap validation, PostgreSQL schema setup, unit tests, deterministic generation, transactional/idempotent ingestion, dbt build/tests, clean/fault scenarios, quality evaluation and API smoke checks.
+- Updated the README quick start to use `scripts/init_local_env.py` instead of copying the placeholder `.env.example` directly. Updated database configuration guidance to match the required generated password and separate API credentials.
+- CI success verifies repository and integration-workflow behaviour. It does not prove local browser acceptance, an automatically triggered Dagster schedule tick, Power BI Desktop PBIX authoring/refresh, live OpenAI provider validation, hosted deployment or portfolio screenshot/video capture. These remain Phase 8 release acceptance gates.
