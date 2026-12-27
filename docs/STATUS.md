@@ -361,3 +361,10 @@ The Phase 8 external acceptance gates remain unchanged: local Docker Compose/bro
 - The Dagster schedule is still code-verified only: `metricguard_daily_0807` is configured for `7 8 * * *` in `Asia/Kolkata` with default status RUNNING, and the Compose service includes Dagster's daemon-capable `dagster dev` runtime plus a persistent instance-home volume. No real daemon-triggered 08:07 tick has yet been observed, so schedule acceptance remains pending.
 - Remaining external acceptance gates: start and inspect the local Compose/browser runtime; capture a real automatic Dagster tick; author, refresh and reconcile the PBIX in Power BI Desktop; optionally validate the live OpenAI provider using a key configured locally; capture genuine portfolio screenshots/demo evidence; and complete hosted deployment acceptance if public hosting is pursued.
 - Do not interpret this CI result as proof of local Docker/browser operation, a scheduled run, Power BI Desktop output, live AI-provider behaviour or production deployment.
+
+## 2026-12-27 — Demo walkthrough alignment and CI #275
+
+- Updated `docs/DEMO_WALKTHROUGH.md` to use the secure local environment bootstrap command (`python scripts/init_local_env.py`) instead of copying the placeholder `.env.example` file. The guide now explains that the generated `.env` contains independent credentials and must remain private.
+- Replaced stale CI references in the walkthrough with the current full integration evidence (#271) and the later documentation verification (#274). The guide now distinguishes a full integration run from a documentation-only run.
+- GitHub Actions [run #275](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52124129000) passed on commit `8ae26ba270ece903f3860e74289f926550469711`.
+- This verifies the repository change in CI. It does not complete the local Compose/browser review, observed automatic Dagster schedule tick, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI provider validation, genuine portfolio demo capture or hosted production deployment.
