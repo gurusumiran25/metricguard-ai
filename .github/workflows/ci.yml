@@ -71,6 +71,13 @@ jobs:
           assert not missing, f"Wheel is missing application modules: {sorted(missing)}"
           print(f"Verified wheel {wheels[0].name}: all required application modules are packaged.")
           PY
+      - name: Archive installable Python wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: metricguard-python-wheel
+          path: /tmp/metricguard-dist/*.whl
+          if-no-files-found: error
+          retention-days: 30
       - name: Initialize PostgreSQL schemas
         run: |
           PGPASSWORD="$METRICGUARD_DB_PASSWORD" psql -h localhost -U "$METRICGUARD_DB_USER" -d "$METRICGUARD_DB_NAME" -v ON_ERROR_STOP=1 -f sql/001_raw_schema.sql
