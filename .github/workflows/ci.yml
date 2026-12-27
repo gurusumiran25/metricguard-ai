@@ -41,6 +41,8 @@ jobs:
       METRICGUARD_ADMIN_TOKEN: ci-only-admin-token-not-for-deployment
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
