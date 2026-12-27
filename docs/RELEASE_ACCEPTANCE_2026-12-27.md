@@ -8,19 +8,21 @@
 - The `metricguard-python-wheel` artifact was uploaded successfully (artifact ID `17986221664`; SHA-256 `865da1b7c545e4d49b34d2392f46cb1c3eb33fb2867a5398a9af77e9ae70277d`).
 - The `metricguard-fault-evaluation` artifact was uploaded successfully (artifact ID `17986011918`).
 - Both artifacts were unexpired when checked and have a stated retention expiry of 2027-01-26 UTC.
-- CI #283 was cancelled because the newer #284 run superseded it; #284 is the successful verification for the latest `main` commit at this checkpoint.
+- [Main CI #285](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52135356092) passed for the release-acceptance documentation commit.
+- [Main CI #286](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52135908114) passed, including package, PostgreSQL, dbt, fault-injection, and API integration checks.
+- [Compose Runtime Smoke #1](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52135908122) passed: the complete Compose stack built and started; API liveness/readiness, Streamlit HTTP, and Dagster HTTP checks succeeded; the protected API rejected missing credentials; and Compose cleanup succeeded.
 
 ## Acceptance boundary
 
-CI #284 verifies repository automation and the recorded build/test steps. It does not prove a local Windows Docker/browser session, a daemon-triggered automatic 08:07 Asia/Kolkata Dagster tick, a Power BI Desktop PBIX, live OpenAI provider behaviour, public hosting, or genuine portfolio screenshots/video.
+The CI and Compose runtime workflows verify repository automation and an integrated container startup in GitHub Actions. They do not prove a local Windows browser session, a daemon-triggered automatic 08:07 Asia/Kolkata Dagster tick, a Power BI Desktop PBIX, live OpenAI provider behaviour, public hosting, or genuine portfolio screenshots/video.
 
 ## Remaining Phase 8 acceptance gates
 
-1. Local Docker Compose startup and browser-level dashboard review.
-2. Evidence of a genuinely automatic Dagster 08:07 Asia/Kolkata schedule tick.
+1. Local Windows Docker/browser review and confirmation of dashboard usability with the user's local environment.
+2. Evidence of a genuinely automatic Dagster 08:07 Asia/Kolkata schedule tick (not merely the schedule definition or Dagster webserver responding).
 3. Power BI Desktop report authoring, refresh and KPI reconciliation; the repository starter kit is not a PBIX.
 4. Optional live OpenAI copilot validation with a key configured locally; never commit or share the key.
 5. Genuine portfolio screenshots/demo capture and final case-study evidence.
 6. Hosted deployment and deployed smoke checks, if public production hosting is pursued.
 
-Do not mark Phase 8 or production release complete until the applicable evidence exists. The next CI run will verify this checkpoint document, not the external runtime gates.
+Do not mark Phase 8 or production release complete until the applicable evidence exists. The next automation milestone is to capture a real Dagster daemon schedule tick without misrepresenting an HTTP or unit-test check as a scheduled execution.
