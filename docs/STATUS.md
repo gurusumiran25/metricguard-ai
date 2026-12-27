@@ -351,3 +351,13 @@ The Phase 8 external acceptance gates remain unchanged: local Docker Compose/bro
 - All 39 reported workflow steps completed successfully, including secure environment bootstrap validation, PostgreSQL schema setup, unit tests, deterministic generation, transactional/idempotent ingestion, dbt build/tests, clean/fault scenarios, quality evaluation and API smoke checks.
 - Updated the README quick start to use `scripts/init_local_env.py` instead of copying the placeholder `.env.example` directly. Updated database configuration guidance to match the required generated password and separate API credentials.
 - CI success verifies repository and integration-workflow behaviour. It does not prove local browser acceptance, an automatically triggered Dagster schedule tick, Power BI Desktop PBIX authoring/refresh, live OpenAI provider validation, hosted deployment or portfolio screenshot/video capture. These remain Phase 8 release acceptance gates.
+
+
+## 2026-12-27 — Phase 8 checkpoint: CI #271 verified
+
+- GitHub Actions [run #271](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52122404040) passed on commit `63826cd6ba24f336e592e788ff62270f2353db32`.
+- The actual `test-and-integration` job completed all 23 steps successfully: PostgreSQL initialization, pytest, API/Dagster imports, Python compilation and Compose security validation, secure local-environment bootstrap, deterministic generation, transactional/idempotent ingestion, dbt connection/build/tests, clean and fault-injection scenarios, quality evaluation and API smoke tests.
+- CI #270 was cancelled when the newer commit triggered #271; #271 is the authoritative successful run for the latest commit at this checkpoint.
+- The Dagster schedule is still code-verified only: `metricguard_daily_0807` is configured for `7 8 * * *` in `Asia/Kolkata` with default status RUNNING, and the Compose service includes Dagster's daemon-capable `dagster dev` runtime plus a persistent instance-home volume. No real daemon-triggered 08:07 tick has yet been observed, so schedule acceptance remains pending.
+- Remaining external acceptance gates: start and inspect the local Compose/browser runtime; capture a real automatic Dagster tick; author, refresh and reconcile the PBIX in Power BI Desktop; optionally validate the live OpenAI provider using a key configured locally; capture genuine portfolio screenshots/demo evidence; and complete hosted deployment acceptance if public hosting is pursued.
+- Do not interpret this CI result as proof of local Docker/browser operation, a scheduled run, Power BI Desktop output, live AI-provider behaviour or production deployment.
