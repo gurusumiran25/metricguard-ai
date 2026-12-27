@@ -74,6 +74,7 @@ services:
       METRICGUARD_DB_USER: metricguard
       METRICGUARD_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       METRICGUARD_ALERT_WEBHOOK_URL: ${METRICGUARD_ALERT_WEBHOOK_URL:-}
+      METRICGUARD_DAILY_CRON: ${METRICGUARD_DAILY_CRON:-7 8 * * *}
     volumes:
       - metricguard_dagster_home:/opt/dagster/dagster_home
     depends_on:
