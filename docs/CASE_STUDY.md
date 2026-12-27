@@ -86,11 +86,9 @@ Trust score + incidents                 |
 
 ## Verification evidence
 
-The latest code-changing integration verification is [GitHub Actions run #231](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51781830903), which completed successfully after the API health-contract and webhook-log-redaction changes. The subsequent documentation-only [run #232](https://github.com/gurusumiran25/metricguard-ai/actions/runs/51782462844) also passed, confirming the current documentation commit still satisfies the full workflow.
+The latest full integration verification is [GitHub Actions run #271](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52122404040), which passed on commit `63826cd`. All 23 job steps succeeded, including PostgreSQL initialization, pytest, API/Dagster imports, Python compilation, Compose security validation, secure environment bootstrap, deterministic generation, transactional/idempotent ingestion, dbt build/tests, clean and fault-injection scenarios, quality evaluation and API smoke checks. The follow-up documentation-only [run #272](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52123064543) also passed.
 
-Run #231 passed all 21 workflow steps. The test count is intentionally omitted here because the run summary available for this release checkpoint did not expose the pytest result line.
-
-Verified in run #231:
+Verified in run #271:
 
 - PostgreSQL schema initialization and deterministic batch generation.
 - Transactional ingestion and idempotent rerun.
