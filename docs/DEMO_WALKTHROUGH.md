@@ -12,22 +12,17 @@ Show the complete path from source data to business metrics, data-trust decision
 
 1. Install Docker Desktop and Git.
 2. Clone the repository and open a terminal in its root.
-3. Copy `.env.example` to `.env` and set two different local values for `METRICGUARD_API_TOKEN` and `METRICGUARD_ADMIN_TOKEN`. Do not reuse production credentials or commit the file.
+3. Generate a private local `.env` with independent random database, read API and admin credentials. Do not copy the placeholder template directly or commit the generated file.
 4. Start the stack:
 
-   **PowerShell**
-   ```powershell
-   Copy-Item .env.example .env
+   **PowerShell, macOS or Linux**
+   ```bash
+   python scripts/init_local_env.py
    docker compose up --build -d
    docker compose ps
    ```
 
-   **macOS/Linux**
-   ```bash
-   cp .env.example .env
-   docker compose up --build -d
-   docker compose ps
-   ```
+   The bootstrap command refuses to overwrite an existing `.env`; use `--force` only when intentionally rotating local credentials. Keep `.env` private.
 
 5. Wait for PostgreSQL and API health checks. Open:
    - Streamlit: http://localhost:8502
@@ -80,7 +75,7 @@ Open Incident Operations. Select an open incident, acknowledge it, then resolve 
 
 ### 5. Pipeline operations — 45 seconds
 
-Open Pipeline Operations. Explain that the dashboard reads recent Dagster run history and displays run counts, status, timestamps, failed steps and error context. This is an operational audit view: it helps an analyst or operator distinguish a successful refresh from a failed or still-running pipeline. The tab is read-only; it does not launch or mutate pipeline runs. The dashboard regression test and API authorization checks are covered by successful CI run #191.
+Open Pipeline Operations. Explain that the dashboard reads recent Dagster run history and displays run counts, status, timestamps, failed steps and error context. This is an operational audit view: it helps an analyst or operator distinguish a successful refresh from a failed or still-running pipeline. The tab is read-only; it does not launch or mutate pipeline runs. The dashboard regression test and API authorization checks are covered by the full integration workflow; the latest full integration run is [#271](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52122404040). The later documentation-only run [#274](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52123679771) also passed.
 
 Explain the distinction:
 - A quality check records the technical condition.
@@ -103,7 +98,7 @@ Do not claim the copilot can answer arbitrary questions about external systems o
 
 Open Dagster and explain the daily `metricguard_daily_0807` schedule in the `Asia/Kolkata` timezone. A schedule definition is not proof of a real scheduled execution: only claim automation is operationally verified after observing an automatically triggered run at the scheduled tick.
 
-Show the GitHub Actions workflow and its latest successful full integration run. State the exact test count and workflow run that is currently green; do not use a stale result if a newer full run exists.
+Show the GitHub Actions workflow and the latest successful full integration run. At this checkpoint, full integration run #271 is the latest run that executed the complete integration job; documentation-only run #274 also passed. State a test count only after checking the live run output.
 
 ### 8. Close with boundaries — 45 seconds
 
