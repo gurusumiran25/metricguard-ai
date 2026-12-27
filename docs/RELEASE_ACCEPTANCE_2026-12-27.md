@@ -11,6 +11,8 @@
 - [Main CI #285](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52135356092) passed for the release-acceptance documentation commit.
 - [Main CI #286](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52135908114) passed, including package, PostgreSQL, dbt, fault-injection, and API integration checks.
 - [Compose Runtime Smoke #1](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52135908122) passed: the complete Compose stack built and started; API liveness/readiness, Streamlit HTTP, and Dagster HTTP checks succeeded; the protected API rejected missing credentials; and Compose cleanup succeeded.
+- [Main CI #287](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52136362535) passed all integration steps, including package/wheel verification, PostgreSQL, dbt, fault-injection scenarios, and API checks.
+- [Compose Runtime Smoke #2](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52136362642) passed full-stack startup, API liveness/readiness, Streamlit and Dagster HTTP checks, unauthenticated API rejection, and Compose cleanup.
 
 ## Acceptance boundary
 
