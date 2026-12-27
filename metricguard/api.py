@@ -30,10 +30,11 @@ def require_api_token(credentials: HTTPAuthorizationCredentials | None = Depends
 def require_admin_token(credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)) -> None:
     """Require a separate admin credential for state-changing operations."""
     expected = os.getenv("METRICGUARD_ADMIN_TOKEN", "").strip()
-    if not expected:
+    read_token = os.getenv("METRICGUARD_API_TOKEN", "").strip()
+    if not expected or not read_token or secrets.compare_digest(expected, read_token):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Admin authorization is not configured.",
+            detail="Admin authorization is not configured safely.",
         )
     supplied = credentials.credentials if credentials and credentials.scheme.lower() == "bearer" else ""
     if not supplied or not secrets.compare_digest(supplied, expected):
