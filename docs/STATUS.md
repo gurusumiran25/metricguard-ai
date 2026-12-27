@@ -368,3 +368,10 @@ The Phase 8 external acceptance gates remain unchanged: local Docker Compose/bro
 - Replaced stale CI references in the walkthrough with the current full integration evidence (#271) and the later documentation verification (#274). The guide now distinguishes a full integration run from a documentation-only run.
 - GitHub Actions [run #275](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52124129000) passed on commit `8ae26ba270ece903f3860e74289f926550469711`.
 - This verifies the repository change in CI. It does not complete the local Compose/browser review, observed automatic Dagster schedule tick, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI provider validation, genuine portfolio demo capture or hosted production deployment.
+
+## 2026-12-27 — Python package and wheel verification
+
+- CI #281 passed after explicitly restricting setuptools package discovery to `metricguard*`, resolving the flat-layout ambiguity that caused CI #280 to fail during editable installation.
+- CI #282 passed: editable installation succeeded, a distributable `metricguard_ai-0.1.0-py3-none-any.whl` was built and inspected, all 4 required application modules were present, pytest reported 91 passed with 2 warnings, dbt checks passed, the clean baseline scored 100/100, and all 14 deterministic fault scenarios were detected.
+- Added a CI artifact step to retain the verified Python wheel for 30 days as `metricguard-python-wheel`. This artifact-retention change is awaiting its own CI verification.
+- These checks validate Python packaging and deterministic CI integration. They do not close the external Phase 8 gates: local Compose/browser review, an observed automatic Dagster 08:07 Asia/Kolkata tick, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI provider validation, genuine portfolio demo capture, or hosted production deployment.
