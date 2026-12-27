@@ -50,6 +50,27 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Verify installable project package
         run: pip install --no-deps -e .
+      - name: Build and inspect distributable wheel
+        run: |
+          python -m pip wheel --no-deps --wheel-dir /tmp/metricguard-dist .
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          wheels = list(Path("/tmp/metricguard-dist").glob("metricguard_ai-*.whl"))
+          assert len(wheels) == 1, f"Expected one MetricGuard wheel, found {len(wheels)}"
+          with ZipFile(wheels[0]) as wheel:
+              members = set(wheel.namelist())
+          required = {
+              "metricguard/__init__.py",
+              "metricguard/api.py",
+              "metricguard/orchestration.py",
+              "metricguard/trust.py",
+          }
+          missing = required - members
+          assert not missing, f"Wheel is missing application modules: {sorted(missing)}"
+          print(f"Verified wheel {wheels[0].name}: all required application modules are packaged.")
+          PY
       - name: Initialize PostgreSQL schemas
         run: |
           PGPASSWORD="$METRICGUARD_DB_PASSWORD" psql -h localhost -U "$METRICGUARD_DB_USER" -d "$METRICGUARD_DB_NAME" -v ON_ERROR_STOP=1 -f sql/001_raw_schema.sql
