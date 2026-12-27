@@ -50,3 +50,12 @@ Do not mark Phase 8 or production release complete until the applicable evidence
 - CI #301's test failure is resolved. The model contract is now regression-tested in CI; this is not a substitute for authoring, opening, refreshing and reconciling a real PBIX in Power BI Desktop.
 
 The acceptance boundary and remaining Phase 8 gates are unchanged: local Windows Docker/browser review; production-clock observation of the 08:07 Asia/Kolkata schedule; Power BI Desktop PBIX authoring/refresh/reconciliation; optional live OpenAI validation with a locally configured key; genuine portfolio screenshots/demo evidence; and hosted deployment/smoke checks if public hosting is pursued. The accelerated CI schedule test verifies daemon auto-trigger behaviour but does not prove a real production-clock tick. Do not mark Phase 8 or production release complete until applicable environment-dependent evidence exists.
+
+
+## 2026-12-27 — Power BI specification alignment and latest release verification
+
+- Updated the report specification to point to the canonical `powerbi/MetricGuard_Measures.dax` definitions and align the conversion KPI label and single-batch trust-measure behaviour.
+- Added a regression test to prevent the report specification from drifting from the canonical DAX measures.
+- [Main CI #307](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52143696002) passed: the `test-and-integration` job completed all 26 steps with no failed steps.
+- [Compose Runtime Smoke #22](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52143696020) passed: the `compose-runtime` job completed all 14 steps with no failed steps.
+- These results verify the latest repository changes and runtime-smoke workflow. They do not create or validate a PBIX in Power BI Desktop, prove a production-clock 08:07 tick, or close the local browser, live-provider, portfolio-capture or optional hosted-deployment gates.
