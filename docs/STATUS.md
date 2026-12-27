@@ -403,3 +403,14 @@ The Phase 8 external acceptance gates remain unchanged: local Docker Compose/bro
 - Main CI [#307](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52143696002) passed all 26 reported job steps.
 - Compose Runtime Smoke [#22](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52143696020) passed all 14 reported job steps.
 - Phase 8 remains in progress. The remaining environment-dependent gates are local Windows Docker/browser acceptance, production-clock observation of the 08:07 Asia/Kolkata schedule, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI validation, genuine portfolio demo evidence, and hosted deployment acceptance if public hosting is pursued.
+
+
+## 2026-12-27 — Pillow security regression and latest CI verification
+
+- Pinned Pillow to the upstream fix revision and added native build dependencies to CI and the Docker image so the patched source can compile reproducibly.
+- Added direct ImageMath regression tests for signed 32-bit minimum integer division/modulo by negative one.
+- Main CI #324 passed: **95 tests passed, 2 warnings**; dbt clean baseline Healthy / 100 and deterministic fault detection 14/14.
+- Compose Runtime Smoke #39 passed all 14 steps.
+- Security-audit limitation: pip-audit skips the Git-sourced Pillow 13.1.0.dev0 build because it is not indexed on PyPI. Other auditable dependencies returned no known vulnerabilities. Do not describe this as a complete Pillow advisory audit.
+- Phase 8 remains open for local Windows/browser acceptance, a real production-clock 08:07 Asia/Kolkata schedule tick, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI validation, portfolio demo capture, and hosted deployment acceptance if pursued.
+- Detailed evidence: [release acceptance log](RELEASE_ACCEPTANCE_2026-12-27.md).
