@@ -395,3 +395,11 @@ The Phase 8 external acceptance gates remain unchanged: local Docker Compose/bro
 - The Power BI DAX/dbt/PostgreSQL model contract is now covered by a passing regression test. A finished PBIX and Power BI Desktop refresh/reconciliation are still not evidenced.
 - Phase 8 remains open for local Windows browser acceptance, production-clock 08:07 Asia/Kolkata schedule observation, Power BI Desktop PBIX validation, optional live OpenAI validation, genuine portfolio demo evidence, and hosted deployment acceptance if pursued. The accelerated CI cron test does not prove a real production-clock tick.
 - Detailed evidence: [release acceptance log](RELEASE_ACCEPTANCE_2026-12-27.md).
+
+
+## 2026-12-27 — Power BI specification alignment and CI #307 / Runtime Smoke #22
+
+- Aligned the Power BI report specification with the canonical DAX measure file and guarded single-batch trust measures; added a regression test against future specification drift.
+- Main CI [#307](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52143696002) passed all 26 reported job steps.
+- Compose Runtime Smoke [#22](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52143696020) passed all 14 reported job steps.
+- Phase 8 remains in progress. The remaining environment-dependent gates are local Windows Docker/browser acceptance, production-clock observation of the 08:07 Asia/Kolkata schedule, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI validation, genuine portfolio demo evidence, and hosted deployment acceptance if public hosting is pursued.
