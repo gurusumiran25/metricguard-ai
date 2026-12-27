@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: metricguard
       POSTGRES_USER: metricguard
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-metricguard_local_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env; refusing the insecure default}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -26,12 +26,12 @@ services:
     restart: unless-stopped
     command: ["uvicorn", "metricguard.api:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
-      METRICGUARD_DATABASE_URL: postgresql://metricguard:${POSTGRES_PASSWORD:-metricguard_local_dev}@postgres:5432/metricguard
+      METRICGUARD_DATABASE_URL: postgresql://metricguard:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/metricguard
       METRICGUARD_DB_HOST: postgres
       METRICGUARD_DB_PORT: "5432"
       METRICGUARD_DB_NAME: metricguard
       METRICGUARD_DB_USER: metricguard
-      METRICGUARD_DB_PASSWORD: ${POSTGRES_PASSWORD:-metricguard_local_dev}
+      METRICGUARD_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       METRICGUARD_API_TOKEN: ${METRICGUARD_API_TOKEN:?Set METRICGUARD_API_TOKEN in .env}
       METRICGUARD_ADMIN_TOKEN: ${METRICGUARD_ADMIN_TOKEN:?Set METRICGUARD_ADMIN_TOKEN in .env}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
@@ -67,12 +67,12 @@ services:
     command: ["dagster", "dev", "-f", "metricguard/orchestration.py", "-h", "0.0.0.0", "-p", "3000"]
     environment:
       DAGSTER_HOME: /opt/dagster/dagster_home
-      METRICGUARD_DATABASE_URL: postgresql://metricguard:${POSTGRES_PASSWORD:-metricguard_local_dev}@postgres:5432/metricguard
+      METRICGUARD_DATABASE_URL: postgresql://metricguard:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/metricguard
       METRICGUARD_DB_HOST: postgres
       METRICGUARD_DB_PORT: "5432"
       METRICGUARD_DB_NAME: metricguard
       METRICGUARD_DB_USER: metricguard
-      METRICGUARD_DB_PASSWORD: ${POSTGRES_PASSWORD:-metricguard_local_dev}
+      METRICGUARD_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       METRICGUARD_ALERT_WEBHOOK_URL: ${METRICGUARD_ALERT_WEBHOOK_URL:-}
     volumes:
       - metricguard_dagster_home:/opt/dagster/dagster_home
