@@ -23,11 +23,11 @@
                       "Entity": "Checks"
                     }
                   },
-                  "Property": "check_name"
+                  "Property": "check_key"
                 }
               },
-              "queryRef": "Checks.check_name",
-              "nativeQueryRef": "check_name",
+              "queryRef": "Checks.check_key",
+              "nativeQueryRef": "check_key",
               "active": true
             },
             {
