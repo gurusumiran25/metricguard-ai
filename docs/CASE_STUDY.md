@@ -129,3 +129,13 @@ For a live demo, follow [the demo walkthrough](DEMO_WALKTHROUGH.md) and use only
 - Both workflows completed successfully on the same commit. This is the latest verified repository CI and Compose runtime evidence.
 - Environment-dependent gates remain open: local Windows/browser visual acceptance; an actual 08:07 Asia/Kolkata schedule tick in a persistent runtime; Power BI Desktop PBIX authoring, refresh and KPI reconciliation; optional live OpenAI provider validation; genuine application screenshots/demo capture; and hosted deployment only if explicitly selected and configured.
 - The accelerated CI schedule does not prove the production-clock tick. Power BI source assets are not a finished PBIX. No public production deployment, live OpenAI response or genuine application screenshots are claimed.
+
+
+## 2026-12-28 — Verified main-branch CI and runtime checkpoint
+
+- Current main commit: `8b5c1bb6c984a7969cdf4f95433c870776ecb402`.
+- [MetricGuard CI #344](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52241818893) passed all reported steps, including dependency audit, wheel build, PostgreSQL integration, unit tests, dbt build/tests, fault scenarios and API checks.
+- [Compose Runtime Smoke #59](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52241818966) passed all reported steps, including complete Compose startup, API/dashboard readiness, accelerated Dagster scheduled-run verification, protected API authentication and cleanup.
+- Both workflows passed on the current main commit. Cancelled runs #343/#58 were superseded by this successful pair.
+- Open pull requests: none. Open issues: none. Dependabot PR #2 is merged.
+- Remaining release gates: local Windows/browser visual review; actual 08:07 Asia/Kolkata schedule observation in a persistent runtime; Power BI Desktop PBIX authoring, refresh and reconciliation; optional live OpenAI provider validation; genuine portfolio demo capture; and hosted deployment only if explicitly selected and configured. These are not represented as completed.
