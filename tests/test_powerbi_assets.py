@@ -41,9 +41,20 @@ def test_power_bi_starter_kit_does_not_claim_a_finished_pbix():
     guide = (POWER_BI / "README.md").read_text(encoding="utf-8")
     specification = (ROOT / "docs" / "POWER_BI_REPORT_SPEC.md").read_text(encoding="utf-8")
 
-    assert "not a PBIX/PBIP" in guide
-    assert "PBIX file" in specification
-    assert "must still be created and tested" in specification
+    assert "source-controlled Power BI Project (PBIP) scaffold" in guide
+    assert "not a rendered PBIX" in guide
+    assert (POWER_BI / "MetricGuard_AI.pbip").is_file()
+    assert "source-controlled PBIP scaffold exists" in specification
+    assert "must still be completed and tested" in specification
+
+def test_power_bi_project_structure_validator_is_in_ci():
+    validator = (ROOT / "scripts" / "validate_powerbi_project.py").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+
+    assert "EXPECTED_TABLES" in validator
+    assert "EXPECTED_PAGES" in validator
+    assert "crossFilteringBehavior: oneDirection" in validator
+    assert "python scripts/validate_powerbi_project.py" in workflow
 
 
 
