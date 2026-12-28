@@ -517,3 +517,16 @@ Phase 8 and production release remain **in progress**, not complete. No live dat
 6. Hosted deployment and deployed smoke checks only if public hosting is selected and its account/secrets/network are configured.
 
 Phase 8 and production release remain **in progress**, not complete. Do not claim environment-dependent acceptance without its corresponding evidence.
+
+
+## 2026-12-28 — Latest CI and Compose acceptance checkpoint
+
+- Current verified main commit: `c0b06b7d0ad7e28eca46dbeae426316ea381ffa7`.
+- [MetricGuard CI #368](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52279151681) passed. All reported integration steps succeeded, including dependency audit, installable package and wheel build, PostgreSQL setup, **100 tests**, API/Dagster imports, Compose security checks, transactional/idempotent ingestion, dbt build/tests, all seeded fault scenarios, API smoke checks and live Power BI source reconciliation.
+- [Compose Runtime Smoke #83](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52279151754) passed on the same commit.
+- CI #367's DAX source-column regression test initially failed due to an unbalanced regex. The regex boundary correction was committed in the follow-up; CI #368 is the passing verification. The earlier failure is resolved, not an outstanding release blocker.
+- The latest fault evaluation reported 14/14 deterministic seeded scenarios detected (100% catalogue coverage), duplicate-order rejection, and a clean baseline of Healthy / 100 / zero failed checks. This is not a production precision, recall or latency study.
+- Open pull requests: none. Open issues: none.
+- Remaining environment-dependent gates are unchanged: local Windows/browser visual acceptance; an actual 08:07 Asia/Kolkata tick in a persistent runtime; Power BI Desktop PBIX authoring, refresh and reconciliation; optional live OpenAI validation; genuine portfolio screenshots/demo capture; and hosted deployment only if selected and configured.
+
+Phase 8 and production release remain **in progress** until applicable acceptance evidence exists.
