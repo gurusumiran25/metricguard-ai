@@ -172,3 +172,13 @@ A code path is not the same as an operational deployment. Mark a task complete o
 - The immediately preceding CI #367 failure was a malformed regular expression in the new DAX source-column test; the follow-up commit fixed it and CI #368 passed.
 - No open pull requests or issues were found.
 - Phase 8 remains in progress. Local Windows/browser acceptance, real production-clock Dagster tick, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI provider validation, genuine portfolio demo capture and any chosen hosted deployment remain separate acceptance gates.
+
+
+## 2026-12-28 — Latest main-branch verification
+
+- Current main commit: `401f0fd2b503dea616cd99cecd3f1ae22efccaf6`.
+- [MetricGuard CI #371](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52279895083) passed; 100 tests passed and integration checks completed successfully.
+- [Compose Runtime Smoke #86](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52279895149) passed on the same commit, including container startup/readiness, accelerated Dagster schedule execution, protected API rejection and cleanup.
+- Cancelled runs #369/#370 and #84/#85 were superseded by the successful #371/#86 pair.
+- The Git-sourced Pillow development build remains outside pip-audit's PyPI advisory coverage; its direct regression tests pass, but complete Pillow advisory coverage is not claimed.
+- Phase 8 remains in progress. Local Windows/browser review, a real production-clock 08:07 Asia/Kolkata schedule observation, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI validation, genuine portfolio demo capture and any explicitly selected hosted deployment remain open gates.
