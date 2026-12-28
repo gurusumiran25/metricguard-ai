@@ -1,5 +1,5 @@
 // MetricGuard AI — Power Query M source pack
-// Paste this complete script into a blank query's Advanced Editor.
+// Source reference only: create each shared query below as a separate blank query in Power BI Desktop.
 // Configure PostgreSQL credentials in Power BI's credential manager; no secrets belong here.
 section MetricGuard;
 
