@@ -67,6 +67,23 @@ def main() -> None:
                 f"Mobile dashboard did not return HTTP 200: {None if mobile_response is None else mobile_response.status}"
             )
             mobile.get_by_role("heading", name="MetricGuard AI").wait_for(timeout=45_000)
+            mobile_metrics = mobile.locator('[data-testid="stMetric"]')
+            assert mobile_metrics.count() >= 5, "Expected the five executive KPI cards on mobile"
+            mobile_title_size = mobile.locator("h1").evaluate(
+                "(element) => Number.parseFloat(getComputedStyle(element).fontSize)"
+            )
+            assert mobile_title_size <= 35, f"Mobile title was not compacted: {mobile_title_size}px"
+            mobile_metric_radius = mobile_metrics.first.evaluate(
+                "(element) => getComputedStyle(element).borderRadius"
+            )
+            assert mobile_metric_radius not in ("0px", "0"), "Mobile KPI cards are missing compact card styling"
+            mobile_widths = mobile.evaluate(
+                "() => ({viewport: window.innerWidth, document: document.documentElement.scrollWidth})"
+            )
+            assert mobile_widths["document"] <= mobile_widths["viewport"] + 2, (
+                f"Mobile page has horizontal overflow: {mobile_widths}"
+            )
+            print("PASS mobile KPI cards, compact heading, card styling and no page-level horizontal overflow")
             for tab_name, expected_text in expected:
                 mobile.get_by_role("tab", name=tab_name, exact=False).click()
                 mobile.get_by_text(expected_text, exact=False).wait_for(timeout=20_000)
