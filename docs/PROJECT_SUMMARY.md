@@ -136,3 +136,10 @@ See [DEPLOYMENT_RUNBOOK.md](DEPLOYMENT_RUNBOOK.md) for the complete local stack,
 ## 11. Completion rule
 
 A code path is not the same as an operational deployment. Mark a task complete only when its acceptance check has actually run and the evidence is recorded. Do not claim a live schedule, hosted deployment, PBIX, live OpenAI integration or production metric without the corresponding real-world verification.
+
+## 2026-12-28 — Power BI reconciliation assets and latest CI verification
+
+- Added `powerbi/validation_queries.sql` with six source-side reconciliation groups: KPI mart grain, executive KPI/net revenue, category/city totals, trust and quality counts, incident lifecycle, and duplicate-key checks. The Power BI README documents the validation asset.
+- Latest code/documentation commit `ae5ef96802d4e7af08e568f38f6152efc2ba77bb` passed [Main CI #335](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52238563459) and [Compose Runtime Smoke #50](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52238563573).
+- CI #335 passed dependency audit, wheel build, PostgreSQL initialization, unit/integration tests, dbt build/tests, fault scenarios and API checks. Runtime Smoke #50 passed full Compose startup, API/dashboard readiness, accelerated Dagster schedule execution, protected API rejection and cleanup.
+- These SQL checks are committed source assets; execution against the user's local database and Power BI Desktop PBIX authoring/refresh/reconciliation are not claimed. Phase 8 remains open for the environment-dependent acceptance gates in this document.
