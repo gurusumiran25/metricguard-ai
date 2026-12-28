@@ -624,3 +624,13 @@ Phase 8 and production release remain **in progress** until applicable acceptanc
 - Post-merge [Compose Runtime Smoke #52348656429](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52348656429) passed on the merge commit; the `compose-runtime` job completed successfully, including the accelerated Dagster schedule and browser acceptance.
 - The merge and green main workflows verify the repository changes and automated runtime path. They do not close the external acceptance gates: Power BI Desktop open/credential setup/refresh/render/KPI reconciliation and PBIX save; persistent-runtime observation of the actual 08:07 Asia/Kolkata schedule tick; human physical-device/accessibility review; genuine portfolio demo capture/review/publication; optional live OpenAI provider validation; and hosted deployment only if explicitly selected and authorized.
 - No PBIX, actual production-clock tick, live OpenAI response, or hosted deployment is claimed. Phase 8 and production release remain in progress; no GitHub release was created.
+
+
+## Documentation verification — 2026-12-28
+
+The portfolio demo walkthrough and project summary were refreshed to remove stale workflow references and reflect the merged mobile dashboard acceptance evidence.
+
+- Documentation commit: `d64ea989d46ebbfff4c37ba03d8bbde2790e4301`.
+- [MetricGuard CI run #435](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52353641144): passed. The complete integration job succeeded, including unit tests, package/wheel checks, PostgreSQL, idempotent ingestion, dbt, fault scenarios, API quality checks, Power BI source reconciliation and PBIP structure validation.
+- [Compose Runtime Smoke run #150](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52353641058): passed. Compose startup, API/dashboard readiness, accelerated Dagster scheduled execution, real-browser acceptance, screenshot archival and protected API rejection all succeeded.
+- The two runs above validate the documentation commit on main. They do not satisfy the outstanding external acceptance gates already listed in this document: Power BI Desktop refresh/render/PBIX save, observing the actual persistent 08:07 Asia/Kolkata tick, physical-device/accessibility review, and genuine portfolio demo capture/publication. Optional live OpenAI validation and any hosted deployment remain separate; deployment requires explicit authorization.
