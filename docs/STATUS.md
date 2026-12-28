@@ -472,3 +472,26 @@ No live deployment, PBIX, live provider response or production-clock schedule ti
 - Both workflows passed on the current main commit. Cancelled runs #343/#58 were superseded by this successful pair.
 - Open pull requests: none. Open issues: none. Dependabot PR #2 is merged.
 - Remaining release gates: local Windows/browser visual review; actual 08:07 Asia/Kolkata schedule observation in a persistent runtime; Power BI Desktop PBIX authoring, refresh and reconciliation; optional live OpenAI provider validation; genuine portfolio demo capture; and hosted deployment only if explicitly selected and configured. These are not represented as completed.
+
+
+## 2026-12-28 — Power BI source validator and latest CI/runtime acceptance
+
+- Added `scripts/validate_powerbi_sources.py`, a read-only batch-scoped CLI that checks KPI mart grain, net-revenue arithmetic, category/city dimension uniqueness and totals, quality-evaluation counts, and incident lifecycle counts against PostgreSQL sources.
+- Added a regression test asserting the validator covers the required source contracts and contains no SQL write operations. Documented invocation in `powerbi/README.md`.
+- Latest main commit: `39bff08ccb22de213e157019f7b6e887ad966edd`.
+- Main CI [#351](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52244603330) passed; its `test-and-integration` job completed successfully.
+- Compose Runtime Smoke [#66](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52244603324) passed; its `compose-runtime` job completed successfully.
+- Both workflows ran on the same latest commit. Intermediate runs #349/#350 and #64/#65 were cancelled because later commits superseded them; they are not failures of the final commit.
+- Repository audit found no open pull requests and no open issues at this checkpoint.
+- Verification boundary: CI verifies the validator's static regression contract and the existing Compose runtime. The new validator has **not** yet been run against the user's live local database. It does not replace Power BI Desktop PBIX authoring, refresh or visual reconciliation.
+
+### Remaining Phase 8 acceptance gates
+
+1. Local Windows Docker/browser visual and interaction review.
+2. Actual 08:07 Asia/Kolkata scheduled run observed in a persistent runtime; accelerated CI schedule acceptance is not equivalent.
+3. Power BI Desktop PBIX authoring, refresh and KPI reconciliation.
+4. Optional live OpenAI-backed copilot validation with a key configured locally; no secret should be shared in chat or committed.
+5. Genuine application screenshots/video and final portfolio publication.
+6. Hosted deployment and deployed smoke checks only if public hosting is selected and its account/secrets/network are configured.
+
+Phase 8 and production release remain **in progress**, not complete. No live database execution of the new validator, PBIX, live OpenAI response, production-clock schedule tick, or public deployment is claimed.
