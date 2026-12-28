@@ -1,6 +1,6 @@
 # MetricGuard AI — Power BI report build specification
 
-This specification turns the existing Gold marts and quality/incident tables into a reproducible Power BI report. It is a build blueprint, not a claim that a PBIX has been authored or published.
+This specification governs the MetricGuard Power BI report. A source-controlled PBIP project now provides the semantic model and four page shells; the visual layouts and Desktop refresh/reconciliation remain to be completed and accepted.
 
 ## 1. Connection and data model
 
@@ -92,7 +92,7 @@ Before calling the report complete:
 
 ## 5. Completion boundary
 
-The PostgreSQL marts and supporting API are implemented and CI-tested. The PBIX file, visuals, formatting, gateway, scheduled cloud refresh and published report must still be created and tested in Power BI Desktop / the user's Power BI tenant. This document does not represent those external steps as complete.
+The PostgreSQL marts and supporting API are implemented and CI-tested. The source-controlled PBIP scaffold exists, but its visuals, formatting, Desktop open/refresh validation, PBIX export, gateway, scheduled cloud refresh and published report must still be completed and tested in Power BI Desktop / the user's Power BI tenant. This document does not represent those external steps as complete.
 
 
 ## 6. Repository starter assets
@@ -103,4 +103,4 @@ The repository now includes an authoring starter kit under [`powerbi/`](../power
 - [`MetricGuard_Theme.json`](../powerbi/MetricGuard_Theme.json) provides the MetricGuard report palette and semantic status colors.
 - [`powerbi/README.md`](../powerbi/README.md) gives the Power BI Desktop import/build sequence and model cautions.
 
-These assets reduce report setup work but are not a PBIX/PBIP and have not been rendered or refreshed in Power BI Desktop. The external validation checklist above remains mandatory.
+The PBIP now contains the nine-table semantic model, relationships, core batch-safe measures and four named page shells. The page shells do not yet contain report visuals, and the project has not been rendered or refreshed in Power BI Desktop. The external validation checklist above remains mandatory.

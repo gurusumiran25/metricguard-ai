@@ -1,6 +1,6 @@
 # Power BI starter assets
 
-This folder contains reusable source assets for authoring the MetricGuard AI report in Power BI Desktop. It is not a PBIX/PBIP file and does not claim that a report has been rendered, refreshed or published.
+This folder contains a source-controlled Power BI Project (PBIP) scaffold plus reusable source assets. The PBIP defines the nine-table semantic model, batch-safe core measures, relationships and four report page shells. It is not a rendered PBIX and has not been opened or refreshed in Power BI Desktop.
 
 ## Files
 
@@ -12,14 +12,12 @@ This folder contains reusable source assets for authoring the MetricGuard AI rep
 ## Build sequence
 
 1. Start the local Compose stack and load a clean synthetic batch; build dbt and run quality evaluation.
-2. In Power BI Desktop, connect to PostgreSQL database `metricguard` and import the tables listed in `docs/POWER_BI_REPORT_SPEC.md`.
-3. Rename imported tables to the model names in that specification: `KPI`, `Category Sales`, `City Sales`, `Orders`, `Payments`, `Refunds`, `Evaluations`, `Checks`, `Incidents`.
-4. Create the single-direction relationships from the specification. Keep `KPI[batch_id]` on the one side. Do not join payment and refund facts directly into the order fact.
-5. Import `MetricGuard_Theme.json` through View → Themes → Browse for themes.
-6. Add measures from `MetricGuard_Measures.dax`. Set currency, percentage and count formats as indicated in the file.
-7. Build four pages: Executive Overview, Sales Performance, Data Trust and Incident Operations.
-8. Validate each selected batch against the corresponding API responses. The validation checklist in `docs/POWER_BI_REPORT_SPEC.md` is the acceptance gate.
-9. Save as `MetricGuard_AI.pbix` locally. Do not commit a PBIX containing local credentials or private connection details.
+2. Open `MetricGuard_AI.pbip` in Power BI Desktop. It references the `MetricGuard_AI.SemanticModel` model and four page shells.
+3. Configure PostgreSQL credentials in Power BI credential manager for `localhost:5432`, database `metricguard`; no credentials are stored in the project.
+4. Apply `MetricGuard_Theme.json` through View → Themes → Browse for themes.
+5. Add the specified page visuals using `docs/POWER_BI_REPORT_SPEC.md`; the PBIP currently supplies the semantic model and page shells, not finished visual layouts.
+6. Refresh and reconcile each selected batch against the corresponding API responses. The validation checklist in `docs/POWER_BI_REPORT_SPEC.md` is the acceptance gate.
+7. Save the refreshed project or export a local PBIX. Do not commit local credentials or private connection details.
 
 ## Automated source reconciliation
 
