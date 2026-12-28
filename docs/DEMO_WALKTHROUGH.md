@@ -75,7 +75,7 @@ Open Incident Operations. Select an open incident, acknowledge it, then resolve 
 
 ### 5. Pipeline operations — 45 seconds
 
-Open Pipeline Operations. Explain that the dashboard reads recent Dagster run history and displays run counts, status, timestamps, failed steps and error context. This is an operational audit view: it helps an analyst or operator distinguish a successful refresh from a failed or still-running pipeline. The tab is read-only; it does not launch or mutate pipeline runs. The dashboard regression test and API authorization checks are covered by the full integration workflow; the latest full integration run is [#271](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52122404040). The later documentation-only run [#274](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52123679771) also passed.
+Open Pipeline Operations. Explain that the dashboard reads recent Dagster run history and displays run counts, status, timestamps, failed steps and error context. This is an operational audit view: it helps an analyst or operator distinguish a successful refresh from a failed or still-running pipeline. The tab is read-only; it does not launch or mutate pipeline runs. The dashboard regression test and API authorization checks are covered by the full integration workflow. The latest verified full integration run at this checkpoint is [MetricGuard CI #339](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52239652040), paired with [Compose Runtime Smoke #54](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52239652202). Both passed on the same latest documentation commit.
 
 Explain the distinction:
 - A quality check records the technical condition.
@@ -98,7 +98,7 @@ Do not claim the copilot can answer arbitrary questions about external systems o
 
 Open Dagster and explain the daily `metricguard_daily_0807` schedule in the `Asia/Kolkata` timezone. A schedule definition is not proof of a real scheduled execution: only claim automation is operationally verified after observing an automatically triggered run at the scheduled tick.
 
-Show the GitHub Actions workflow and the latest successful full integration run. At this checkpoint, full integration run #271 is the latest run that executed the complete integration job; documentation-only run #274 also passed. State a test count only after checking the live run output.
+Show the GitHub Actions workflow and the latest successful full integration run. At this checkpoint, CI #339 and Compose Runtime Smoke #54 both passed on the latest documentation commit. CI #339 passed the complete integration job; Runtime Smoke #54 passed full Compose startup, API/dashboard readiness, accelerated Dagster daemon-triggered schedule execution, protected API authentication and cleanup. State a test count only after checking the live run output.
 
 ### 8. Close with boundaries — 45 seconds
 
@@ -106,6 +106,8 @@ Be explicit:
 - Data is synthetic.
 - CI validates deterministic scenarios, not production detection accuracy.
 - The current Compose deployment is local/demo, not public production hosting.
+- The accelerated one-minute schedule in CI proves the daemon-trigger mechanism, not that a persistent production runtime has completed its real 08:07 Asia/Kolkata tick.
+- Power BI source reconciliation SQL is available at `powerbi/validation_queries.sql`; it must be run against the same batch as the Desktop report. It does not replace PBIX refresh/reconciliation.
 - The repository documents the Power BI model and report design; a PBIX is a separate deliverable until one is authored and validated.
 - Live OpenAI behaviour and real scheduled execution require their own runtime acceptance checks.
 
