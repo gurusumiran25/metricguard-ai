@@ -169,3 +169,5 @@ jobs:
           PY
       - name: Reconcile Power BI sources against live PostgreSQL batch
         run: python scripts/validate_powerbi_sources.py --batch-id 1
+      - name: Validate Power BI PBIP project structure
+        run: python scripts/validate_powerbi_project.py
