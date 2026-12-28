@@ -37,12 +37,12 @@ def test_power_bi_measure_pack_contains_batch_safe_kpis():
     assert "HASONEVALUE ( KPI[batch_id] )" in measures
 
 
-def test_power_bi_starter_kit_does_not_claim_a_finished_pbix():
+def test_power_bi_report_does_not_claim_a_desktop_validated_pbix():
     guide = (POWER_BI / "README.md").read_text(encoding="utf-8")
     specification = (ROOT / "docs" / "POWER_BI_REPORT_SPEC.md").read_text(encoding="utf-8")
 
-    assert "source-controlled Power BI Project (PBIP) scaffold" in guide
-    assert "not a rendered PBIX" in guide
+    assert "authored, source-controlled Power BI Project (PBIP)" in guide
+    assert "not yet a Power BI Desktop-validated PBIX" in guide
     assert (POWER_BI / "MetricGuard_AI.pbip").is_file()
     assert "source-controlled PBIP scaffold exists" in specification
     assert "must still be completed and tested" in specification
