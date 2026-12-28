@@ -4,7 +4,7 @@ This folder contains reusable source assets for authoring the MetricGuard AI rep
 
 ## Files
 
-- `MetricGuard_Queries.m` — Power Query M source pack for all nine governed PostgreSQL tables/views in the report model. Paste it into a blank query's Advanced Editor; configure credentials through Power BI's credential manager.
+- `MetricGuard_Queries.m` — Power Query M section source pack for all nine governed PostgreSQL tables/views. Use each `shared` query expression as the definition of a separate blank query in Power BI Desktop; the `.m` section file itself is a source reference, not a PBIX import. Configure credentials through Power BI's credential manager.
 - `MetricGuard_Measures.dax` — DAX measure definitions aligned to the current dbt Gold KPI mart and quality/incident schema.
 - `MetricGuard_Theme.json` — report theme with a restrained blue/teal palette and explicit good/neutral/bad semantic colors.
 - `validation_queries.sql` — source-side SQL checks for KPI grain, net revenue, category/city totals, trust/check counts and incident lifecycle reconciliation.
