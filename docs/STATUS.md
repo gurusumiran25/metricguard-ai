@@ -530,3 +530,15 @@ Phase 8 and production release remain **in progress**, not complete. Do not clai
 - Remaining environment-dependent gates are unchanged: local Windows/browser visual acceptance; an actual 08:07 Asia/Kolkata tick in a persistent runtime; Power BI Desktop PBIX authoring, refresh and reconciliation; optional live OpenAI validation; genuine portfolio screenshots/demo capture; and hosted deployment only if selected and configured.
 
 Phase 8 and production release remain **in progress** until applicable acceptance evidence exists.
+
+
+## 2026-12-28 — Latest verified release acceptance (authoritative)
+
+- Current `main` implementation checkpoint: `984f460cce148e9a9aa109263a0e030d3379c298`.
+- [MetricGuard CI #401](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52290053648) passed on that exact commit; the integration job completed successfully with no unsuccessful steps.
+- [Compose Runtime Smoke #116](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52290053599) passed on the same commit; the Compose runtime job completed successfully.
+- Runtime smoke covered service startup/readiness, accelerated Dagster daemon-triggered execution, protected API rejection and cleanup. It does not prove a persistent-runtime 08:07 Asia/Kolkata production-clock tick.
+- Power BI PBIP scaffold is authored and CI-validated: four pages, 15 data-bound visual definitions, nine model tables/partitions, 14+ measures and eight relationships. It is not a Power BI Desktop-validated PBIX.
+- Still open: target Windows/browser visual and interaction acceptance; persistent production-clock schedule observation; Power BI Desktop open/credential setup/refresh/render/KPI reconciliation and PBIX save; optional live OpenAI provider validation; genuine portfolio demo capture; hosted deployment only if explicitly selected and configured.
+- Pillow is Git-sourced and excluded from pip-audit's PyPI advisory resolution. Direct regression tests exist, but full advisory coverage is not claimed.
+- No production deployment, PBIX, live OpenAI response, or persistent production-clock tick is claimed. Phase 8 remains in progress.
