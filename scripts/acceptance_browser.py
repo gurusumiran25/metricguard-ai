@@ -67,6 +67,8 @@ def main() -> None:
                 f"Mobile dashboard did not return HTTP 200: {None if mobile_response is None else mobile_response.status}"
             )
             mobile.get_by_role("heading", name="MetricGuard AI").wait_for(timeout=45_000)
+            mobile.get_by_text("Net revenue (INR)", exact=True).wait_for(timeout=30_000)
+            mobile.get_by_text("Orders placed", exact=True).wait_for(timeout=10_000)
             mobile_metrics = mobile.locator('[data-testid="stMetric"]')
             assert mobile_metrics.count() >= 5, "Expected the five executive KPI cards on mobile"
             mobile_title_size = mobile.locator("h1").evaluate(
