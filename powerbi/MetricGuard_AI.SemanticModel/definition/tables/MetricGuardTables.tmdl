@@ -501,7 +501,7 @@ table Checks
 				Data = Source{[Schema="quality", Item="check_results"]}[Data],
 				JsonAsText = Table.TransformColumns(Data, {{"observed_value", each Text.FromBinary(Json.FromValue(_)), type text}})
 			in
-				, JsonAsText
+				JsonAsText
 
 table Incidents
 
