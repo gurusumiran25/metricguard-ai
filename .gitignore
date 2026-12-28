@@ -1,7 +1,45 @@
+# Python
 .venv/
+venv/
 __pycache__/
-.pytest_cache/
 *.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Secrets and local configuration
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+
+# Generated data and local state
 data/generated/*
 !data/generated/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.duckdb-wal
+*.log
+
+# dbt / analytics build output
+**/target/
+**/dbt_packages/
+**/logs/
+
+# JavaScript / Power BI temporary files
+**/node_modules/
+**/coverage/
+*.pbix~
+*.pbit~
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
