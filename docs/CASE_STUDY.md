@@ -114,3 +114,10 @@ Latest repository verification (2026-12-28):
 Source code, setup and implementation history: [gurusumiran25/metricguard-ai](https://github.com/gurusumiran25/metricguard-ai)
 
 For a live demo, follow [the demo walkthrough](DEMO_WALKTHROUGH.md) and use only synthetic data. Do not describe the pending acceptance gates above as completed.
+
+## 2026-12-28 — Power BI reconciliation toolkit and latest verification
+
+- Added six source-side SQL reconciliation groups for Power BI: KPI grain, net revenue, category/city totals, trust and quality counts, incident lifecycle, and duplicate-key checks.
+- Latest commit `ae5ef96802d4e7af08e568f38f6152efc2ba77bb` passed [Main CI #335](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52238563459) and [Compose Runtime Smoke #50](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52238563573).
+- CI verified dependency audit, package build, PostgreSQL/dbt integration, tests and fault scenarios. Runtime smoke verified Compose startup, API/dashboard readiness, accelerated Dagster schedule execution and API authentication.
+- The SQL validation toolkit is not evidence of a locally executed Power BI refresh. PBIX authoring and Desktop reconciliation remain outstanding, as do the other environment-dependent release gates above.
