@@ -207,3 +207,13 @@ A code path is not the same as an operational deployment. Mark a task complete o
 - Remaining acceptance gates: local Windows/browser visual and interaction review; an actual 08:07 Asia/Kolkata tick in a persistent runtime (CI uses an accelerated schedule); Power BI Desktop refresh/render/KPI reconciliation; optional live OpenAI provider validation; genuine portfolio demo capture/publication; and hosted deployment only if explicitly selected and configured.
 - Pillow is Git-sourced and outside pip-audit's PyPI advisory resolution. Its direct regression tests exist, but complete Pillow advisory coverage is not claimed.
 - Phase 8 and production release remain in progress. No PBIX, live OpenAI response, production-clock tick, public deployment or genuine application capture is claimed.
+
+
+## 2026-12-28 — Latest CI #411 and Runtime Smoke #126 checkpoint
+
+- Current main commit at verification: `87195e10fe623e1fa2c56c9e04d74eacc3fbb819`.
+- [MetricGuard CI #411](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52297511452) passed its integration job, including dependency audit, installable package/wheel build, PostgreSQL integration, tests, dbt build/tests, deterministic fault evaluation, API checks, Power BI source reconciliation and PBIP structural validation.
+- [Compose Runtime Smoke #126](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52297511579) passed full Compose startup/readiness, accelerated Dagster daemon-triggered execution, protected API rejection and cleanup.
+- This is the latest verified CI/runtime pair and supersedes the #409/#124 checkpoint above. The accelerated CI schedule does not establish a real 08:07 Asia/Kolkata tick in a persistent runtime.
+- Phase 8 remains open for target-machine browser acceptance, persistent production-clock schedule evidence, Power BI Desktop refresh/render/KPI reconciliation and PBIX creation, genuine portfolio demo capture, and optional live OpenAI validation. Hosted deployment remains unselected and is not claimed.
+- The PBIP remains an authored source-controlled report project, not a Desktop-validated PBIX. Git-sourced Pillow remains outside pip-audit's PyPI advisory resolution; direct regression tests do not imply complete advisory coverage.
