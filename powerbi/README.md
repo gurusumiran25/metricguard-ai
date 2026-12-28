@@ -20,6 +20,16 @@ This folder contains reusable source assets for authoring the MetricGuard AI rep
 8. Validate each selected batch against the corresponding API responses. The validation checklist in `docs/POWER_BI_REPORT_SPEC.md` is the acceptance gate.
 9. Save as `MetricGuard_AI.pbix` locally. Do not commit a PBIX containing local credentials or private connection details.
 
+## Automated source reconciliation
+
+After the dbt build and quality evaluation, run the read-only validator from the repository root:
+
+```bash
+python scripts/validate_powerbi_sources.py --batch-id 1
+```
+
+Replace `1` with the selected `ops.ingestion_batches.batch_id`. The command exits non-zero if the KPI mart is not one row per batch, net revenue does not reconcile to successful payments less refunds, category/city totals do not reconcile to the KPI mart, dimension keys are duplicated, or the latest quality evaluation counts do not match its check rows. It also reports incident lifecycle counts. This validates PostgreSQL source data; it does not replace a refresh and visual reconciliation inside Power BI Desktop.
+
 ## Model cautions
 
 - `mart_daily_kpis` is one row per batch. KPI measures iterate over selected batch IDs and use the batch-level maximum to avoid multiplying totals.
