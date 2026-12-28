@@ -121,3 +121,11 @@ For a live demo, follow [the demo walkthrough](DEMO_WALKTHROUGH.md) and use only
 - Latest commit `ae5ef96802d4e7af08e568f38f6152efc2ba77bb` passed [Main CI #335](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52238563459) and [Compose Runtime Smoke #50](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52238563573).
 - CI verified dependency audit, package build, PostgreSQL/dbt integration, tests and fault scenarios. Runtime smoke verified Compose startup, API/dashboard readiness, accelerated Dagster schedule execution and API authentication.
 - The SQL validation toolkit is not evidence of a locally executed Power BI refresh. PBIX authoring and Desktop reconciliation remain outstanding, as do the other environment-dependent release gates above.
+
+
+## 2026-12-28 — Latest repository acceptance evidence
+
+- The current main-branch documentation checkpoint `bf6105debac0dadc50e34ef5d6f4c6c9f5871fda` passed [MetricGuard CI #342](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52241125183) and [Compose Runtime Smoke #57](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52241125319).
+- Both workflows completed successfully on the same commit. This is the latest verified repository CI and Compose runtime evidence.
+- Environment-dependent gates remain open: local Windows/browser visual acceptance; an actual 08:07 Asia/Kolkata schedule tick in a persistent runtime; Power BI Desktop PBIX authoring, refresh and KPI reconciliation; optional live OpenAI provider validation; genuine application screenshots/demo capture; and hosted deployment only if explicitly selected and configured.
+- The accelerated CI schedule does not prove the production-clock tick. Power BI source assets are not a finished PBIX. No public production deployment, live OpenAI response or genuine application screenshots are claimed.
