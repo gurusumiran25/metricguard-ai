@@ -57,8 +57,8 @@ Trust score + incidents                 |
              +----------+-----------+
              |                      |
              v                      v
-       Streamlit command       Power BI model
-       centre + copilot        (starter assets)
+       Streamlit command       Power BI PBIP report
+       centre + copilot        (authored four-page report)
 ```
 
 ## Business and data-quality decisions
