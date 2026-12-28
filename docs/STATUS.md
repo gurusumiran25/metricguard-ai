@@ -594,3 +594,13 @@ Phase 8 and production release remain **in progress** until applicable acceptanc
 - Latest documentation commit `323b2a8b8caff2341def854134a5e8102eec8fe9` is now verified by main-branch [MetricGuard CI #419](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52331719143) and [Compose Runtime Smoke #134](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52331719188); both completed successfully.
 - Repository audit after these checks found zero open pull requests and zero open issues.
 - Automated desktop/mobile browser navigation and artifact archival are verified. This does not constitute human visual review on physical devices or a full accessibility audit. The Power BI Desktop PBIX, persistent production-clock 08:07 Asia/Kolkata tick, optional live OpenAI validation, genuine portfolio publication, and any explicitly authorized hosted deployment remain external acceptance gates. Phase 8 and production release remain in progress.
+
+
+## 2026-12-28 — Power BI acceptance wording and post-commit verification
+
+- Corrected `docs/POWER_BI_REPORT_SPEC.md` in commit `18626dd49c8a5a66be06b44ae76d8cf59d5c30a3` to reconcile the PBIP report status: four report pages and 15 authored data-bound visual definitions exist; Power BI Desktop rendering, layout review, refresh, KPI reconciliation and PBIX export remain unverified.
+- Main CI [#421](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52333921654) passed on that exact commit. The `test-and-integration` job completed successfully.
+- Compose Runtime Smoke [#136](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52333921678) passed on the same commit. The `compose-runtime` job completed successfully.
+- Repository audit: zero open pull requests, zero open issues, and no published GitHub releases. No release was created because external acceptance gates remain.
+- This verifies the latest documentation correction against both main workflows. It does not close Power BI Desktop/PBIX acceptance, persistent production-clock schedule observation, human visual review, genuine portfolio demo publication, optional live OpenAI validation, or any separately authorized hosted deployment.
+- Phase 8 and production release remain in progress; no PBIX, real 08:07 Asia/Kolkata production-clock tick, live OpenAI response or hosted deployment is claimed.
