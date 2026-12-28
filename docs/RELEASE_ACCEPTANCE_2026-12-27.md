@@ -116,3 +116,13 @@ The acceptance boundary and remaining Phase 8 gates are unchanged: local Windows
 - Observed validator output: one KPI row; net revenue 549676.25; category and city totals each reconciled to 72 completed orders and gross order value 561442.00; zero duplicate dimension keys; 16 quality checks with zero failures; zero incidents in each lifecycle state for the clean batch.
 - The clean-batch API/quality check also reported Healthy, trust score 100, zero failed checks, evidence-fallback copilot, and a passing incident lifecycle smoke test.
 - This verifies PostgreSQL source-side reconciliation in CI. It does not create or validate a Power BI Desktop PBIX, prove local Windows visual acceptance, or close the persistent production-clock schedule/deployment gates. The 08:07 Asia/Kolkata production schedule still requires observation in a persistent runtime.
+
+
+## 2026-12-28 — Power BI source pack and automated verification
+
+- Added `powerbi/MetricGuard_Queries.m`, a Power Query M section source pack covering the nine report sources: KPI, category sales, city sales, orders, payments, refunds, quality evaluations, quality checks and incidents.
+- Added `tests/test_powerbi_queries.py` to enforce the source mapping contract and guard against embedding credentials. Updated `powerbi/README.md` to clarify that the .m file is a source reference: each shared query expression must be created as a separate query in Power BI Desktop; the section file is not directly imported as a PBIX.
+- [MetricGuard CI #360](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52249806214) passed on commit `9e8ea584a4c350e7c15b47ef21c82561d43256f5`; all 51 reported job steps completed successfully, including package/wheel build, dependency audit, PostgreSQL setup, tests, dbt build, fault scenarios, API checks and live Power BI source reconciliation.
+- [Compose Runtime Smoke #75](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52249805736) passed on the same commit.
+- A follow-up documentation correction is committed as `34bc5a49f021b834f9dd8438e7a21b2a1139fe15`; its CI #361 and Runtime Smoke #76 were queued at the time of this update.
+- This source pack and its CI contract reduce report setup and catch source mapping drift. They do not constitute a PBIX/PBIP, Desktop rendering, refresh, visual reconciliation or publication. Those gates remain open, along with local browser review and persistent production-clock Dagster schedule observation.
