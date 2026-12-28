@@ -436,3 +436,13 @@ The Phase 8 external acceptance gates remain unchanged: local Docker Compose/bro
 6. Hosted deployment and deployed smoke checks, only if public hosting is chosen and its account/secrets/network are configured.
 
 No live deployment, PBIX, live provider response or production-clock schedule tick is claimed. Repository-side implementation and CI verification are strong; the remaining items require a real target environment or explicit hosting/provider configuration.
+
+
+## 2026-12-28 — Post-merge verification: Dependabot PR #2
+
+- Dependabot PR [#2](https://github.com/gurusumiran25/metricguard-ai/pull/2), widening the supported OpenAI SDK range to `>=1.55,<4`, was squash-merged after both PR checks passed. Merge commit: `580fd1b14ac65258fefa90c10f073207efee46c3`.
+- Fresh main-branch [MetricGuard CI #332](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52235718753) and [Compose Runtime Smoke #47](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52235718763) both completed successfully on the merge commit.
+- CI #332: **95 tests passed, 1 warning**; package and wheel build completed; dbt checks passed; clean baseline Healthy / 100 / zero failed checks; deterministic fault scenarios detected 14/14; duplicate-order rejection and API/copy lifecycle checks passed. The single pytest warning is recorded in the workflow output.
+- Runtime Smoke #47: API readiness and liveness, Dagster webserver and Streamlit all returned HTTP 200; the Dagster daemon triggered a successful scheduled pipeline run under the accelerated CI cron; unauthenticated protected API request returned HTTP 401; Compose cleanup succeeded.
+- The accelerated schedule test does not establish an actual 08:07 Asia/Kolkata production-clock tick. The Pillow Git-sourced development build remains outside pip-audit's PyPI advisory coverage; direct regression tests pass, but a complete Pillow advisory audit is not claimed.
+- Phase 8 remains open for local Windows/browser acceptance, production-clock schedule observation, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI provider validation, genuine portfolio demo capture, and hosted deployment acceptance if public hosting is pursued. No production deployment or PBIX is claimed.
