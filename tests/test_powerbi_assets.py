@@ -126,7 +126,7 @@ def test_every_dax_source_column_exists_in_its_backing_model():
         "Incidents": trust_schema,
     }
     references = re.findall(
-        r"\b(KPI|Category Sales|Evaluations|Checks|Incidents)\\[([a-z][a-z0-9_]*)\\]",
+        r"\b(KPI|Category Sales|Evaluations|Checks|Incidents)\[([a-z][a-z0-9_]*)\]",
         measures,
     )
 
