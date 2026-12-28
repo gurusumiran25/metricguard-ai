@@ -13,10 +13,12 @@ from playwright.sync_api import sync_playwright
 
 BASE_URL = "http://127.0.0.1:8502"
 ARTIFACT = Path("artifacts/browser-acceptance.png")
+MOBILE_ARTIFACT = Path("artifacts/browser-acceptance-mobile.png")
 
 
 def main() -> None:
     ARTIFACT.parent.mkdir(parents=True, exist_ok=True)
+    MOBILE_ARTIFACT.parent.mkdir(parents=True, exist_ok=True)
     page_errors: list[str] = []
 
     with sync_playwright() as playwright:
@@ -51,6 +53,30 @@ def main() -> None:
             assert not page_errors, f"Uncaught browser errors: {page_errors}"
             page.screenshot(path=str(ARTIFACT), full_page=True)
             print(f"PASS copilot greeting and prompts rendered; screenshot saved to {ARTIFACT}")
+
+            mobile = browser.new_page(
+                viewport={"width": 390, "height": 844},
+                device_scale_factor=1,
+                is_mobile=True,
+                has_touch=True,
+            )
+            mobile_errors: list[str] = []
+            mobile.on("pageerror", lambda error: mobile_errors.append(str(error)))
+            mobile_response = mobile.goto(BASE_URL, wait_until="domcontentloaded", timeout=60_000)
+            assert mobile_response is not None and mobile_response.status == 200, (
+                f"Mobile dashboard did not return HTTP 200: {None if mobile_response is None else mobile_response.status}"
+            )
+            mobile.get_by_role("heading", name="MetricGuard AI").wait_for(timeout=45_000)
+            for tab_name, expected_text in expected:
+                mobile.get_by_role("tab", name=tab_name, exact=False).click()
+                mobile.get_by_text(expected_text, exact=False).wait_for(timeout=20_000)
+                print(f"PASS mobile tab navigation and rendered content: {tab_name}")
+            mobile.get_by_role("tab", name="AI copilot", exact=False).click()
+            mobile.get_by_text("Ask me about this batch", exact=False).wait_for(timeout=20_000)
+            assert not mobile_errors, f"Uncaught mobile browser errors: {mobile_errors}"
+            mobile.screenshot(path=str(MOBILE_ARTIFACT), full_page=True)
+            print(f"PASS mobile viewport 390x844; screenshot saved to {MOBILE_ARTIFACT}")
+            mobile.close()
         except (AssertionError, PlaywrightTimeoutError):
             page.screenshot(path=str(ARTIFACT), full_page=True)
             raise
