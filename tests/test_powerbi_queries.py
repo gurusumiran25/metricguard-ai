@@ -26,3 +26,11 @@ def test_power_bi_power_query_pack_covers_all_report_sources_without_credentials
     assert source.count("PostgreSQL.Database(") == len(expected)
     assert "password" not in source.lower()
     assert "api_key" not in source.lower()
+
+
+def test_power_query_section_is_not_misrepresented_as_a_single_blank_query_script():
+    source = (ROOT / "powerbi" / "MetricGuard_Queries.m").read_text(encoding="utf-8")
+
+    assert "Source reference only" in source
+    assert "each shared query below as a separate blank query" in source
+    assert "Paste this complete script into a blank query" not in source
