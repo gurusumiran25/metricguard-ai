@@ -446,3 +446,11 @@ No live deployment, PBIX, live provider response or production-clock schedule ti
 - Runtime Smoke #47: API readiness and liveness, Dagster webserver and Streamlit all returned HTTP 200; the Dagster daemon triggered a successful scheduled pipeline run under the accelerated CI cron; unauthenticated protected API request returned HTTP 401; Compose cleanup succeeded.
 - The accelerated schedule test does not establish an actual 08:07 Asia/Kolkata production-clock tick. The Pillow Git-sourced development build remains outside pip-audit's PyPI advisory coverage; direct regression tests pass, but a complete Pillow advisory audit is not claimed.
 - Phase 8 remains open for local Windows/browser acceptance, production-clock schedule observation, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI provider validation, genuine portfolio demo capture, and hosted deployment acceptance if public hosting is pursued. No production deployment or PBIX is claimed.
+
+## 2026-12-28 — Power BI reconciliation toolkit and final repository CI verification
+
+- Added `powerbi/validation_queries.sql` with six source-side reconciliation groups: KPI grain, net revenue, category/city totals, trust/check counts, incident lifecycle and duplicate-key checks. Documented its use in `powerbi/README.md`.
+- Latest commit `ae5ef96802d4e7af08e568f38f6152efc2ba77bb` is verified by Main CI [#335](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52238563459) and Compose Runtime Smoke [#50](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52238563573); both passed.
+- CI #335 passed dependency audit, wheel build, PostgreSQL initialization, unit/integration tests, dbt build/tests, fault scenarios and API checks. Runtime Smoke #50 passed full Compose startup, API/dashboard readiness, accelerated Dagster schedule execution, protected API rejection and cleanup.
+- The previous CI #334 and Runtime Smoke #49 were cancelled because the newer documentation commit superseded them; the final commit's #335/#50 runs passed.
+- The SQL file is a validation toolkit; no claim is made that these queries were run against the user's local database. PBIX authoring/refresh and local Power BI reconciliation remain outstanding. Phase 8 remains open for environment-dependent acceptance gates listed above.
