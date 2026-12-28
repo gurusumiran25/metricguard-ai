@@ -81,16 +81,16 @@ Trust score + incidents                 |
 | API | FastAPI, bearer-token read/admin boundary |
 | Dashboard | Streamlit, pandas |
 | Orchestration | Dagster, daily Asia/Kolkata schedule |
-| BI handoff | Power BI model specification, DAX starter measures, theme JSON |
+| BI handoff | Source-controlled PBIP report, nine-table semantic model, 15 visuals, DAX measures and report theme |
 | Engineering quality | pytest, Docker Compose, GitHub Actions |
 
 ## Verification evidence
 
 Latest repository verification (2026-12-28):
 
-- [Main CI #326](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150966061) passed on commit `def34d7c3594f8fb539269a7e32bb4362c3f0602`; all 28 reported workflow steps succeeded.
-- [Compose Runtime Smoke #41](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150965826) passed on the same commit; all 14 reported steps succeeded, including full Compose startup, API/dashboard readiness, automatic scheduled-run assertion under the accelerated CI cron, protected API checks and cleanup.
-- The latest recorded full test count is 95 passed with 2 warnings (CI #324); CI #326 also passed its test step.
+- [MetricGuard CI #404](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52291822463) passed on current main commit `0502384d2f8c3f3d2b6b2d1956fce894f9021f1b`. All reported steps passed, including dependency audit, package/wheel build, PostgreSQL integration, unit tests, dbt build/tests, fault scenarios, API checks, live Power BI source reconciliation and PBIP structural validation.
+- [Compose Runtime Smoke #119](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52291822392) passed on the same commit, including complete Compose startup, API/dashboard/Dagster readiness, accelerated scheduled-run assertion, protected API rejection and cleanup.
+- CI #404 archived the installable Python wheel and deterministic fault-evaluation artifact.
 - The deterministic evaluation catalogue recorded a Healthy 100/100 clean baseline and detected 14/14 seeded fault scenarios. This does not establish production precision/recall, false-positive rate, detection latency, throughput or availability.
 - The Python dependency audit found no known vulnerabilities in auditable PyPI dependencies. Pillow is Git-sourced and therefore skipped by pip-audit; direct regression tests pass, but the advisory-database audit is incomplete for that package.
 
@@ -99,7 +99,7 @@ Latest repository verification (2026-12-28):
 - The project is a verified local-demo codebase, not a public production deployment.
 - GitHub Compose runtime smoke passes; local Windows browser-level visual and interaction acceptance has not been captured.
 - The Dagster daemon's automatic schedule trigger is verified in CI using a one-minute override. An actual 08:07 Asia/Kolkata tick in a persistent deployment has not been observed.
-- Power BI DAX/theme/model-contract assets exist, but a PBIX has not been authored, rendered, refreshed or reconciled in Power BI Desktop.
+- The source-controlled PBIP scaffold is authored with four pages and 15 data-bound visual definitions, nine model tables and PostgreSQL partitions, 14+ measures and eight relationships. It has not yet been opened, refreshed or rendered in Power BI Desktop; a validated PBIX is not claimed.
 - The deterministic copilot fallback is verified; live OpenAI-backed behaviour requires a privately configured key and remains untested.
 - The API's shared read/admin tokens are a basic access boundary, not enterprise identity/RBAC.
 - Hosted deployment, gateway refresh, monitoring, backup/restore and production operations are not claimed.
