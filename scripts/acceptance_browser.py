@@ -1,0 +1,62 @@
+"""Real-browser acceptance checks for the MetricGuard Streamlit command centre.
+
+Runs against the Compose stack after the scheduled pipeline has populated a batch.
+This verifies browser-rendered navigation and key page content; it does not replace
+manual visual review at desktop/mobile breakpoints.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+from playwright.sync_api import sync_playwright
+
+BASE_URL = "http://127.0.0.1:8502"
+ARTIFACT = Path("artifacts/browser-acceptance.png")
+
+
+def main() -> None:
+    ARTIFACT.parent.mkdir(parents=True, exist_ok=True)
+    page_errors: list[str] = []
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": 1440, "height": 1000}, device_scale_factor=1)
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+        try:
+            response = page.goto(BASE_URL, wait_until="domcontentloaded", timeout=60_000)
+            assert response is not None and response.status == 200, (
+                f"Dashboard did not return HTTP 200: {None if response is None else response.status}"
+            )
+            page.get_by_role("heading", name="MetricGuard AI").wait_for(timeout=45_000)
+            assert page.get_by_text("Autonomous Data Trust & Analytics Copilot", exact=False).count() > 0
+            assert page.get_by_text("MetricGuard API is unavailable", exact=False).count() == 0
+            print("PASS browser loaded the dashboard shell and application title")
+
+            expected = [
+                ("Business performance", "Governed KPI evidence"),
+                ("Data trust", "Quality and trust"),
+                ("Incident operations", "Incident centre"),
+                ("Pipeline operations", "Recent automated generate"),
+                ("AI copilot", "MetricGuard AI assistant"),
+            ]
+            for tab_name, expected_text in expected:
+                page.get_by_role("tab", name=tab_name, exact=False).click()
+                page.get_by_text(expected_text, exact=False).wait_for(timeout=20_000)
+                print(f"PASS tab navigation and rendered content: {tab_name}")
+
+            page.get_by_role("tab", name="AI copilot", exact=False).click()
+            page.get_by_text("Why MetricGuard matters", exact=False).wait_for(timeout=20_000)
+            page.get_by_text("Ask me about this batch", exact=False).wait_for(timeout=20_000)
+            assert not page_errors, f"Uncaught browser errors: {page_errors}"
+            page.screenshot(path=str(ARTIFACT), full_page=True)
+            print(f"PASS copilot greeting and prompts rendered; screenshot saved to {ARTIFACT}")
+        except (AssertionError, PlaywrightTimeoutError):
+            page.screenshot(path=str(ARTIFACT), full_page=True)
+            raise
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    main()
