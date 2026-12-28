@@ -71,12 +71,22 @@ st.markdown(
             line-height: 1.2;
         }
         [data-testid="stTabs"] [role="tablist"] {
-            gap: 0.2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            overflow: visible;
         }
         [data-testid="stTabs"] button[role="tab"] {
-            padding: 0.5rem 0.65rem;
-            font-size: 0.82rem;
-            white-space: nowrap;
+            flex: 1 1 44%;
+            min-width: 0;
+            height: auto;
+            min-height: 2.6rem;
+            padding: 0.55rem 0.4rem;
+            font-size: 0.78rem;
+            line-height: 1.2;
+            white-space: normal;
+            justify-content: center;
+            text-align: center;
         }
     }
     </style>
