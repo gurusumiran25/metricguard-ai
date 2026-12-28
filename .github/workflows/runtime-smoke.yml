@@ -108,7 +108,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: metricguard-browser-acceptance
-          path: artifacts/browser-acceptance.png
+          path: artifacts/browser-acceptance*.png
           if-no-files-found: ignore
           retention-days: 30
 
