@@ -462,3 +462,13 @@ No live deployment, PBIX, live provider response or production-clock schedule ti
 - Commit `0670cdc10050ce0037ddfe5e64048d3e2478c5c1` is verified by Main CI [#340](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52240294570) and Compose Runtime Smoke [#55](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52240294475); both passed on that exact commit.
 - Repository CI/runtime acceptance is current. Remaining Phase 8 gates require real target-environment evidence: Windows browser review, persistent production-clock schedule observation, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI validation, genuine portfolio capture, and hosted deployment only if explicitly pursued.
 - No PBIX, live-provider response, production-clock tick, public deployment, or genuine application screenshot is claimed. Do not label Phase 8 or production release complete until applicable gates are evidenced.
+
+
+## 2026-12-28 — Verified main-branch CI and runtime checkpoint
+
+- Current main commit: `8b5c1bb6c984a7969cdf4f95433c870776ecb402`.
+- [MetricGuard CI #344](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52241818893) passed all reported steps, including dependency audit, wheel build, PostgreSQL integration, unit tests, dbt build/tests, fault scenarios and API checks.
+- [Compose Runtime Smoke #59](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52241818966) passed all reported steps, including complete Compose startup, API/dashboard readiness, accelerated Dagster scheduled-run verification, protected API authentication and cleanup.
+- Both workflows passed on the current main commit. Cancelled runs #343/#58 were superseded by this successful pair.
+- Open pull requests: none. Open issues: none. Dependabot PR #2 is merged.
+- Remaining release gates: local Windows/browser visual review; actual 08:07 Asia/Kolkata schedule observation in a persistent runtime; Power BI Desktop PBIX authoring, refresh and reconciliation; optional live OpenAI provider validation; genuine portfolio demo capture; and hosted deployment only if explicitly selected and configured. These are not represented as completed.
