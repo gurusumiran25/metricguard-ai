@@ -63,7 +63,7 @@ def main() -> None:
     assert 'PostgreSQL.Database("localhost:5432", "metricguard")' in table_tmdl
     assert "in\n\t\t\t\t, JsonAsText" not in table_tmdl
     assert table_tmdl.count("JsonAsText = Table.TransformColumns") == 2
-    assert table_tmdl.count("in\\n\\t\\t\\t\\tJsonAsText") == 2
+    assert table_tmdl.count("in\n\t\t\t\tJsonAsText") == 2
     assert table_tmdl.count("measure '") >= 14
 
     expected_relationships = {
