@@ -58,7 +58,7 @@ def main() -> None:
         ref = f"ref table {name}" if " " not in name else f"ref table '{name}'"
         assert ref in model_tmdl, f"Missing model reference: {name}"
 
-    partitions = re.findall(r"(?m)^\\tpartition (.+?) = m$", table_tmdl)
+    partitions = re.findall(r"(?m)^\tpartition (.+?) = m$", table_tmdl)
     assert len(partitions) == len(EXPECTED_TABLES), f"Expected 9 M partitions, found {len(partitions)}"
     assert 'PostgreSQL.Database("localhost:5432", "metricguard")' in table_tmdl
     assert "in\n\t\t\t\t, JsonAsText" not in table_tmdl
