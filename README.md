@@ -17,7 +17,7 @@ Dagster defines an auto-starting daily orchestration schedule (08:07 Asia/Kolkat
 3. Transformation and KPI governance — dbt staging/fact/mart models, KPI dictionary and baseline tests.
 4. Quality and trust — persisted quality checks, transparent trust score and Healthy / At Risk / Untrusted states.
 5. Incident and impact — evidence-backed incidents, affected-asset mapping, acknowledgement and resolution.
-6. BI dashboards — Streamlit command centre; PostgreSQL Gold schema is available for Power BI.
+6. BI dashboards — Streamlit command centre and an authored four-page Power BI PBIP report (Desktop validation pending).
 7. AI copilot — read-only FastAPI evidence tools and optional OpenAI Responses API integration.
 8. Automation and release — Dagster daily pipeline, CI, evaluation and portfolio packaging.
 

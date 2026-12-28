@@ -1,6 +1,6 @@
-# Power BI starter assets
+# MetricGuard AI — Power BI report project
 
-This folder contains a source-controlled Power BI Project (PBIP) scaffold plus reusable source assets. The PBIP defines the nine-table semantic model, batch-safe core measures, relationships and four report page shells. It is not a rendered PBIX and has not been opened or refreshed in Power BI Desktop.
+This folder contains the authored, source-controlled Power BI Project (PBIP) and reusable source assets. The project defines a nine-table semantic model, nine PostgreSQL M partitions, 14+ DAX measures, eight relationships, four report pages and 15 data-bound visual definitions. Its structure and field projections are validated in CI. It is not yet a Power BI Desktop-validated PBIX: it has not been opened, refreshed or visually accepted in Desktop.
 
 ## Files
 
@@ -12,12 +12,12 @@ This folder contains a source-controlled Power BI Project (PBIP) scaffold plus r
 ## Build sequence
 
 1. Start the local Compose stack and load a clean synthetic batch; build dbt and run quality evaluation.
-2. Open `MetricGuard_AI.pbip` in Power BI Desktop. It references the `MetricGuard_AI.SemanticModel` model and four page shells.
+2. Open `MetricGuard_AI.pbip` in Power BI Desktop. It references the `MetricGuard_AI.SemanticModel` model and includes four authored report pages with 15 visual definitions.
 3. Configure PostgreSQL credentials in Power BI credential manager for `localhost:5432`, database `metricguard`; no credentials are stored in the project.
 4. Apply `MetricGuard_Theme.json` through View → Themes → Browse for themes.
-5. Add the specified page visuals using `docs/POWER_BI_REPORT_SPEC.md`; the PBIP currently supplies the semantic model and page shells, not finished visual layouts.
+5. Review the four authored page layouts against `docs/POWER_BI_REPORT_SPEC.md`; refine presentation only where Desktop rendering reveals a concrete issue. The PBIP already includes 15 data-bound visual definitions.
 6. Refresh and reconcile each selected batch against the corresponding API responses. The validation checklist in `docs/POWER_BI_REPORT_SPEC.md` is the acceptance gate.
-7. Save the refreshed project or export a local PBIX. Do not commit local credentials or private connection details.
+7. After all nine tables refresh, all four pages render, and KPI values reconcile, save the validated project or export a local PBIX. Do not commit local credentials or private connection details.
 
 ## Automated source reconciliation
 
