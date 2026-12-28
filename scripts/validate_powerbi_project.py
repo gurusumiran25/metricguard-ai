@@ -87,7 +87,7 @@ def main() -> None:
             visual = load_json(visual_path)
             assert visual.get("$schema", "").endswith("/visualContainer/2.4.0/schema.json")
             assert visual.get("name") == visual_path.parent.name
-            assert visual.get("visual", {}).get("visualType"), f"Missing visual type: {visual_path}
+            assert visual.get("visual", {}).get("visualType"), f"Missing visual type: {visual_path}"
             for role in visual.get("visual", {}).get("query", {}).get("queryState", {}).values():
                 for projection in role.get("projections", []):
                     assert "field" in projection and "queryRef" in projection
