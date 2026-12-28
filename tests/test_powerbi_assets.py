@@ -98,3 +98,10 @@ def test_power_bi_source_validator_is_read_only_and_checks_reconciliation():
     assert "INSERT " not in validator.upper()
     assert "UPDATE " not in validator.upper()
     assert "DELETE " not in validator.upper()
+
+
+def test_power_bi_source_validator_runs_in_database_integration_ci():
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+
+    assert "Reconcile Power BI sources against live PostgreSQL batch" in workflow
+    assert "python scripts/validate_powerbi_sources.py --batch-id 1" in workflow
