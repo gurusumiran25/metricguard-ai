@@ -83,3 +83,18 @@ def test_power_bi_spec_uses_canonical_measures_without_stale_definitions():
     assert "Conversion Rate =" not in specification
     assert "HASONEVALUE(KPI[batch_id])" in specification
     assert "Do not replace this with a simple" in specification
+
+
+def test_power_bi_source_validator_is_read_only_and_checks_reconciliation():
+    validator = (ROOT / "scripts" / "validate_powerbi_sources.py").read_text(encoding="utf-8")
+
+    assert "def validate_batch(batch_id: int)" in validator
+    assert "successful_payment_amount" in validator
+    assert "successful_refund_amount" in validator
+    assert "duplicate_keys" in validator
+    assert "quality.evaluation_runs" in validator
+    assert "quality.check_results" in validator
+    assert "incidents.incident_records" in validator
+    assert "INSERT " not in validator.upper()
+    assert "UPDATE " not in validator.upper()
+    assert "DELETE " not in validator.upper()
