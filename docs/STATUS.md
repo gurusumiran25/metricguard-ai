@@ -454,3 +454,11 @@ No live deployment, PBIX, live provider response or production-clock schedule ti
 - CI #335 passed dependency audit, wheel build, PostgreSQL initialization, unit/integration tests, dbt build/tests, fault scenarios and API checks. Runtime Smoke #50 passed full Compose startup, API/dashboard readiness, accelerated Dagster schedule execution, protected API rejection and cleanup.
 - The previous CI #334 and Runtime Smoke #49 were cancelled because the newer documentation commit superseded them; the final commit's #335/#50 runs passed.
 - The SQL file is a validation toolkit; no claim is made that these queries were run against the user's local database. PBIX authoring/refresh and local Power BI reconciliation remain outstanding. Phase 8 remains open for environment-dependent acceptance gates listed above.
+
+
+## 2026-12-28 — Latest demo documentation verification
+
+- Refreshed the portfolio demo walkthrough to reference current workflow evidence and distinguish accelerated CI schedule execution from the real 08:07 Asia/Kolkata production-clock acceptance gate.
+- Commit `0670cdc10050ce0037ddfe5e64048d3e2478c5c1` is verified by Main CI [#340](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52240294570) and Compose Runtime Smoke [#55](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52240294475); both passed on that exact commit.
+- Repository CI/runtime acceptance is current. Remaining Phase 8 gates require real target-environment evidence: Windows browser review, persistent production-clock schedule observation, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI validation, genuine portfolio capture, and hosted deployment only if explicitly pursued.
+- No PBIX, live-provider response, production-clock tick, public deployment, or genuine application screenshot is claimed. Do not label Phase 8 or production release complete until applicable gates are evidenced.
