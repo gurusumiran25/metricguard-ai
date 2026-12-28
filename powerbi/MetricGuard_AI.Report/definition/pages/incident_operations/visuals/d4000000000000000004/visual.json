@@ -23,11 +23,11 @@
                       "Entity": "Incidents"
                     }
                   },
-                  "Property": "incident_id"
+                  "Property": "title"
                 }
               },
-              "queryRef": "Incidents.incident_id",
-              "nativeQueryRef": "incident_id",
+              "queryRef": "Incidents.title",
+              "nativeQueryRef": "title",
               "active": true
             },
             {
