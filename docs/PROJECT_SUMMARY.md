@@ -67,7 +67,7 @@ Read-only endpoints expose health, batch metadata, KPI marts, category/city sale
 The command centre includes batch selection, executive KPI overview, business-performance breakdowns, quality/trust results, incident operations, Pipeline Operations and an AI copilot interface. Pipeline Operations reads the protected pipeline-run history endpoint and displays run counts, status, timestamps and failure context. Its dashboard regression test is covered by the full integration workflow. Browser-level visual acceptance remains a separate task from the passing automated smoke test.
 
 ### Power BI
-PostgreSQL Gold marts and quality/incident tables are documented for a four-page report: Executive Overview, Sales Performance, Data Trust and Incident Operations. The repository now includes a starter authoring kit under `powerbi/`: batch-safe DAX measures, a report theme JSON and a build guide. These assets are source inputs only; a PBIX has not yet been authored, rendered, refreshed or published.
+An editable source-controlled PBIP project is now authored under `powerbi/`. It contains a nine-table semantic model, nine PostgreSQL M partitions, 14+ DAX measures, eight single-direction relationships, and four report pages (Executive Overview, Sales Performance, Data Trust and Incident Operations) with 15 data-bound visual definitions. A repository validator checks the project structure and visual field projections in CI. This is an authored PBIP scaffold, not a Power BI Desktop-validated PBIX: opening in Desktop, configuring local PostgreSQL credentials, refreshing all tables, rendering the pages and reconciling KPIs remain external acceptance checks.
 
 ### AI copilot
 The copilot constructs a bounded evidence pack containing the selected batch, KPI values and quality checks. Without an API key, it returns a deterministic evidence summary. With a user-supplied OpenAI key, it can use the configured Responses API model. Live provider behaviour has not yet been verified with credentials.
@@ -124,7 +124,7 @@ The repository also includes a recruiter-oriented case study at `docs/CASE_STUDY
 
 1. Run the Compose stack on the target Windows machine and complete the browser-level visual/interaction review; GitHub-hosted Compose smoke is already passing.
 2. Keep a persistent Dagster runtime running through an actual 08:07 Asia/Kolkata tick and record its run history. The daemon auto-trigger mechanism is CI-verified with an accelerated one-minute schedule, not the production-clock tick.
-3. Author the four-page PBIX in Power BI Desktop, refresh it against a secured PostgreSQL connection and reconcile its KPIs against the API. The repository currently contains DAX/theme authoring assets, not a PBIX.
+3. Open the authored `powerbi/MetricGuard_AI.pbip` in Power BI Desktop, configure local PostgreSQL credentials, refresh all nine tables, render all four pages, reconcile KPIs against the API/source validator, and save a PBIX only after successful validation. The repository contains PBIP source definitions, not a validated PBIX.
 4. Optionally configure an OpenAI key outside Git and verify a live provider response against the bounded evidence pack; deterministic fallback is already verified.
 5. If public hosting is desired, choose a provider and configure HTTPS, managed secrets, private database/orchestration networking, backups, monitoring and deployed smoke tests. No provider has been selected or deployed.
 6. Capture genuine dashboard screenshots and a short demo using synthetic data; review all images for secrets and local-only configuration before publishing.
@@ -182,3 +182,14 @@ A code path is not the same as an operational deployment. Mark a task complete o
 - Cancelled runs #369/#370 and #84/#85 were superseded by the successful #371/#86 pair.
 - The Git-sourced Pillow development build remains outside pip-audit's PyPI advisory coverage; its direct regression tests pass, but complete Pillow advisory coverage is not claimed.
 - Phase 8 remains in progress. Local Windows/browser review, a real production-clock 08:07 Asia/Kolkata schedule observation, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI validation, genuine portfolio demo capture and any explicitly selected hosted deployment remain open gates.
+
+
+## 2026-12-28 — Current release checkpoint (authoritative)
+
+- Current main commit: `984f460cce148e9a9aa109263a0e030d3379c298`.
+- [MetricGuard CI #401](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52290053648) and [Compose Runtime Smoke #116](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52290053599) both passed on this exact commit.
+- Runtime smoke verified Compose service startup/readiness, accelerated daemon-triggered schedule execution, protected API rejection and cleanup. The accelerated cron does not prove a real 08:07 Asia/Kolkata tick in a persistent deployment.
+- The authored PBIP contains four pages, 15 visual definitions, nine model tables/partitions, 14+ measures and eight relationships. Desktop validation and a PBIX remain pending.
+- Remaining gates: target Windows/browser visual review; persistent production-clock schedule observation; Power BI Desktop open/refresh/render/KPI reconciliation; optional live OpenAI provider validation; genuine portfolio demo capture; and hosted deployment only if explicitly selected and configured.
+- Pillow is Git-sourced and excluded from pip-audit's PyPI advisory resolution; direct regression tests exist, but complete advisory coverage is not claimed.
+- Phase 8 and production release remain in progress.
