@@ -1,6 +1,6 @@
 # MetricGuard AI — Power BI report build specification
 
-This specification governs the MetricGuard Power BI report. A source-controlled PBIP project now provides the semantic model and four page shells; the visual layouts and Desktop refresh/reconciliation remain to be completed and accepted.
+This specification governs the MetricGuard Power BI report. A source-controlled PBIP project now provides the semantic model, four report pages and 15 authored data-bound visual definitions. Desktop rendering, layout review, refresh and KPI reconciliation remain to be completed and accepted.
 
 ## 1. Connection and data model
 
@@ -103,4 +103,4 @@ The repository now includes an authoring starter kit under [`powerbi/`](../power
 - [`MetricGuard_Theme.json`](../powerbi/MetricGuard_Theme.json) provides the MetricGuard report palette and semantic status colors.
 - [`powerbi/README.md`](../powerbi/README.md) gives the Power BI Desktop import/build sequence and model cautions.
 
-The PBIP now contains the nine-table semantic model, relationships, core batch-safe measures and four named page shells. The page shells do not yet contain report visuals, and the project has not been rendered or refreshed in Power BI Desktop. The external validation checklist above remains mandatory.
+The PBIP now contains the nine-table semantic model, relationships, core batch-safe measures, four report pages and 15 authored data-bound visual definitions. The project has not yet been opened, rendered or refreshed in Power BI Desktop, so the visual definitions still require actual Desktop rendering review and data reconciliation. The external validation checklist above remains mandatory.
