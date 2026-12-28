@@ -1,0 +1,58 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "b2000000000000000002",
+  "position": {
+    "x": 648,
+    "y": 24,
+    "z": 1000,
+    "height": 650,
+    "width": 600,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "City Sales"
+                    }
+                  },
+                  "Property": "city"
+                }
+              },
+              "queryRef": "City Sales.city",
+              "nativeQueryRef": "city",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "City Sales"
+                    }
+                  },
+                  "Property": "gross_order_value"
+                }
+              },
+              "queryRef": "City Sales.gross_order_value",
+              "nativeQueryRef": "gross_order_value",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
