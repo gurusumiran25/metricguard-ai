@@ -161,3 +161,14 @@ A code path is not the same as an operational deployment. Mark a task complete o
 - Both workflows passed on the current main commit. Cancelled runs #343/#58 were superseded by this successful pair.
 - Open pull requests: none. Open issues: none. Dependabot PR #2 is merged.
 - Remaining release gates: local Windows/browser visual review; actual 08:07 Asia/Kolkata schedule observation in a persistent runtime; Power BI Desktop PBIX authoring, refresh and reconciliation; optional live OpenAI provider validation; genuine portfolio demo capture; and hosted deployment only if explicitly selected and configured. These are not represented as completed.
+
+
+## 2026-12-28 — Latest verified CI and runtime checkpoint
+
+- Current verified main commit: `c0b06b7d0ad7e28eca46dbeae426316ea381ffa7`.
+- [MetricGuard CI #368](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52279151681) passed all reported steps, including package/wheel verification, dependency audit, PostgreSQL integration, **100 passing tests**, dbt build/tests, fault scenarios, API checks and live Power BI source reconciliation.
+- [Compose Runtime Smoke #83](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52279151754) passed on the same commit.
+- Fault evaluation: 14/14 deterministic seeded scenarios detected; clean baseline Healthy / 100 / zero failed checks; duplicate-order rejection verified. This is seeded catalogue coverage, not production detection-performance evidence.
+- The immediately preceding CI #367 failure was a malformed regular expression in the new DAX source-column test; the follow-up commit fixed it and CI #368 passed.
+- No open pull requests or issues were found.
+- Phase 8 remains in progress. Local Windows/browser acceptance, real production-clock Dagster tick, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI provider validation, genuine portfolio demo capture and any chosen hosted deployment remain separate acceptance gates.
