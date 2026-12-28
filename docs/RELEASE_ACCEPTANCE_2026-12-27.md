@@ -140,3 +140,13 @@ The acceptance boundary and remaining Phase 8 gates are unchanged: local Windows
 ### Acceptance boundary remains
 
 Passing CI and Compose smoke do not establish a local Windows browser review, a real production-clock 08:07 Asia/Kolkata schedule tick, a finished/refreshed Power BI Desktop PBIX, a live OpenAI provider response, genuine portfolio screenshots/video, or public hosting. Phase 8 and production release therefore remain **in progress** until applicable evidence is captured.
+
+
+## 2026-12-28 — Latest verified release checkpoint (commit 401f0fd)
+
+- Current main commit: `401f0fd2b503dea616cd99cecd3f1ae22efccaf6`.
+- [MetricGuard CI #371](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52279895083) passed on this commit; the test suite reported 100 passing tests and the integration workflow completed successfully.
+- [Compose Runtime Smoke #86](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52279895149) passed on the same commit, including full-stack startup/readiness, accelerated Dagster schedule execution, protected API rejection and cleanup.
+- Superseded runs #369/#370 and Runtime Smoke #84/#85 were cancelled; the final #371/#86 pair is authoritative for this commit.
+- Dependency-audit limitation remains: PyPI-indexed dependencies had no known reported vulnerabilities, but the Git-sourced Pillow development build is not covered by pip-audit. Direct Pillow regression tests pass; complete Pillow advisory coverage is not claimed.
+- Phase 8 remains open for local Windows/browser review, a real 08:07 Asia/Kolkata tick in a persistent runtime, Power BI Desktop PBIX authoring/refresh/reconciliation, optional live OpenAI validation, genuine portfolio capture, and hosted deployment only if explicitly chosen.
