@@ -106,3 +106,32 @@ def test_power_bi_source_validator_runs_in_database_integration_ci():
 
     assert "Reconcile Power BI sources against live PostgreSQL batch" in workflow
     assert "python scripts/validate_powerbi_sources.py --batch-id 1" in workflow
+
+
+def test_every_dax_source_column_exists_in_its_backing_model():
+    """Validate all qualified DAX column references, not only KPI columns."""
+    import re
+
+    measures = (POWER_BI / "MetricGuard_Measures.dax").read_text(encoding="utf-8")
+    mart_root = ROOT / "analytics" / "dbt" / "models" / "marts"
+    kpi_sql = (mart_root / "mart_daily_kpis.sql").read_text(encoding="utf-8")
+    category_sql = (mart_root / "mart_sales_by_category.sql").read_text(encoding="utf-8")
+    trust_schema = (ROOT / "sql" / "002_trust_incident_schema.sql").read_text(encoding="utf-8")
+
+    source_sql = {
+        "KPI": kpi_sql,
+        "Category Sales": category_sql,
+        "Evaluations": trust_schema,
+        "Checks": trust_schema,
+        "Incidents": trust_schema,
+    }
+    references = re.findall(
+        r"\\b(KPI|Category Sales|Evaluations|Checks|Incidents)\\[([a-z][a-z0-9_]*)\\]",
+        measures,
+    )
+
+    assert references, "Expected qualified source-column references in the DAX pack"
+    for table, column in references:
+        assert re.search(r"\\b" + re.escape(column) + r"\\b", source_sql[table], re.IGNORECASE), (
+            f"DAX references missing source column {table}[{column}]"
+        )
