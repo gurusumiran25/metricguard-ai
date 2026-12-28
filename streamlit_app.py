@@ -70,23 +70,26 @@ st.markdown(
             font-size: 1.55rem;
             line-height: 1.2;
         }
-        [data-testid="stTabs"] [role="tablist"] {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.35rem;
-            overflow: visible;
+        [data-testid="stTabs"] [role="tablist"],
+        [data-testid="stTabs"] div[data-baseweb="tab-list"] {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 0.35rem !important;
+            overflow: visible !important;
+            width: 100% !important;
         }
-        [data-testid="stTabs"] button[role="tab"] {
-            flex: 1 1 44%;
-            min-width: 0;
-            height: auto;
-            min-height: 2.6rem;
-            padding: 0.55rem 0.4rem;
-            font-size: 0.78rem;
-            line-height: 1.2;
-            white-space: normal;
-            justify-content: center;
-            text-align: center;
+        [data-testid="stTabs"] button[role="tab"],
+        [data-testid="stTabs"] div[data-baseweb="tab"] {
+            flex: 1 1 44% !important;
+            min-width: 0 !important;
+            height: auto !important;
+            min-height: 2.6rem !important;
+            padding: 0.55rem 0.4rem !important;
+            font-size: 0.78rem !important;
+            line-height: 1.2 !important;
+            white-space: normal !important;
+            justify-content: center !important;
+            text-align: center !important;
         }
     }
     </style>
