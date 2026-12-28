@@ -44,6 +44,59 @@ def percent(value):
 st.title("🛡️ MetricGuard AI")
 st.caption("Autonomous Data Trust & Analytics Copilot · Synthetic portfolio demo")
 
+# Keep the command centre readable on narrow screens without changing desktop layout.
+st.markdown(
+    """
+    <style>
+    @media (max-width: 640px) {
+        [data-testid="stAppViewBlockContainer"] {
+            padding: 1rem 1rem 2rem;
+        }
+        h1 {
+            font-size: clamp(1.8rem, 8vw, 2.15rem) !important;
+            line-height: 1.12 !important;
+            overflow-wrap: anywhere;
+        }
+        [data-testid="stMetric"] {
+            padding: 0.7rem 0.85rem;
+            border: 1px solid rgba(128, 128, 128, 0.24);
+            border-radius: 0.75rem;
+            background: rgba(128, 128, 128, 0.055);
+        }
+        [data-testid="stMetricLabel"] p {
+            font-size: 0.8rem;
+        }
+        [data-testid="stMetricValue"] {
+            font-size: 1.55rem;
+            line-height: 1.2;
+        }
+        [data-testid="stTabs"] [role="tablist"],
+        [data-testid="stTabs"] div[data-baseweb="tab-list"] {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 0.35rem !important;
+            overflow: visible !important;
+            width: 100% !important;
+        }
+        [data-testid="stTabs"] button[role="tab"],
+        [data-testid="stTabs"] div[data-baseweb="tab"] {
+            flex: 1 1 44% !important;
+            min-width: 0 !important;
+            height: auto !important;
+            min-height: 2.6rem !important;
+            padding: 0.55rem 0.4rem !important;
+            font-size: 0.78rem !important;
+            line-height: 1.2 !important;
+            white-space: normal !important;
+            justify-content: center !important;
+            text-align: center !important;
+        }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 try:
     batches = api_get("/batches", timeout=5)
 except (requests.RequestException, ValueError) as exc:
