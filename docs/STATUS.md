@@ -556,3 +556,13 @@ Phase 8 and production release remain **in progress** until applicable acceptanc
 - Remaining acceptance gates: local Windows/browser visual and interaction review; an actual 08:07 Asia/Kolkata tick in a persistent runtime (CI uses an accelerated schedule); Power BI Desktop refresh/render/KPI reconciliation; optional live OpenAI provider validation; genuine portfolio demo capture/publication; and hosted deployment only if explicitly selected and configured.
 - Pillow is Git-sourced and outside pip-audit's PyPI advisory resolution. Its direct regression tests exist, but complete Pillow advisory coverage is not claimed.
 - Phase 8 and production release remain in progress. No PBIX, live OpenAI response, production-clock tick, public deployment or genuine application capture is claimed.
+
+
+## 2026-12-28 — CI #411 and Runtime Smoke #126 verified (latest checkpoint)
+
+- Current main documentation checkpoint before this update: `87195e10fe623e1fa2c56c9e04d74eacc3fbb819`.
+- [MetricGuard CI #411](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52297511452) completed successfully on that commit. The integration job passed dependency audit, package/wheel build and archive, PostgreSQL setup, unit tests, API/Dagster imports, Compose security validation, deterministic generation, transactional/idempotent ingestion, dbt build/tests, all seeded fault scenarios, API checks, Power BI source reconciliation and PBIP structure validation.
+- [Compose Runtime Smoke #126](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52297511579) completed successfully on the same commit. Full Compose startup, API/dashboard readiness, accelerated Dagster scheduled execution, protected API rejection and cleanup passed.
+- These results supersede the earlier #409/#124 checkpoint above. The accelerated schedule is daemon-trigger acceptance, not proof of a real 08:07 Asia/Kolkata tick in a persistent deployment.
+- Release boundaries remain: Power BI Desktop refresh/render/KPI reconciliation and PBIX creation; target-machine browser visual acceptance; persistent production-clock schedule observation; genuine demo capture; optional live OpenAI provider validation; and hosted deployment only if explicitly selected and configured.
+- No PBIX, production-clock tick, public deployment, live OpenAI response or genuine application capture is claimed. Phase 8 and production release remain in progress.
