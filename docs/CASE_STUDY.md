@@ -139,3 +139,11 @@ For a live demo, follow [the demo walkthrough](DEMO_WALKTHROUGH.md) and use only
 - Both workflows passed on the current main commit. Cancelled runs #343/#58 were superseded by this successful pair.
 - Open pull requests: none. Open issues: none. Dependabot PR #2 is merged.
 - Remaining release gates: local Windows/browser visual review; actual 08:07 Asia/Kolkata schedule observation in a persistent runtime; Power BI Desktop PBIX authoring, refresh and reconciliation; optional live OpenAI provider validation; genuine portfolio demo capture; and hosted deployment only if explicitly selected and configured. These are not represented as completed.
+
+
+## 2026-12-28 — Current repository verification
+
+- Current main commit: `984f460cce148e9a9aa109263a0e030d3379c298`.
+- [MetricGuard CI #401](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52290053648) and [Compose Runtime Smoke #116](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52290053599) both passed on that exact commit.
+- The PBIP report scaffold is authored and source-validated; it is not a Desktop-validated PBIX.
+- External acceptance gates remain open. The accelerated CI schedule is not evidence of a real persistent-runtime 08:07 tick, and no public production deployment is claimed.
