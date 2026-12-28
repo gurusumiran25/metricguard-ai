@@ -140,7 +140,7 @@ def main() -> int:
     except Exception as exc:
         print(json.dumps({"batch_id": args.batch_id, "status": "failed", "error": str(exc)}))
         return 1
-    print(json.dumps(result, indent=2))
+    print(json.dumps(result, indent=2, default=str))
     return 0
 
 
