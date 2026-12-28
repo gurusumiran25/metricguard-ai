@@ -1,0 +1,58 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "b2000000000000000001",
+  "position": {
+    "x": 24,
+    "y": 24,
+    "z": 1000,
+    "height": 650,
+    "width": 600,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Category Sales"
+                    }
+                  },
+                  "Property": "category"
+                }
+              },
+              "queryRef": "Category Sales.category",
+              "nativeQueryRef": "category",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Category Sales"
+                    }
+                  },
+                  "Property": "gross_order_value"
+                }
+              },
+              "queryRef": "Category Sales.gross_order_value",
+              "nativeQueryRef": "gross_order_value",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
