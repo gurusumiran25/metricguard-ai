@@ -98,6 +98,7 @@ def test_power_bi_source_validator_is_read_only_and_checks_reconciliation():
     assert "INSERT " not in validator.upper()
     assert "UPDATE " not in validator.upper()
     assert "DELETE " not in validator.upper()
+    assert "json.dumps(result, indent=2, default=str)" in validator
 
 
 def test_power_bi_source_validator_runs_in_database_integration_ci():
