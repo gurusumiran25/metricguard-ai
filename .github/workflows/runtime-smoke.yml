@@ -17,7 +17,7 @@ on:
 jobs:
   compose-runtime:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with:
@@ -94,6 +94,23 @@ jobs:
           else:
               raise SystemExit("No successful daemon-triggered scheduled pipeline run was recorded. Last result: " + repr(last_output) + " " + result.stderr[-1500:])
           PY
+
+      - name: Install Playwright Chromium for real-browser acceptance
+        run: |
+          python -m pip install --upgrade playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Verify Streamlit dashboard in a real browser
+        run: python scripts/acceptance_browser.py
+
+      - name: Archive browser acceptance screenshot
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: metricguard-browser-acceptance
+          path: artifacts/browser-acceptance.png
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Verify protected API rejects missing credentials
         run: |
