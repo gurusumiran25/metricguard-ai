@@ -569,5 +569,5 @@ table Incidents
 				Data = Source{[Schema="incidents", Item="incident_records"]}[Data],
 				JsonAsText = Table.TransformColumns(Data, {{"affected_assets", each Text.FromBinary(Json.FromValue(_)), type text}, {"evidence", each Text.FromBinary(Json.FromValue(_)), type text}})
 			in
-				, JsonAsText
+				JsonAsText
 
