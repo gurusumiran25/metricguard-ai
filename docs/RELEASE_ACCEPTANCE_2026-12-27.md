@@ -87,3 +87,12 @@ The acceptance boundary and remaining Phase 8 gates are unchanged: local Windows
 - [Compose Runtime Smoke #50](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52238563573) passed on the same commit. Full Compose startup, API/dashboard readiness, accelerated Dagster daemon-triggered schedule execution, protected API authentication and cleanup succeeded.
 - CI #334 and Runtime Smoke #49 were superseded and cancelled; the final commit's #335 and #50 both passed.
 - The SQL validation queries are committed authoring assets. Their execution against a local target database and Power BI Desktop PBIX authoring/refresh/reconciliation are not claimed. The production-clock 08:07 schedule, local browser review, optional live provider check, portfolio capture and optional hosted deployment remain separate acceptance gates.
+
+
+## 2026-12-28 — Demo walkthrough and repository verification checkpoint
+
+- Updated the portfolio demo walkthrough to point at the current CI/runtime evidence and explain the CI-only accelerated schedule accurately.
+- Documentation checkpoint commit: `0670cdc10050ce0037ddfe5e64048d3e2478c5c1`; Main CI [#340](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52240294570) and Compose Runtime Smoke [#55](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52240294475) both passed on that commit.
+- The subsequent status-log-only commit is `afe27b823dac89d1649385577412d30208500b86`; it records the same evidence. Its own CI workflows are expected to verify the documentation-only change.
+- Repository implementation and automated integration/runtime checks are in a passing state. Environment-dependent acceptance remains open: local Windows browser review; actual 08:07 Asia/Kolkata tick in a persistent runtime; Power BI Desktop PBIX authoring, refresh and KPI reconciliation; optional live OpenAI validation; genuine portfolio capture; and hosted deployment only if explicitly chosen and configured.
+- Do not claim full production release. The Git-sourced Pillow development build remains outside pip-audit's PyPI advisory coverage; direct regression tests pass, but a complete Pillow advisory audit is not claimed.
