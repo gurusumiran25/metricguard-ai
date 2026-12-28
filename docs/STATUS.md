@@ -495,3 +495,25 @@ No live deployment, PBIX, live provider response or production-clock schedule ti
 6. Hosted deployment and deployed smoke checks only if public hosting is selected and its account/secrets/network are configured.
 
 Phase 8 and production release remain **in progress**, not complete. No live database execution of the new validator, PBIX, live OpenAI response, production-clock schedule tick, or public deployment is claimed.
+
+
+## 2026-12-28 — Power BI source reconciliation and latest release verification
+
+- Added a Power Query M source pack for the nine report tables and regression coverage for the source mapping and credential-free configuration. The .m file is a source reference; each shared query expression is added separately in Power BI Desktop.
+- The PostgreSQL source validator was executed in CI against clean batch 1: one KPI row; net revenue 549676.25; category and city totals each reconciled to 72 completed orders and gross order value 561442.00; zero duplicate dimension keys; 16 quality checks with zero failures; no clean-batch incidents.
+- Main CI [#356](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52247678380) and Compose Runtime Smoke [#71](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52247678351) passed on the validator regression commit.
+- Main CI [#360](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52249806214) and Compose Runtime Smoke [#75](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52249805736) passed on the Power Query source-pack/test commit.
+- The latest main commit at this checkpoint is `d74050575463963f00b526b2fc7a3bd75e9e21c5`. Main CI [#362](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52275073489) and Compose Runtime Smoke [#77](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52275073458) both passed on that exact commit.
+- Open pull requests: none. Open issues: none.
+- The repository's automated CI and Compose runtime gates are passing. This still does not create or validate a Power BI Desktop PBIX, prove a local Windows browser review, observe the real production-clock 08:07 Asia/Kolkata tick, validate a live OpenAI response, capture genuine portfolio screenshots/video, or deploy a public hosted environment.
+
+### Remaining Phase 8 acceptance gates
+
+1. Local Windows Docker/browser visual and interaction review.
+2. Actual 08:07 Asia/Kolkata scheduled run observed in a persistent runtime; accelerated CI schedule acceptance is not equivalent.
+3. Power BI Desktop PBIX authoring, refresh and KPI reconciliation.
+4. Optional live OpenAI-backed copilot validation with a key configured locally; no secret should be shared in chat or committed.
+5. Genuine application screenshots/video and final portfolio publication.
+6. Hosted deployment and deployed smoke checks only if public hosting is selected and its account/secrets/network are configured.
+
+Phase 8 and production release remain **in progress**, not complete. Do not claim environment-dependent acceptance without its corresponding evidence.
