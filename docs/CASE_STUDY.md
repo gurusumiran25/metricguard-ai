@@ -86,24 +86,24 @@ Trust score + incidents                 |
 
 ## Verification evidence
 
-Latest repository verification (2026-12-28):
+Latest main-branch verification (2026-12-28):
 
-- [MetricGuard CI #404](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52291822463) passed on current main commit `0502384d2f8c3f3d2b6b2d1956fce894f9021f1b`. All reported steps passed, including dependency audit, package/wheel build, PostgreSQL integration, unit tests, dbt build/tests, fault scenarios, API checks, live Power BI source reconciliation and PBIP structural validation.
-- [Compose Runtime Smoke #119](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52291822392) passed on the same commit, including complete Compose startup, API/dashboard/Dagster readiness, accelerated scheduled-run assertion, protected API rejection and cleanup.
-- CI #404 archived the installable Python wheel and deterministic fault-evaluation artifact.
-- The deterministic evaluation catalogue recorded a Healthy 100/100 clean baseline and detected 14/14 seeded fault scenarios. This does not establish production precision/recall, false-positive rate, detection latency, throughput or availability.
-- The Python dependency audit found no known vulnerabilities in auditable PyPI dependencies. Pillow is Git-sourced and therefore skipped by pip-audit; direct regression tests pass, but the advisory-database audit is incomplete for that package.
+- [MetricGuard CI #437](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52355691267) passed on commit `13f1d7adbe6f522a1d2b9dc7cbd6990af93f4a3a`. The integration job passed dependency audit, package/wheel build, PostgreSQL integration, unit tests, API/Dagster imports, Compose security validation, transactional/idempotent ingestion, dbt build/tests, seeded fault scenarios, API checks, Power BI source reconciliation and PBIP structure validation.
+- [Compose Runtime Smoke #152](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52355691008) passed on the same commit. It verified Compose startup/readiness, accelerated Dagster daemon execution, Playwright browser acceptance at desktop and mobile viewport sizes, protected API rejection and cleanup.
+- Runtime Smoke #152 archived desktop and mobile screenshots in artifact [metricguard-browser-acceptance](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52355691008) (artifact ID `18075168442`, 30-day retention). Both images were downloaded and visually inspected; this is automated CI capture evidence, not a human review on a physical device.
+- The deterministic fault catalogue checks 14 seeded scenarios. Its 14/14 result is test-catalogue coverage, not production precision/recall, false-positive rate, detection latency, throughput or availability.
+- Pillow is Git-sourced and is not covered by pip-audit's PyPI advisory resolution. Direct regression tests exist, but full advisory coverage for that package is not claimed.
 
 ## Current limitations and release acceptance
 
 - The project is a verified local-demo codebase, not a public production deployment.
-- GitHub Compose runtime smoke passes; local Windows browser-level visual and interaction acceptance has not been captured.
-- The Dagster daemon's automatic schedule trigger is verified in CI using a one-minute override. An actual 08:07 Asia/Kolkata tick in a persistent deployment has not been observed.
+- Automated desktop and 390×844 mobile browser navigation and screenshot capture are verified. Human physical-device visual review and a complete accessibility audit remain outstanding.
+- The Dagster daemon's automatic schedule trigger is verified in CI using an accelerated one-minute override. An actual 08:07 Asia/Kolkata tick in a persistent deployment has not been observed.
 - The source-controlled PBIP scaffold is authored with four pages and 15 data-bound visual definitions, nine model tables and PostgreSQL partitions, 14+ measures and eight relationships. It has not yet been opened, refreshed or rendered in Power BI Desktop; a validated PBIX is not claimed.
 - The deterministic copilot fallback is verified; live OpenAI-backed behaviour requires a privately configured key and remains untested.
 - The API's shared read/admin tokens are a basic access boundary, not enterprise identity/RBAC.
 - Hosted deployment, gateway refresh, monitoring, backup/restore and production operations are not claimed.
-- Genuine portfolio screenshots/video still need to be captured from a running, reviewed application.
+- CI desktop/mobile screenshots are automated acceptance artifacts, not genuine portfolio capture from a reviewed local/hosted deployment. Final portfolio demo capture/publication remains outstanding.
 
 ## Two-minute interview explanation
 
