@@ -44,6 +44,46 @@ def percent(value):
 st.title("🛡️ MetricGuard AI")
 st.caption("Autonomous Data Trust & Analytics Copilot · Synthetic portfolio demo")
 
+# Keep the command centre readable on narrow screens without changing desktop layout.
+st.markdown(
+    """
+    <style>
+    @media (max-width: 640px) {
+        [data-testid="stAppViewBlockContainer"] {
+            padding: 1rem 1rem 2rem;
+        }
+        h1 {
+            font-size: clamp(1.8rem, 8vw, 2.15rem) !important;
+            line-height: 1.12 !important;
+            overflow-wrap: anywhere;
+        }
+        [data-testid="stMetric"] {
+            padding: 0.7rem 0.85rem;
+            border: 1px solid rgba(128, 128, 128, 0.24);
+            border-radius: 0.75rem;
+            background: rgba(128, 128, 128, 0.055);
+        }
+        [data-testid="stMetricLabel"] p {
+            font-size: 0.8rem;
+        }
+        [data-testid="stMetricValue"] {
+            font-size: 1.55rem;
+            line-height: 1.2;
+        }
+        [data-testid="stTabs"] [role="tablist"] {
+            gap: 0.2rem;
+        }
+        [data-testid="stTabs"] button[role="tab"] {
+            padding: 0.5rem 0.65rem;
+            font-size: 0.82rem;
+            white-space: nowrap;
+        }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 try:
     batches = api_get("/batches", timeout=5)
 except (requests.RequestException, ValueError) as exc:
