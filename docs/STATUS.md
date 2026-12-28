@@ -604,3 +604,13 @@ Phase 8 and production release remain **in progress** until applicable acceptanc
 - Repository audit: zero open pull requests, zero open issues, and no published GitHub releases. No release was created because external acceptance gates remain.
 - This verifies the latest documentation correction against both main workflows. It does not close Power BI Desktop/PBIX acceptance, persistent production-clock schedule observation, human visual review, genuine portfolio demo publication, optional live OpenAI validation, or any separately authorized hosted deployment.
 - Phase 8 and production release remain in progress; no PBIX, real 08:07 Asia/Kolkata production-clock tick, live OpenAI response or hosted deployment is claimed.
+
+
+## 2026-12-28 — CI #422 and Runtime Smoke #137 confirmation
+
+- Current main documentation file revision before this entry: `0d4f58aef6a8df979e9ecb3d3f168e7e870e2371`.
+- [MetricGuard CI #422](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52335046511) passed on commit `e7e5f0c78f1769a82f55dbd7a94830f38b54b5c0`.
+- [Compose Runtime Smoke #137](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52335046506) passed on the same commit. The run confirms the Compose services became healthy, the accelerated Dagster schedule produced a successful run, browser acceptance completed, the protected API rejected missing credentials, and cleanup succeeded.
+- Repository audit: zero open pull requests, zero open issues, and no published GitHub releases.
+- Automated checks are green. External acceptance remains outstanding: Power BI Desktop open/refresh/render/KPI reconciliation and PBIX save; persistent-runtime observation of the real 08:07 Asia/Kolkata schedule; human visual/accessibility review; genuine portfolio demo capture/publication; optional live OpenAI validation; and hosted deployment only if separately selected and authorized.
+- No PBIX, persistent production-clock tick, live OpenAI response, or hosted deployment is claimed. Phase 8 and production release remain in progress.
