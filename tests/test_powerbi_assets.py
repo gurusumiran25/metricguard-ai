@@ -126,12 +126,12 @@ def test_every_dax_source_column_exists_in_its_backing_model():
         "Incidents": trust_schema,
     }
     references = re.findall(
-        r"\\b(KPI|Category Sales|Evaluations|Checks|Incidents)\\[([a-z][a-z0-9_]*)\\]",
+        r"\b(KPI|Category Sales|Evaluations|Checks|Incidents)\\[([a-z][a-z0-9_]*)\\]",
         measures,
     )
 
     assert references, "Expected qualified source-column references in the DAX pack"
     for table, column in references:
-        assert re.search(r"\\b" + re.escape(column) + r"\\b", source_sql[table], re.IGNORECASE), (
+        assert re.search(r"\b" + re.escape(column) + r"\b", source_sql[table], re.IGNORECASE), (
             f"DAX references missing source column {table}[{column}]"
         )
