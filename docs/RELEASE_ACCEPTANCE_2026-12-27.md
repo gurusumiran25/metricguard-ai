@@ -126,3 +126,17 @@ The acceptance boundary and remaining Phase 8 gates are unchanged: local Windows
 - [Compose Runtime Smoke #75](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52249805736) passed on the same commit.
 - A follow-up documentation correction is committed as `34bc5a49f021b834f9dd8438e7a21b2a1139fe15`; its CI #361 and Runtime Smoke #76 were queued at the time of this update.
 - This source pack and its CI contract reduce report setup and catch source mapping drift. They do not constitute a PBIX/PBIP, Desktop rendering, refresh, visual reconciliation or publication. Those gates remain open, along with local browser review and persistent production-clock Dagster schedule observation.
+
+
+## 2026-12-28 — Latest release acceptance verification
+
+- Verified main commit: `c0b06b7d0ad7e28eca46dbeae426316ea381ffa7`.
+- [MetricGuard CI #368](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52279151681) passed with **100 tests passed** and all subsequent integration steps successful, including PostgreSQL, dbt build/tests, deterministic fault evaluation, API checks and live Power BI source reconciliation.
+- [Compose Runtime Smoke #83](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52279151754) passed on the same commit.
+- Fault evaluation detected all 14 deterministic seeded scenarios; clean baseline Healthy / trust score 100 / zero failed checks; duplicate-order rejection passed. The result is limited to the seeded catalogue and is not a production precision/recall or latency measurement.
+- CI #367's regex failure in the DAX source-column regression test was corrected in the follow-up commit and superseded by passing CI #368.
+- No open pull requests or issues were found at this checkpoint.
+
+### Acceptance boundary remains
+
+Passing CI and Compose smoke do not establish a local Windows browser review, a real production-clock 08:07 Asia/Kolkata schedule tick, a finished/refreshed Power BI Desktop PBIX, a live OpenAI provider response, genuine portfolio screenshots/video, or public hosting. Phase 8 and production release therefore remain **in progress** until applicable evidence is captured.
