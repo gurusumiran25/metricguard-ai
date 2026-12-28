@@ -614,3 +614,13 @@ Phase 8 and production release remain **in progress** until applicable acceptanc
 - Repository audit: zero open pull requests, zero open issues, and no published GitHub releases.
 - Automated checks are green. External acceptance remains outstanding: Power BI Desktop open/refresh/render/KPI reconciliation and PBIX save; persistent-runtime observation of the real 08:07 Asia/Kolkata schedule; human visual/accessibility review; genuine portfolio demo capture/publication; optional live OpenAI validation; and hosted deployment only if separately selected and authorized.
 - No PBIX, persistent production-clock tick, live OpenAI response, or hosted deployment is claimed. Phase 8 and production release remain in progress.
+
+
+## 2026-12-28 — PR #5 mobile polish merged; main workflows passed
+
+- Merged PR [#5](https://github.com/gurusumiran25/metricguard-ai/pull/5), `Polish MetricGuard dashboard on mobile`, into `main` with squash. Merge commit: `0cb633d48d6d3709bf7f2520a93735110028d1d7`.
+- The responsive tab fix was validated in the 390×844 Playwright viewport. The archived runtime screenshot was visually inspected and showed all five navigation tabs readable across two rows.
+- Post-merge [MetricGuard CI #52348655882](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52348655882) passed on the merge commit; the `test-and-integration` job completed successfully.
+- Post-merge [Compose Runtime Smoke #52348656429](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52348656429) passed on the merge commit; the `compose-runtime` job completed successfully, including the accelerated Dagster schedule and browser acceptance.
+- The merge and green main workflows verify the repository changes and automated runtime path. They do not close the external acceptance gates: Power BI Desktop open/credential setup/refresh/render/KPI reconciliation and PBIX save; persistent-runtime observation of the actual 08:07 Asia/Kolkata schedule tick; human physical-device/accessibility review; genuine portfolio demo capture/review/publication; optional live OpenAI provider validation; and hosted deployment only if explicitly selected and authorized.
+- No PBIX, actual production-clock tick, live OpenAI response, or hosted deployment is claimed. Phase 8 and production release remain in progress; no GitHub release was created.
