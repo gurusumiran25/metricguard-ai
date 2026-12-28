@@ -96,3 +96,13 @@ The acceptance boundary and remaining Phase 8 gates are unchanged: local Windows
 - The subsequent status-log-only commit is `afe27b823dac89d1649385577412d30208500b86`; it records the same evidence. Its own CI workflows are expected to verify the documentation-only change.
 - Repository implementation and automated integration/runtime checks are in a passing state. Environment-dependent acceptance remains open: local Windows browser review; actual 08:07 Asia/Kolkata tick in a persistent runtime; Power BI Desktop PBIX authoring, refresh and KPI reconciliation; optional live OpenAI validation; genuine portfolio capture; and hosted deployment only if explicitly chosen and configured.
 - Do not claim full production release. The Git-sourced Pillow development build remains outside pip-audit's PyPI advisory coverage; direct regression tests pass, but a complete Pillow advisory audit is not claimed.
+
+
+## 2026-12-28 — Verified main-branch CI and runtime checkpoint
+
+- Current main commit: `8b5c1bb6c984a7969cdf4f95433c870776ecb402`.
+- [MetricGuard CI #344](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52241818893) passed all reported steps, including dependency audit, wheel build, PostgreSQL integration, unit tests, dbt build/tests, fault scenarios and API checks.
+- [Compose Runtime Smoke #59](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52241818966) passed all reported steps, including complete Compose startup, API/dashboard readiness, accelerated Dagster scheduled-run verification, protected API authentication and cleanup.
+- Both workflows passed on the current main commit. Cancelled runs #343/#58 were superseded by this successful pair.
+- Open pull requests: none. Open issues: none. Dependabot PR #2 is merged.
+- Remaining release gates: local Windows/browser visual review; actual 08:07 Asia/Kolkata schedule observation in a persistent runtime; Power BI Desktop PBIX authoring, refresh and reconciliation; optional live OpenAI provider validation; genuine portfolio demo capture; and hosted deployment only if explicitly selected and configured. These are not represented as completed.
