@@ -79,3 +79,11 @@ The acceptance boundary and remaining Phase 8 gates are unchanged: local Windows
 - The clean baseline remains Healthy 100/100 and all 14 deterministic seeded fault scenarios are detected. These are test-catalogue outcomes, not production detection accuracy metrics.
 - Security qualification remains: pip-audit covers auditable PyPI dependencies but skips the Git-sourced Pillow development build. Its direct integer-overflow regression tests pass; full Pillow advisory-database coverage is not claimed.
 - These passing runs close repository/CI acceptance for the latest documentation commit. They do not close local Windows visual acceptance, real production-clock 08:07 observation, PBIX authoring/refresh/reconciliation, optional live OpenAI validation, genuine portfolio capture or hosted deployment.
+
+## 2026-12-28 — Power BI reconciliation toolkit and latest main-branch acceptance
+
+- Added `powerbi/validation_queries.sql` with six source-side reconciliation groups: KPI grain, executive KPI/net revenue, category/city totals, trust/quality counts, incident lifecycle and duplicate-key checks. The Power BI README documents the file and intended validation sequence.
+- [Main CI #335](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52238563459) passed on commit `ae5ef96802d4e7af08e568f38f6152efc2ba77bb`. Its job completed dependency audit, installable package and wheel checks, PostgreSQL schema setup, unit tests, dbt integration, fault evaluation and API checks.
+- [Compose Runtime Smoke #50](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52238563573) passed on the same commit. Full Compose startup, API/dashboard readiness, accelerated Dagster daemon-triggered schedule execution, protected API authentication and cleanup succeeded.
+- CI #334 and Runtime Smoke #49 were superseded and cancelled; the final commit's #335 and #50 both passed.
+- The SQL validation queries are committed authoring assets. Their execution against a local target database and Power BI Desktop PBIX authoring/refresh/reconciliation are not claimed. The production-clock 08:07 schedule, local browser review, optional live provider check, portfolio capture and optional hosted deployment remain separate acceptance gates.
