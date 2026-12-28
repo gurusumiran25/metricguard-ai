@@ -62,7 +62,8 @@ def main() -> None:
     assert len(partitions) == len(EXPECTED_TABLES), f"Expected 9 M partitions, found {len(partitions)}"
     assert 'PostgreSQL.Database("localhost:5432", "metricguard")' in table_tmdl
     assert "in\n\t\t\t\t, JsonAsText" not in table_tmdl
-    assert "JsonAsText" in table_tmdl
+    assert table_tmdl.count("JsonAsText = Table.TransformColumns") == 2
+    assert table_tmdl.count("in\\n\\t\\t\\t\\tJsonAsText") == 2
     assert table_tmdl.count("measure '") >= 14
 
     expected_relationships = {
@@ -80,10 +81,23 @@ def main() -> None:
         assert page["name"] == page_id
         assert page["displayName"] == display_name
         assert page["width"] == 1280 and page["height"] == 720
+        visual_files = sorted((REPORT / f"definition/pages/{page_id}/visuals").glob("*/visual.json"))
+        assert visual_files, f"No report visuals found for {page_id}"
+        for visual_path in visual_files:
+            visual = load_json(visual_path)
+            assert visual.get("$schema", "").endswith("/visualContainer/2.4.0/schema.json")
+            assert visual.get("name") == visual_path.parent.name
+            assert visual.get("visual", {}).get("visualType"), f"Missing visual type: {visual_path}
+            for role in visual.get("visual", {}).get("query", {}).get("queryState", {}).values():
+                for projection in role.get("projections", []):
+                    assert "field" in projection and "queryRef" in projection
+
+    visual_count = sum(len(list((REPORT / f"definition/pages/{page_id}/visuals").glob("*/visual.json"))) for page_id in EXPECTED_PAGES)
+    assert visual_count == 15, f"Expected 15 authored visuals, found {visual_count}"
 
     print(
         "Power BI PBIP structure verified: 9 model tables, 9 M partitions, "
-        "14+ measures, 8 single-direction relationships, and 4 report pages. "
+        "14+ measures, 8 single-direction relationships, 4 pages, and 15 data-bound visuals. "
         "Desktop rendering/refresh remains an external acceptance check."
     )
 
