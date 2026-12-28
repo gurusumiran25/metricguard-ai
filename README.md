@@ -88,3 +88,7 @@ The repository now contains an authored, source-controlled [Power BI PBIP projec
 ## Portfolio case study
 
 See [docs/CASE_STUDY.md](docs/CASE_STUDY.md) for the business problem, architecture, implementation decisions, verified CI evidence, current limitations and a two-minute interview explanation.
+
+## Agile delivery and user stories
+
+See the [Jira-style Agile delivery plan](docs/AGILE_DELIVERY_PLAN.md) for the product goal, personas, prioritized epics, user stories, acceptance criteria, proposed sprint sequence and Definition of Done. This is portfolio planning documentation, not a claim of historical Jira usage or completed Scrum ceremonies.
