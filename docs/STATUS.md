@@ -566,3 +566,13 @@ Phase 8 and production release remain **in progress** until applicable acceptanc
 - These results supersede the earlier #409/#124 checkpoint above. The accelerated schedule is daemon-trigger acceptance, not proof of a real 08:07 Asia/Kolkata tick in a persistent deployment.
 - Release boundaries remain: Power BI Desktop refresh/render/KPI reconciliation and PBIX creation; target-machine browser visual acceptance; persistent production-clock schedule observation; genuine demo capture; optional live OpenAI provider validation; and hosted deployment only if explicitly selected and configured.
 - No PBIX, production-clock tick, public deployment, live OpenAI response or genuine application capture is claimed. Phase 8 and production release remain in progress.
+
+
+## 2026-12-28 — Real-browser acceptance merged and post-merge verification
+
+- Merged PR [#3](https://github.com/gurusumiran25/metricguard-ai/pull/3), `test: add real-browser dashboard acceptance`, into `main` using squash. Merge commit: `211077fbfc498cbea0cdb9ebf267fb120c6d63ab`.
+- Added `scripts/acceptance_browser.py` using Playwright Chromium. The test opens the real Streamlit dashboard, checks HTTP readiness and key page content, navigates all five dashboard tabs, verifies the copilot and demo prompts, detects uncaught browser errors, and captures a full-page screenshot.
+- Added browser installation/execution and 30-day screenshot artifact archival to the Compose Runtime Smoke workflow. PR validation passed before merge; screenshot artifact was archived as `metricguard-browser-acceptance` (artifact ID `18051867312`) in [Runtime Smoke PR run](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52300425864).
+- Fresh main-branch [MetricGuard CI](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52329360106) and [Compose Runtime Smoke](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52329360107) both completed successfully on the merge commit. Their integration/runtime jobs completed with no failed steps.
+- This adds automated desktop browser navigation and content acceptance. It does not replace a human visual/interaction review at desktop and mobile breakpoints, nor prove production hosting or an actual 08:07 Asia/Kolkata tick in a persistent deployment.
+- Remaining release gates: Power BI Desktop PBIP open/credential setup/refresh/render/KPI reconciliation and PBIX save; persistent production-clock schedule observation; optional live OpenAI provider validation; genuine portfolio demo review/publication; and hosted deployment only if explicitly selected and configured. Phase 8 remains in progress; no PBIX, production-clock tick, live provider response or public deployment is claimed.
