@@ -193,3 +193,17 @@ A code path is not the same as an operational deployment. Mark a task complete o
 - Remaining gates: target Windows/browser visual review; persistent production-clock schedule observation; Power BI Desktop open/refresh/render/KPI reconciliation; optional live OpenAI provider validation; genuine portfolio demo capture; and hosted deployment only if explicitly selected and configured.
 - Pillow is Git-sourced and excluded from pip-audit's PyPI advisory resolution; direct regression tests exist, but complete advisory coverage is not claimed.
 - Phase 8 and production release remain in progress.
+
+
+## 2026-12-28 — Latest CI, runtime and build-artifact acceptance (authoritative)
+
+- Current verified `main` commit: `1fe740e80ca4546d8377d6d2a899be575892ff7f`.
+- [MetricGuard CI #409](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52296586748) passed on this exact commit. All 26 substantive integration steps completed successfully, including dependency audit, installable package verification, wheel build/archive, PostgreSQL setup, unit tests, API/Dagster imports, Compose security validation, deterministic generation, transactional/idempotent ingestion, dbt build/tests, seeded fault scenarios, API checks, live Power BI source reconciliation and PBIP structure validation.
+- [Compose Runtime Smoke #124](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52296586772) passed on the same commit. Compose startup, API/dashboard readiness, accelerated Dagster scheduled execution, protected API authentication rejection and cleanup all succeeded.
+- CI #409 archived `metricguard-python-wheel` and `metricguard-fault-evaluation`. The downloaded wheel archive was independently checked: ZIP integrity passed and it contains `metricguard_ai-0.1.0-py3-none-any.whl`.
+- The preceding CI #408 failure was a stale README contract assertion. The test was updated in commit `1fe740e`; CI #409 now passes. It is a resolved test/documentation mismatch, not an outstanding defect.
+- Repository search found no open pull requests and no open issues at this checkpoint.
+- The PBIP remains a source-controlled authored project, not a Power BI Desktop-validated PBIX. The CI source reconciliation is not a substitute for opening the report in Desktop, refreshing all tables with local credentials, rendering all pages and saving a validated PBIX.
+- Remaining acceptance gates: local Windows/browser visual and interaction review; an actual 08:07 Asia/Kolkata tick in a persistent runtime (CI uses an accelerated schedule); Power BI Desktop refresh/render/KPI reconciliation; optional live OpenAI provider validation; genuine portfolio demo capture/publication; and hosted deployment only if explicitly selected and configured.
+- Pillow is Git-sourced and outside pip-audit's PyPI advisory resolution. Its direct regression tests exist, but complete Pillow advisory coverage is not claimed.
+- Phase 8 and production release remain in progress. No PBIX, live OpenAI response, production-clock tick, public deployment or genuine application capture is claimed.
