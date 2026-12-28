@@ -102,12 +102,14 @@ GitHub Actions runs unit tests and an integration workflow using PostgreSQL and 
 
 Latest verified repository state (2026-12-28):
 
-- [Main CI #326](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150966061) passed on commit `def34d7c3594f8fb539269a7e32bb4362c3f0602`; all 28 reported job steps succeeded.
-- [Compose Runtime Smoke #41](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52150965826) passed on the same commit; all 14 reported steps succeeded, including complete Compose startup, API/dashboard readiness, accelerated daemon-triggered schedule execution, protected API rejection and cleanup.
-- The latest recorded full test suite (CI #324) reported **95 passed, 2 warnings**. The CI #326 job also completed its test step successfully.
-- The clean evaluation baseline scored Healthy / 100 out of 100 with zero failed checks; all 14 deterministic seeded fault scenarios were detected. This is a deterministic test-catalogue result, not production precision, recall, false-positive rate or detection latency.
-- Python dependency audit: no known vulnerabilities were reported for auditable PyPI dependencies. Pillow is pinned to an upstream Git revision and its direct ImageMath integer-overflow regression tests pass, but `pip-audit` skips that Git-sourced development build because it is not indexed on PyPI. This is an explicit audit limitation, not a complete advisory-database clearance for Pillow.
+- [Main MetricGuard CI](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52348655882) passed after PR #5 was merged to main at commit `0cb633d48d6d3709bf7f2520a93735110028d1d7`. The full `test-and-integration` job completed successfully.
+- [Compose Runtime Smoke](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52348656429) passed on the same merge commit. Compose startup, API/dashboard readiness, accelerated Dagster daemon-triggered execution, browser acceptance, protected API rejection and cleanup completed successfully.
+- PR #5 added responsive mobile dashboard polish. The 390×844 Playwright viewport verified KPI layout, no page-level horizontal overflow, and navigation across all five tabs. The archived screenshot was visually inspected and showed all five tabs readable across two rows.
+- Earlier recorded full test suite: CI #324 reported 95 passed, 2 warnings. Do not treat that historical count as the latest run's count; check the linked current workflow output before quoting a current test total.
+- The clean evaluation baseline scored Healthy / 100 with zero failed checks; all 14 deterministic seeded fault scenarios were detected. This is a deterministic test-catalogue result, not production precision, recall, false-positive rate or detection latency.
+- Dependency audit: no known vulnerabilities were reported for auditable PyPI dependencies. Pillow is pinned to an upstream Git revision and its direct ImageMath integer-overflow regression tests pass, but `pip-audit` skips that Git-sourced build because it is not indexed on PyPI. This is an explicit audit limitation, not complete Pillow advisory coverage.
 
+The automated repository/runtime checks are green. Remaining acceptance gates are Power BI Desktop open/credential setup/refresh/render/KPI reconciliation and PBIX save; observation of the actual 08:07 Asia/Kolkata tick in a persistent runtime; human physical-device and accessibility review; genuine portfolio demo capture/review/publication; optional live OpenAI provider validation; and hosted deployment only if explicitly selected and authorized. No PBIX, production-clock tick, live OpenAI response, public deployment or genuine application capture is claimed. Phase 8 and production release remain in progress.
 ## 9. Current security boundary and application limitations
 
 The API now has two shared Bearer credentials:
