@@ -106,3 +106,13 @@ The acceptance boundary and remaining Phase 8 gates are unchanged: local Windows
 - Both workflows passed on the current main commit. Cancelled runs #343/#58 were superseded by this successful pair.
 - Open pull requests: none. Open issues: none. Dependabot PR #2 is merged.
 - Remaining release gates: local Windows/browser visual review; actual 08:07 Asia/Kolkata schedule observation in a persistent runtime; Power BI Desktop PBIX authoring, refresh and reconciliation; optional live OpenAI provider validation; genuine portfolio demo capture; and hosted deployment only if explicitly selected and configured. These are not represented as completed.
+
+
+## 2026-12-28 — Live Power BI source reconciliation verified
+
+- Fixed decimal-safe JSON serialization in `scripts/validate_powerbi_sources.py` and added a regression assertion in `tests/test_powerbi_assets.py` (commits `3da277d` and `df33a74`).
+- [MetricGuard CI #356](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52247678380) passed on commit `df33a7475279bdbb01f4fced25494f5029e7c79f`; its final database-backed reconciliation step completed successfully against live PostgreSQL batch 1.
+- [Compose Runtime Smoke #71](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52247678351) also passed on the same commit.
+- Observed validator output: one KPI row; net revenue 549676.25; category and city totals each reconciled to 72 completed orders and gross order value 561442.00; zero duplicate dimension keys; 16 quality checks with zero failures; zero incidents in each lifecycle state for the clean batch.
+- The clean-batch API/quality check also reported Healthy, trust score 100, zero failed checks, evidence-fallback copilot, and a passing incident lifecycle smoke test.
+- This verifies PostgreSQL source-side reconciliation in CI. It does not create or validate a Power BI Desktop PBIX, prove local Windows visual acceptance, or close the persistent production-clock schedule/deployment gates. The 08:07 Asia/Kolkata production schedule still requires observation in a persistent runtime.
