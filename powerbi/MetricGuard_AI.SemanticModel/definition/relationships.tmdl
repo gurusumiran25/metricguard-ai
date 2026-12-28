@@ -1,0 +1,39 @@
+relationship KPI_CategorySales
+	fromColumn: KPI.batch_id
+	toColumn: 'Category Sales'.batch_id
+	crossFilteringBehavior: oneDirection
+
+relationship KPI_CitySales
+	fromColumn: KPI.batch_id
+	toColumn: 'City Sales'.batch_id
+	crossFilteringBehavior: oneDirection
+
+relationship KPI_Orders
+	fromColumn: KPI.batch_id
+	toColumn: Orders.batch_id
+	crossFilteringBehavior: oneDirection
+
+relationship KPI_Payments
+	fromColumn: KPI.batch_id
+	toColumn: Payments.batch_id
+	crossFilteringBehavior: oneDirection
+
+relationship KPI_Refunds
+	fromColumn: KPI.batch_id
+	toColumn: Refunds.batch_id
+	crossFilteringBehavior: oneDirection
+
+relationship KPI_Evaluations
+	fromColumn: KPI.batch_id
+	toColumn: Evaluations.batch_id
+	crossFilteringBehavior: oneDirection
+
+relationship Evaluations_Checks
+	fromColumn: Evaluations.evaluation_id
+	toColumn: Checks.evaluation_id
+	crossFilteringBehavior: oneDirection
+
+relationship KPI_Incidents
+	fromColumn: KPI.batch_id
+	toColumn: Incidents.batch_id
+	crossFilteringBehavior: oneDirection

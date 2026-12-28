@@ -1,0 +1,573 @@
+table KPI
+
+	measure 'Net Revenue' = SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[net_revenue] ) ) )
+		formatString: $#,##0.00;($#,##0.00);-
+
+	measure 'Gross Order Value' = SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[gross_order_value] ) ) )
+		formatString: $#,##0.00;($#,##0.00);-
+
+	measure 'Orders Placed' = SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[orders_placed] ) ) )
+		formatString: #,##0
+
+	measure 'Completed Orders' = SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[completed_orders] ) ) )
+		formatString: #,##0
+
+	measure 'Cancelled Orders' = SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[cancelled_orders] ) ) )
+		formatString: #,##0
+
+	measure 'Average Order Value' = DIVIDE ( [Gross Order Value], [Completed Orders] )
+		formatString: $#,##0.00;($#,##0.00);-
+
+	measure 'Payment Failure Rate' = DIVIDE ( SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[failed_payments] ) ) ), SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[payment_attempts] ) ) ) )
+		formatString: 0.0%
+
+	measure 'Session Conversion Rate' = DIVIDE ( SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[purchase_sessions] ) ) ), SUMX ( VALUES ( KPI[batch_id] ), CALCULATE ( MAX ( KPI[sessions] ) ) ) )
+		formatString: 0.0%
+
+	measure 'Trust Score' = IF ( HASONEVALUE ( KPI[batch_id] ), CALCULATE ( MAX ( Evaluations[trust_score] ) ), BLANK () )
+		formatString: 0.0
+
+	measure 'Trust State' = IF ( HASONEVALUE ( KPI[batch_id] ), CALCULATE ( SELECTEDVALUE ( Evaluations[trust_state] ) ), "Select one batch" )
+
+	measure 'Failed Quality Checks' = CALCULATE ( COUNTROWS ( Checks ), Checks[passed] = FALSE () )
+		formatString: #,##0
+
+	measure 'Open Incidents' = CALCULATE ( COUNTROWS ( Incidents ), Incidents[status] = "open" )
+		formatString: #,##0
+
+	measure 'Acknowledged Incidents' = CALCULATE ( COUNTROWS ( Incidents ), Incidents[status] = "acknowledged" )
+		formatString: #,##0
+
+	measure 'Resolved Incidents' = CALCULATE ( COUNTROWS ( Incidents ), Incidents[status] = "resolved" )
+		formatString: #,##0
+
+	column batch_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: batch_id
+
+	column business_date
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: business_date
+
+	column scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: scenario
+
+	column orders_placed
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: orders_placed
+
+	column completed_orders
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: completed_orders
+
+	column cancelled_orders
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: cancelled_orders
+
+	column gross_order_value
+		dataType: decimal
+		summarizeBy: sum
+		sourceColumn: gross_order_value
+
+	column payment_attempts
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: payment_attempts
+
+	column successful_payments
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: successful_payments
+
+	column failed_payments
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: failed_payments
+
+	column successful_payment_amount
+		dataType: decimal
+		summarizeBy: sum
+		sourceColumn: successful_payment_amount
+
+	column successful_refunds
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: successful_refunds
+
+	column successful_refund_amount
+		dataType: decimal
+		summarizeBy: sum
+		sourceColumn: successful_refund_amount
+
+	column net_revenue
+		dataType: decimal
+		summarizeBy: sum
+		sourceColumn: net_revenue
+
+	column payment_failure_rate
+		dataType: double
+		summarizeBy: none
+		sourceColumn: payment_failure_rate
+
+	column average_order_value
+		dataType: decimal
+		summarizeBy: none
+		sourceColumn: average_order_value
+
+	column sessions
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: sessions
+
+	column product_view_sessions
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: product_view_sessions
+
+	column add_to_cart_sessions
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: add_to_cart_sessions
+
+	column checkout_sessions
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: checkout_sessions
+
+	column purchase_sessions
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: purchase_sessions
+
+	column session_conversion_rate
+		dataType: double
+		summarizeBy: none
+		sourceColumn: session_conversion_rate
+
+	partition KPI = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database("localhost:5432", "metricguard"),
+				Data = Source{[Schema="analytics_gold", Item="mart_daily_kpis"]}[Data]
+			in
+				Data
+
+table 'Category Sales'
+
+	column batch_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: batch_id
+
+	column business_date
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: business_date
+
+	column scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: scenario
+
+	column category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category
+
+	column completed_orders
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: completed_orders
+
+	column gross_order_value
+		dataType: decimal
+		summarizeBy: sum
+		sourceColumn: gross_order_value
+
+	partition 'Category Sales' = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database("localhost:5432", "metricguard"),
+				Data = Source{[Schema="analytics_gold", Item="mart_sales_by_category"]}[Data]
+			in
+				Data
+
+table 'City Sales'
+
+	column batch_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: batch_id
+
+	column business_date
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: business_date
+
+	column scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: scenario
+
+	column city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: city
+
+	column completed_orders
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: completed_orders
+
+	column gross_order_value
+		dataType: decimal
+		summarizeBy: sum
+		sourceColumn: gross_order_value
+
+	partition 'City Sales' = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database("localhost:5432", "metricguard"),
+				Data = Source{[Schema="analytics_gold", Item="mart_sales_by_city"]}[Data]
+			in
+				Data
+
+table Orders
+
+	column batch_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: batch_id
+
+	column business_date
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: business_date
+
+	column scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: scenario
+
+	column order_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_id
+		isHidden
+
+	column customer_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_id
+		isHidden
+
+	column product_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_id
+		isHidden
+
+	column order_ts
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: order_ts
+
+	column quantity
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: quantity
+
+	column order_amount
+		dataType: decimal
+		summarizeBy: sum
+		sourceColumn: order_amount
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	partition Orders = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database("localhost:5432", "metricguard"),
+				Data = Source{[Schema="analytics_gold", Item="fct_orders"]}[Data]
+			in
+				Data
+
+table Payments
+
+	column batch_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: batch_id
+
+	column business_date
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: business_date
+
+	column scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: scenario
+
+	column payment_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: payment_id
+		isHidden
+
+	column order_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_id
+		isHidden
+
+	column amount
+		dataType: decimal
+		summarizeBy: sum
+		sourceColumn: amount
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	partition Payments = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database("localhost:5432", "metricguard"),
+				Data = Source{[Schema="analytics_gold", Item="fct_payments"]}[Data]
+			in
+				Data
+
+table Refunds
+
+	column batch_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: batch_id
+
+	column business_date
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: business_date
+
+	column scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: scenario
+
+	column refund_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: refund_id
+		isHidden
+
+	column order_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_id
+		isHidden
+
+	column amount
+		dataType: decimal
+		summarizeBy: sum
+		sourceColumn: amount
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	partition Refunds = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database("localhost:5432", "metricguard"),
+				Data = Source{[Schema="analytics_gold", Item="fct_refunds"]}[Data]
+			in
+				Data
+
+table Evaluations
+
+	column evaluation_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: evaluation_id
+		isHidden
+
+	column batch_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: batch_id
+
+	column trust_score
+		dataType: decimal
+		summarizeBy: none
+		sourceColumn: trust_score
+
+	column trust_state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: trust_state
+
+	column check_count
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: check_count
+
+	column failed_count
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: failed_count
+
+	column evaluated_at
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: evaluated_at
+
+	partition Evaluations = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database("localhost:5432", "metricguard"),
+				Data = Source{[Schema="quality", Item="evaluation_runs"]}[Data]
+			in
+				Data
+
+table Checks
+
+	column check_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: check_id
+		isHidden
+
+	column evaluation_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: evaluation_id
+		isHidden
+
+	column check_key
+		dataType: string
+		summarizeBy: none
+		sourceColumn: check_key
+
+	column severity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: severity
+
+	column passed
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: passed
+
+	column observed_value
+		dataType: string
+		summarizeBy: none
+		sourceColumn: observed_value
+
+	column message
+		dataType: string
+		summarizeBy: none
+		sourceColumn: message
+
+	column created_at
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: created_at
+
+	partition Checks = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database("localhost:5432", "metricguard"),
+				Data = Source{[Schema="quality", Item="check_results"]}[Data],
+				JsonAsText = Table.TransformColumns(Data, {{"observed_value", each Text.FromBinary(Json.FromValue(_)), type text}})
+			in
+				, JsonAsText
+
+table Incidents
+
+	column incident_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: incident_id
+		isHidden
+
+	column batch_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: batch_id
+
+	column check_key
+		dataType: string
+		summarizeBy: none
+		sourceColumn: check_key
+
+	column title
+		dataType: string
+		summarizeBy: none
+		sourceColumn: title
+
+	column severity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: severity
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column affected_assets
+		dataType: string
+		summarizeBy: none
+		sourceColumn: affected_assets
+
+	column evidence
+		dataType: string
+		summarizeBy: none
+		sourceColumn: evidence
+
+	column first_seen_at
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: first_seen_at
+
+	column last_seen_at
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: last_seen_at
+
+	column resolved_at
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: resolved_at
+
+	partition Incidents = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database("localhost:5432", "metricguard"),
+				Data = Source{[Schema="incidents", Item="incident_records"]}[Data],
+				JsonAsText = Table.TransformColumns(Data, {{"affected_assets", each Text.FromBinary(Json.FromValue(_)), type text}, {"evidence", each Text.FromBinary(Json.FromValue(_)), type text}})
+			in
+				, JsonAsText
+
