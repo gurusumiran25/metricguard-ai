@@ -81,9 +81,9 @@ All generated records are synthetic. Do not load real customer, payment or perso
 
 See [Security model and deployment gate](docs/SECURITY.md) for API bearer-token configuration, local setup and production deployment requirements.
 
-## Power BI starter assets
+## Power BI report project
 
-The repository includes [Power BI authoring inputs](powerbi/README.md): batch-safe DAX measures and a report theme JSON, aligned to the four-page build specification in [docs/POWER_BI_REPORT_SPEC.md](docs/POWER_BI_REPORT_SPEC.md). These are not a finished PBIX; Desktop authoring, refresh and API reconciliation remain required.
+The repository now contains an authored, source-controlled [Power BI PBIP project](powerbi/MetricGuard_AI.pbip) with a nine-table semantic model, nine PostgreSQL M partitions, 14+ DAX measures, eight relationships, four report pages and 15 data-bound visual definitions. The project structure and field projections are validated in CI. It is not yet a Power BI Desktop-validated PBIX: opening the project, configuring local PostgreSQL credentials, refreshing all tables, rendering all pages and reconciling KPIs remain acceptance checks. See the [Power BI project guide](powerbi/README.md) and [four-page report specification](docs/POWER_BI_REPORT_SPEC.md).
 
 ## Portfolio case study
 
