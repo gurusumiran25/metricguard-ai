@@ -67,7 +67,7 @@ jobs:
           audit_lines = [line for line in lines if not line.strip().lower().startswith("pillow @")]
           assert len(audit_lines) == len(lines) - 1, "Expected exactly one Git-pinned Pillow requirement"
           assert not any(line.strip().lower().startswith("pillow") for line in audit_lines)
-          Path("/tmp/metricguard-audit-requirements.txt").write_text("\\n".join(audit_lines) + "\\n")
+          Path("/tmp/metricguard-audit-requirements.txt").write_text("\n".join(audit_lines) + "\n")
           PY
           pip-audit --strict -r /tmp/metricguard-audit-requirements.txt
       - name: Verify installable project package
