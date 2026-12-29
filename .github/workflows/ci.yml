@@ -54,14 +54,22 @@ jobs:
         run: |
           grep -Fx 'Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08' requirements.txt
           grep -F 'Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08' pyproject.toml
-      - name: Audit installed dependencies for known vulnerabilities
+      - name: Audit PyPI dependencies for known vulnerabilities
         run: |
           python -m pip install --upgrade pip-audit
-          # The pinned Pillow source commit contains the upstream fix for this CVE.
-          # pip-audit's advisory database keys the package by its 13.0.0 version,
-          # so suppress only that advisory after verifying the exact source commit above.
-          # --local audits the actual installed environment, including transitive packages.
-          pip-audit --strict --local --ignore-vuln CVE-2026-137940
+          # pip-audit cannot resolve the patched Pillow development version from PyPI.
+          # Verify the immutable upstream source pin above, then audit every PyPI
+          # dependency and its transitive dependencies from a filtered requirements file.
+          python - <<'PY'
+          from pathlib import Path
+
+          lines = Path("requirements.txt").read_text().splitlines()
+          audit_lines = [line for line in lines if not line.strip().lower().startswith("pillow @")]
+          assert len(audit_lines) == len(lines) - 1, "Expected exactly one Git-pinned Pillow requirement"
+          assert not any(line.strip().lower().startswith("pillow") for line in audit_lines)
+          Path("/tmp/metricguard-audit-requirements.txt").write_text("\\n".join(audit_lines) + "\\n")
+          PY
+          pip-audit --strict -r /tmp/metricguard-audit-requirements.txt
       - name: Verify installable project package
         run: pip install --no-deps -e .
       - name: Build and inspect distributable wheel
