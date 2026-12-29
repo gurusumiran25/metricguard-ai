@@ -72,24 +72,32 @@ st.markdown(
         }
         [data-testid="stTabs"] [role="tablist"],
         [data-testid="stTabs"] div[data-baseweb="tab-list"] {
-            display: flex !important;
-            flex-wrap: wrap !important;
-            gap: 0.35rem !important;
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            align-items: stretch !important;
+            gap: 0.45rem !important;
             overflow: visible !important;
             width: 100% !important;
         }
         [data-testid="stTabs"] button[role="tab"],
         [data-testid="stTabs"] div[data-baseweb="tab"] {
-            flex: 1 1 44% !important;
+            box-sizing: border-box !important;
+            width: 100% !important;
             min-width: 0 !important;
             height: auto !important;
-            min-height: 2.6rem !important;
-            padding: 0.55rem 0.4rem !important;
+            min-height: 2.8rem !important;
+            padding: 0.6rem 0.45rem !important;
             font-size: 0.78rem !important;
-            line-height: 1.2 !important;
+            line-height: 1.25 !important;
             white-space: normal !important;
             justify-content: center !important;
             text-align: center !important;
+        }
+        [data-testid="stTabs"] [role="tablist"] > :last-child,
+        [data-testid="stTabs"] div[data-baseweb="tab-list"] > :last-child {
+            grid-column: 1 / -1 !important;
+            width: 50% !important;
+            justify-self: center !important;
         }
     }
     </style>
