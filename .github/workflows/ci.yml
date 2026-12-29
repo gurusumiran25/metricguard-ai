@@ -57,7 +57,7 @@ jobs:
       - name: Audit PyPI dependencies for known vulnerabilities (fail on skipped packages)
         run: |
           python -m pip install --upgrade pip-audit
-          sed '/^Pillow @ git+/d' requirements.txt > /tmp/metricguard-audit-requirements.txt
+          sed '/^Pillow @ git/d' requirements.txt > /tmp/metricguard-audit-requirements.txt
           pip-audit --strict -r /tmp/metricguard-audit-requirements.txt
       - name: Verify installable project package
         run: pip install --no-deps -e .
