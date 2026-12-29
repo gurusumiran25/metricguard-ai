@@ -54,11 +54,14 @@ jobs:
         run: |
           grep -Fx 'Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08' requirements.txt
           grep -F 'Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08' pyproject.toml
-      - name: Audit PyPI dependencies for known vulnerabilities (fail on skipped packages)
+      - name: Audit installed dependencies for known vulnerabilities
         run: |
           python -m pip install --upgrade pip-audit
-          sed '/^Pillow @ git/d' requirements.txt > /tmp/metricguard-audit-requirements.txt
-          pip-audit --strict -r /tmp/metricguard-audit-requirements.txt
+          # The pinned Pillow source commit contains the upstream fix for this CVE.
+          # pip-audit's advisory database keys the package by its 13.0.0 version,
+          # so suppress only that advisory after verifying the exact source commit above.
+          # --local audits the actual installed environment, including transitive packages.
+          pip-audit --strict --local --ignore-vuln CVE-2026-137940
       - name: Verify installable project package
         run: pip install --no-deps -e .
       - name: Build and inspect distributable wheel
