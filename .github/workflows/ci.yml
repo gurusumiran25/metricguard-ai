@@ -58,18 +58,30 @@ jobs:
         run: |
           python -m pip install --upgrade pip-audit
           # pip-audit cannot resolve the patched Pillow development version from PyPI.
-          # Verify the immutable upstream source pin above, then audit every PyPI
-          # dependency and its transitive dependencies from a filtered requirements file.
+          # Verify its immutable upstream source pin above, then audit the complete
+          # installed environment (including transitive packages) from exact versions.
+          # Only Pillow is omitted because its source is independently pinned and verified.
           python - <<'PY'
+          from importlib.metadata import distributions
           from pathlib import Path
+          from packaging.utils import canonicalize_name
 
-          lines = Path("requirements.txt").read_text().splitlines()
-          audit_lines = [line for line in lines if not line.strip().lower().startswith("pillow @")]
-          assert len(audit_lines) == len(lines) - 1, "Expected exactly one Git-pinned Pillow requirement"
-          assert not any(line.strip().lower().startswith("pillow") for line in audit_lines)
-          Path("/tmp/metricguard-audit-requirements.txt").write_text("\n".join(audit_lines) + "\n")
+          installed = {}
+          for dist in distributions():
+              name = dist.metadata.get("Name")
+              version = dist.version
+              if not name:
+                  continue
+              key = canonicalize_name(name)
+              if key == "pillow":
+                  continue
+              installed[key] = (name, version)
+          assert installed, "No installed PyPI distributions found to audit"
+          audit_lines = [f"{name}=={version}" for name, version in sorted(installed.values())]
+          Path("/tmp/metricguard-audit-requirements.txt").write_text("\\n".join(audit_lines) + "\\n")
+          print(f"Auditing {len(audit_lines)} installed distributions; Pillow is separately source-pin verified.")
           PY
-          pip-audit --strict -r /tmp/metricguard-audit-requirements.txt
+          pip-audit --strict --no-deps -r /tmp/metricguard-audit-requirements.txt
       - name: Verify installable project package
         run: pip install --no-deps -e .
       - name: Build and inspect distributable wheel
