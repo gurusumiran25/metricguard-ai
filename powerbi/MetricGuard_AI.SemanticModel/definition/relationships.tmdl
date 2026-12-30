@@ -1,39 +1,55 @@
 relationship KPI_CategorySales
-	fromColumn: KPI.batch_id
-	toColumn: 'Category Sales'.batch_id
+	fromColumn: 'Category Sales'.batch_id
+	toColumn: KPI.batch_id
+	fromCardinality: many
+	toCardinality: one
 	crossFilteringBehavior: oneDirection
 
 relationship KPI_CitySales
-	fromColumn: KPI.batch_id
-	toColumn: 'City Sales'.batch_id
+	fromColumn: 'City Sales'.batch_id
+	toColumn: KPI.batch_id
+	fromCardinality: many
+	toCardinality: one
 	crossFilteringBehavior: oneDirection
 
 relationship KPI_Orders
-	fromColumn: KPI.batch_id
-	toColumn: Orders.batch_id
+	fromColumn: Orders.batch_id
+	toColumn: KPI.batch_id
+	fromCardinality: many
+	toCardinality: one
 	crossFilteringBehavior: oneDirection
 
 relationship KPI_Payments
-	fromColumn: KPI.batch_id
-	toColumn: Payments.batch_id
+	fromColumn: Payments.batch_id
+	toColumn: KPI.batch_id
+	fromCardinality: many
+	toCardinality: one
 	crossFilteringBehavior: oneDirection
 
 relationship KPI_Refunds
-	fromColumn: KPI.batch_id
-	toColumn: Refunds.batch_id
+	fromColumn: Refunds.batch_id
+	toColumn: KPI.batch_id
+	fromCardinality: many
+	toCardinality: one
 	crossFilteringBehavior: oneDirection
 
 relationship KPI_Evaluations
-	fromColumn: KPI.batch_id
-	toColumn: Evaluations.batch_id
+	fromColumn: Evaluations.batch_id
+	toColumn: KPI.batch_id
+	fromCardinality: many
+	toCardinality: one
 	crossFilteringBehavior: oneDirection
 
 relationship Evaluations_Checks
-	fromColumn: Evaluations.evaluation_id
-	toColumn: Checks.evaluation_id
+	fromColumn: Checks.evaluation_id
+	toColumn: Evaluations.evaluation_id
+	fromCardinality: many
+	toCardinality: one
 	crossFilteringBehavior: oneDirection
 
 relationship KPI_Incidents
-	fromColumn: KPI.batch_id
-	toColumn: Incidents.batch_id
+	fromColumn: Incidents.batch_id
+	toColumn: KPI.batch_id
+	fromCardinality: many
+	toCardinality: one
 	crossFilteringBehavior: oneDirection
