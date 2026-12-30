@@ -215,3 +215,37 @@ def test_power_bi_relationship_endpoints_resolve_to_model_columns():
     assert "unknown relationship table" in validator.validate_relationship_endpoint("Ghost.batch_id", fields)
     assert "unknown relationship column" in validator.validate_relationship_endpoint("KPI.missing_key", fields)
     assert "invalid relationship endpoint" in validator.validate_relationship_endpoint("KPI", fields)
+
+
+
+def test_power_bi_relationships_put_many_side_first_and_unique_side_second():
+    """Power BI relationship From is the many side; To is the one side."""
+    import re
+
+    relationships = (
+        POWER_BI / "MetricGuard_AI.SemanticModel" / "definition" / "relationships.tmdl"
+    ).read_text(encoding="utf-8")
+    expected = {
+        "KPI_CategorySales": ("'Category Sales'.batch_id", "KPI.batch_id"),
+        "KPI_CitySales": ("'City Sales'.batch_id", "KPI.batch_id"),
+        "KPI_Orders": ("Orders.batch_id", "KPI.batch_id"),
+        "KPI_Payments": ("Payments.batch_id", "KPI.batch_id"),
+        "KPI_Refunds": ("Refunds.batch_id", "KPI.batch_id"),
+        "KPI_Evaluations": ("Evaluations.batch_id", "KPI.batch_id"),
+        "Evaluations_Checks": ("Checks.evaluation_id", "Evaluations.evaluation_id"),
+        "KPI_Incidents": ("Incidents.batch_id", "KPI.batch_id"),
+    }
+    blocks = re.findall(
+        r"(?ms)^relationship (.+?)\\n(.*?)(?=^relationship |\\Z)", relationships
+    )
+    assert {name for name, _ in blocks} == set(expected)
+    for name, body in blocks:
+        props = dict(re.findall(
+            r"(?m)^\\t(fromColumn|toColumn|fromCardinality|toCardinality|crossFilteringBehavior): (.+)$",
+            body,
+        ))
+        assert props["fromColumn"] == expected[name][0]
+        assert props["toColumn"] == expected[name][1]
+        assert props["fromCardinality"] == "many"
+        assert props["toCardinality"] == "one"
+        assert props["crossFilteringBehavior"] == "oneDirection"
