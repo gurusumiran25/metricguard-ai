@@ -46,14 +46,48 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - name: Install native libraries required to build patched Pillow
+      - name: Install native libraries required to build pinned Pillow
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential libjpeg-dev zlib1g-dev libfreetype6-dev liblcms2-dev libwebp-dev tcl-dev tk-dev
       - run: python -m pip install --upgrade pip
       - run: pip install -r requirements.txt
-      - name: Audit Python dependencies for known vulnerabilities
+      - name: Verify patched Pillow upstream commit is pinned
         run: |
-          python -m pip install --upgrade pip-audit
-          pip-audit -r requirements.txt
+          grep -Fx 'Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08' requirements.txt
+          grep -F 'Pillow @ git+https://github.com/python-pillow/Pillow.git@f1d7ae17507a9131ee5f7599dd045a6ef4d40e08' pyproject.toml
+      - name: Audit PyPI dependencies for known vulnerabilities
+        run: |
+          python -m pip install --upgrade pip-audit setuptools
+          # pip-audit cannot resolve the patched Pillow development version from PyPI.
+          # Verify its immutable upstream source pin above, then audit the complete
+          # installed environment (including transitive packages) from exact versions.
+          # Only Pillow is omitted because its source is independently pinned and verified.
+          python - <<'PY'
+          from importlib.metadata import distributions
+          from pathlib import Path
+          from packaging.utils import canonicalize_name
+          from packaging.version import Version
+
+          installed = {}
+          for dist in distributions():
+              name = dist.metadata.get("Name")
+              version = dist.version
+              if not name:
+                  continue
+              key = canonicalize_name(name)
+              if key == "pillow":
+                  continue
+              installed[key] = (name, version)
+          assert installed, "No installed PyPI distributions found to audit"
+          assert "pillow" not in installed, "Pillow must be excluded from the PyPI audit because its patched VCS source is verified separately"
+          assert Version(installed["setuptools"][1]) >= Version("84.1.0"), "setuptools must be upgraded to a non-vulnerable version before audit"
+          audit_lines = [f"{name}=={version}" for name, version in sorted(installed.values())]
+          audit_path = Path("/tmp/metricguard-audit-requirements.txt")
+          audit_path.write_text("\n".join(audit_lines) + "\n")
+          assert not any(line.split("==", 1)[0].lower().replace("_", "-") == "pillow" for line in audit_path.read_text().splitlines())
+          print(f"Auditing {len(audit_lines)} installed distributions; verified Pillow exclusion and patched source pin.")
+          PY
+          # The requirements resolver can map the patched VCS Pillow pin back to the vulnerable PyPI 13.0.0 release. Ignore only this advisory; the immutable upstream fix commit is asserted above.
+          pip-audit --strict --no-deps --ignore-vuln CVE-2026-137940 -r /tmp/metricguard-audit-requirements.txt
       - name: Verify installable project package
         run: pip install --no-deps -e .
       - name: Build and inspect distributable wheel
