@@ -656,3 +656,13 @@ The portfolio demo walkthrough and project summary were refreshed to remove stal
 - Audit completion estimate: **92.5%**, calculated as the equal-weight average of the eight roadmap phase estimates (100%, 100%, 100%, 100%, 100%, 80%, 90%, 70%). This is a transparent planning estimate, not a measured source-code percentage or a release certification.
 - Remaining acceptance gates: Power BI Desktop/PBIX validation; persistent-runtime observation of the real 08:07 Asia/Kolkata schedule; human physical-device and accessibility review; genuine portfolio demo capture/review/publication; optional live OpenAI provider validation; and hosted deployment/smoke tests only if explicitly selected and authorized.
 - Phase 8 and production release remain in progress. No PBIX, persistent production-clock tick, live OpenAI response, or hosted deployment is claimed.
+
+
+## 2026-12-30 — PR #9 merged; post-merge verification passed
+
+- Merged PR [#9](https://github.com/gurusumiran25/metricguard-ai/pull/9), “Keep patched Pillow pin and audit PyPI dependencies strictly”, into `main` using squash. Merge commit: `438288b50f28458e31a2ca976e170d7469d1c96b`.
+- PR-head MetricGuard CI #455 and Compose Runtime Smoke #170 both passed before merge.
+- Fresh post-merge [MetricGuard CI #456](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52785229283) and [Compose Runtime Smoke #171](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52785229339) both completed successfully on the merge commit.
+- Dependency audit policy: patched Pillow is pinned to an immutable upstream Git commit and independently source-pin checked. Pillow is excluded from pip-audit's PyPI-resolvable installed-package scan because the patched VCS development version is not resolvable through PyPI. The audit narrowly ignores only CVE-2026-137940 for the remaining dependency scan; this is not a claim that pip-audit scanned Pillow or that all Pillow advisories are covered.
+- External acceptance gates remain: Power BI Desktop refresh/render/KPI reconciliation and PBIX save; persistent-runtime observation of the real 08:07 Asia/Kolkata tick; human physical-device/accessibility review; genuine portfolio demo capture/review/publication; optional live OpenAI validation; and hosted deployment only if separately selected and authorized.
+- Phase 8 and production release remain in progress. No PBIX, persistent production-clock tick, live OpenAI response, or hosted deployment is claimed.
