@@ -196,3 +196,22 @@ def test_power_bi_project_validator_checks_visual_field_bindings():
     assert "validate_visual_projection" in validator
     assert "unknown semantic-model table" in validator
     assert "does not match" in validator
+
+
+def test_power_bi_relationship_endpoints_resolve_to_model_columns():
+    import importlib.util
+
+    validator_path = ROOT / "scripts" / "validate_powerbi_project.py"
+    spec = importlib.util.spec_from_file_location("validate_powerbi_project", validator_path)
+    validator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(validator)
+    table_tmdl = (
+        POWER_BI / "MetricGuard_AI.SemanticModel" / "definition" / "tables" / "MetricGuardTables.tmdl"
+    ).read_text(encoding="utf-8")
+    fields = validator.parse_semantic_model_fields(table_tmdl)
+
+    assert validator.validate_relationship_endpoint("KPI.batch_id", fields) is None
+    assert validator.validate_relationship_endpoint("'Category Sales'.batch_id", fields) is None
+    assert "unknown relationship table" in validator.validate_relationship_endpoint("Ghost.batch_id", fields)
+    assert "unknown relationship column" in validator.validate_relationship_endpoint("KPI.missing_key", fields)
+    assert "invalid relationship endpoint" in validator.validate_relationship_endpoint("KPI", fields)
