@@ -152,3 +152,10 @@ Capture your own screenshots after running the stack:
 7. GitHub Actions successful full integration workflow.
 
 Do not use fabricated screenshots, real customer data, API tokens, database passwords or unverified production claims.
+
+
+## Verification reference update — 2026-12-30
+
+For the latest main-branch evidence, use [MetricGuard CI #456](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52785229283) and [Compose Runtime Smoke #171](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52785229339); both passed after PR #9 was merged as `438288b50f28458e31a2ca976e170d7469d1c96b`. Older run links in this walkthrough are historical. CI #457, triggered by the subsequent status-documentation update, is queued and is not yet counted as passed.
+
+The Power BI Desktop/PBIX, persistent production-clock schedule tick, physical-device/accessibility review and genuine portfolio demo capture/publication remain external acceptance gates. Optional live OpenAI validation requires a locally configured user key. Do not claim hosted production deployment; none is authorized or verified.
