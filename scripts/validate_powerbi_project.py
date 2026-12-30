@@ -55,6 +55,22 @@ def parse_semantic_model_fields(table_tmdl: str) -> dict[str, dict[str, set[str]
     return fields
 
 
+
+def validate_relationship_endpoint(
+    endpoint: str, model_fields: dict[str, dict[str, set[str]]]
+) -> str | None:
+    """Ensure a relationship endpoint resolves to a declared model column."""
+    match = re.fullmatch(r"(?:'([^']+)'|([A-Za-z_][A-Za-z0-9_ ]*))\\.([A-Za-z_][A-Za-z0-9_]*)", endpoint.strip())
+    if not match:
+        return f"invalid relationship endpoint {endpoint!r}"
+    table = match.group(1) or match.group(2).strip()
+    column = match.group(3)
+    if table not in model_fields:
+        return f"unknown relationship table {table!r}"
+    if column not in model_fields[table]["columns"]:
+        return f"unknown relationship column {table}[{column}]"
+    return None
+
 def validate_visual_projection(
     projection: dict, model_fields: dict[str, dict[str, set[str]]]
 ) -> str | None:
@@ -123,6 +139,9 @@ def main() -> None:
     actual_relationships = set(re.findall(r"(?m)^relationship (.+)$", relationships))
     assert actual_relationships == expected_relationships
     assert relationships.count("crossFilteringBehavior: oneDirection") == 8
+    for endpoint in re.findall(r"(?m)^\\t(?:fromColumn|toColumn): (.+)$", relationships):
+        error = validate_relationship_endpoint(endpoint, model_fields)
+        assert error is None, error
 
     pages_meta = load_json(REPORT / "definition/pages/pages.json")
     assert set(pages_meta["pageOrder"]) == set(EXPECTED_PAGES)
