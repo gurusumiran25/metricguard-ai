@@ -139,7 +139,7 @@ def main() -> None:
     actual_relationships = set(re.findall(r"(?m)^relationship (.+)$", relationships))
     assert actual_relationships == expected_relationships
     assert relationships.count("crossFilteringBehavior: oneDirection") == 8
-    for endpoint in re.findall(r"(?m)^\\t(?:fromColumn|toColumn): (.+)$", relationships):
+    for endpoint in re.findall(r"(?m)^\t(?:fromColumn|toColumn): (.+)$", relationships):
         error = validate_relationship_endpoint(endpoint, model_fields)
         assert error is None, error
 
