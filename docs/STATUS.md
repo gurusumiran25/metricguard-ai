@@ -666,3 +666,13 @@ The portfolio demo walkthrough and project summary were refreshed to remove stal
 - Dependency audit policy: patched Pillow is pinned to an immutable upstream Git commit and independently source-pin checked. Pillow is excluded from pip-audit's PyPI-resolvable installed-package scan because the patched VCS development version is not resolvable through PyPI. The audit narrowly ignores only CVE-2026-137940 for the remaining dependency scan; this is not a claim that pip-audit scanned Pillow or that all Pillow advisories are covered.
 - External acceptance gates remain: Power BI Desktop refresh/render/KPI reconciliation and PBIX save; persistent-runtime observation of the real 08:07 Asia/Kolkata tick; human physical-device/accessibility review; genuine portfolio demo capture/review/publication; optional live OpenAI validation; and hosted deployment only if separately selected and authorized.
 - Phase 8 and production release remain in progress. No PBIX, persistent production-clock tick, live OpenAI response, or hosted deployment is claimed.
+
+
+## 2026-12-30 — documentation refresh CI/runtime verified
+
+- Updated `docs/CASE_STUDY.md` and `docs/DEMO_WALKTHROUGH.md` with the current PR #9 merge and post-merge verification evidence.
+- The documentation commits are included on `main` at `77e7c91f85955d501cbbc42e50515ac9cad960d7`.
+- [MetricGuard CI #459](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52786551780) passed, including the integration job.
+- [Compose Runtime Smoke](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52786551896) passed on the same commit.
+- Earlier CI runs #457 and #458 were cancelled when newer pushes superseded them; they are not failures and are not counted as successful validations. The later #459 run is the passing verification for the documentation changes.
+- The PR #9 dependency-audit caveat and remaining external acceptance gates remain as stated above. The project is not declared production-ready.
