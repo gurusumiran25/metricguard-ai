@@ -147,3 +147,15 @@ For a live demo, follow [the demo walkthrough](DEMO_WALKTHROUGH.md) and use only
 - [MetricGuard CI #401](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52290053648) and [Compose Runtime Smoke #116](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52290053599) both passed on that exact commit.
 - The PBIP report scaffold is authored and source-validated; it is not a Desktop-validated PBIX.
 - External acceptance gates remain open. The accelerated CI schedule is not evidence of a real persistent-runtime 08:07 tick, and no public production deployment is claimed.
+
+
+## Verification evidence update — 2026-12-30
+
+The earlier dated CI references above are historical examples and are superseded by the latest main-branch evidence:
+
+- PR #9 was squash-merged as commit `438288b50f28458e31a2ca976e170d7469d1c96b`.
+- [MetricGuard CI #456](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52785229283) and [Compose Runtime Smoke #171](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52785229339) both passed after merge.
+- The dependency audit pins patched Pillow to an immutable upstream Git commit and source-pin checks it. Pillow is excluded from pip-audit's PyPI-resolvable scan; the audit's CVE exception is narrowly scoped. Do not present this as pip-audit having scanned Pillow or as complete Pillow advisory coverage.
+- The latest documentation-only status update is commit `e73b24283b75728d912090fe2d326c0d7a2b9fa0`; its CI #457 is queued separately and must pass before that documentation commit is called CI-verified.
+
+Power BI Desktop/PBIX validation, persistent production-clock schedule observation, physical-device/accessibility review, genuine demo capture/publication, optional live OpenAI validation and any authorized hosted deployment remain outstanding. Phase 8 is not complete.
