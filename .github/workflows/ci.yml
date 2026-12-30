@@ -78,7 +78,7 @@ jobs:
               installed[key] = (name, version)
           assert installed, "No installed PyPI distributions found to audit"
           audit_lines = [f"{name}=={version}" for name, version in sorted(installed.values())]
-          Path("/tmp/metricguard-audit-requirements.txt").write_text("\\n".join(audit_lines) + "\\n")
+          Path("/tmp/metricguard-audit-requirements.txt").write_text("\n".join(audit_lines) + "\n")
           print(f"Auditing {len(audit_lines)} installed distributions; Pillow is separately source-pin verified.")
           PY
           pip-audit --strict --no-deps -r /tmp/metricguard-audit-requirements.txt
