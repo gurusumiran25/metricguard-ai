@@ -146,3 +146,53 @@ def test_every_dax_source_column_exists_in_its_backing_model():
         assert re.search(r"\b" + re.escape(column) + r"\b", source_sql[table], re.IGNORECASE), (
             f"DAX references missing source column {table}[{column}]"
         )
+
+
+def test_power_bi_visual_projections_resolve_to_real_model_fields():
+    import importlib.util
+
+    validator_path = ROOT / "scripts" / "validate_powerbi_project.py"
+    spec = importlib.util.spec_from_file_location("validate_powerbi_project", validator_path)
+    validator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(validator)
+
+    table_tmdl = (
+        POWER_BI / "MetricGuard_AI.SemanticModel" / "definition" / "tables" / "MetricGuardTables.tmdl"
+    ).read_text(encoding="utf-8")
+    model_fields = validator.parse_semantic_model_fields(table_tmdl)
+
+    valid_measure = {
+        "field": {"Measure": {"Expression": {"SourceRef": {"Entity": "KPI"}}, "Property": "Net Revenue"}},
+        "queryRef": "KPI.Net Revenue",
+    }
+    valid_column = {
+        "field": {"Column": {"Expression": {"SourceRef": {"Entity": "Incidents"}}, "Property": "title"}},
+        "queryRef": "Incidents.title",
+    }
+    invalid_column = {
+        "field": {"Column": {"Expression": {"SourceRef": {"Entity": "Incidents"}}, "Property": "missing_field"}},
+        "queryRef": "Incidents.missing_field",
+    }
+    invalid_measure = {
+        "field": {"Measure": {"Expression": {"SourceRef": {"Entity": "KPI"}}, "Property": "Missing Measure"}},
+        "queryRef": "KPI.Missing Measure",
+    }
+    mismatched_ref = {
+        "field": {"Column": {"Expression": {"SourceRef": {"Entity": "Checks"}}, "Property": "passed"}},
+        "queryRef": "Incidents.passed",
+    }
+
+    assert validator.validate_visual_projection(valid_measure, model_fields) is None
+    assert validator.validate_visual_projection(valid_column, model_fields) is None
+    assert "unknown column" in validator.validate_visual_projection(invalid_column, model_fields)
+    assert "unknown measure" in validator.validate_visual_projection(invalid_measure, model_fields)
+    assert "does not match" in validator.validate_visual_projection(mismatched_ref, model_fields)
+
+
+def test_power_bi_project_validator_checks_visual_field_bindings():
+    validator = (ROOT / "scripts" / "validate_powerbi_project.py").read_text(encoding="utf-8")
+
+    assert "parse_semantic_model_fields" in validator
+    assert "validate_visual_projection" in validator
+    assert "unknown semantic-model table" in validator
+    assert "does not match" in validator

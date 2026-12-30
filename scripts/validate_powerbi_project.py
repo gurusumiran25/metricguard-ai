@@ -34,6 +34,55 @@ def load_json(path: Path) -> dict:
     return value
 
 
+def parse_semantic_model_fields(table_tmdl: str) -> dict[str, dict[str, set[str]]]:
+    """Return real columns and measures declared under each TMDL table."""
+    fields: dict[str, dict[str, set[str]]] = {}
+    current_table: str | None = None
+    for line in table_tmdl.splitlines():
+        table_match = re.match(r"^table (.+)$", line)
+        if table_match:
+            current_table = table_match.group(1).strip().strip("'")
+            fields[current_table] = {"columns": set(), "measures": set()}
+            continue
+        if current_table is None:
+            continue
+        column_match = re.match(r"^\tcolumn ([A-Za-z_][A-Za-z0-9_]*)$", line)
+        measure_match = re.match(r"^\tmeasure '([^']+)'\s*=", line)
+        if column_match:
+            fields[current_table]["columns"].add(column_match.group(1))
+        if measure_match:
+            fields[current_table]["measures"].add(measure_match.group(1))
+    return fields
+
+
+def validate_visual_projection(
+    projection: dict, model_fields: dict[str, dict[str, set[str]]]
+) -> str | None:
+    """Ensure a report projection resolves to a declared model column or measure."""
+    field = projection.get("field", {})
+    field_kind = next((kind for kind in ("Column", "Measure") if kind in field), None)
+    if field_kind is None or len(field) != 1:
+        return "projection must reference exactly one Column or Measure"
+    reference = field[field_kind]
+    expression = reference.get("Expression", {}).get("SourceRef", {})
+    table = expression.get("Entity")
+    property_name = reference.get("Property")
+    if not isinstance(table, str) or not isinstance(property_name, str):
+        return "projection is missing a model table or property name"
+    if table not in model_fields:
+        return f"unknown semantic-model table {table!r}"
+    field_set = "columns" if field_kind == "Column" else "measures"
+    if property_name not in model_fields[table][field_set]:
+        return f"unknown {field_kind.lower()} {table}[{property_name}]"
+    expected_query_ref = f"{table}.{property_name}"
+    if projection.get("queryRef") != expected_query_ref:
+        return (
+            f"queryRef {projection.get('queryRef')!r} does not match "
+            f"the referenced field {expected_query_ref!r}"
+        )
+    return None
+
+
 def main() -> None:
     entry = load_json(POWERBI / "MetricGuard_AI.pbip")
     assert entry.get("version") == "1.0"
@@ -49,6 +98,7 @@ def main() -> None:
     table_file = MODEL / "definition/tables/MetricGuardTables.tmdl"
     table_tmdl = table_file.read_text(encoding="utf-8")
     relationships = (MODEL / "definition/relationships.tmdl").read_text(encoding="utf-8")
+    model_fields = parse_semantic_model_fields(table_tmdl)
     declared = {
         name.strip().strip("'")
         for name in re.findall(r"(?m)^table (.+)$", table_tmdl)
@@ -91,6 +141,8 @@ def main() -> None:
             for role in visual.get("visual", {}).get("query", {}).get("queryState", {}).values():
                 for projection in role.get("projections", []):
                     assert "field" in projection and "queryRef" in projection
+                    error = validate_visual_projection(projection, model_fields)
+                    assert error is None, f"{visual_path.relative_to(ROOT)}: {error}"
 
     visual_count = sum(len(list((REPORT / f"definition/pages/{page_id}/visuals").glob("*/visual.json"))) for page_id in EXPECTED_PAGES)
     assert visual_count == 15, f"Expected 15 authored visuals, found {visual_count}"
