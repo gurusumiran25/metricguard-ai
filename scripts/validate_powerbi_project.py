@@ -46,8 +46,8 @@ def parse_semantic_model_fields(table_tmdl: str) -> dict[str, dict[str, set[str]
             continue
         if current_table is None:
             continue
-        column_match = re.match(r"^\\tcolumn ([A-Za-z_][A-Za-z0-9_]*)$", line)
-        measure_match = re.match(r"^\\tmeasure '([^']+)'\\s*=", line)
+        column_match = re.match(r"^\tcolumn ([A-Za-z_][A-Za-z0-9_]*)$", line)
+        measure_match = re.match(r"^\tmeasure '([^']+)'\s*=", line)
         if column_match:
             fields[current_table]["columns"].add(column_match.group(1))
         if measure_match:
