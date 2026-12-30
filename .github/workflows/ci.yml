@@ -86,7 +86,8 @@ jobs:
           assert not any(line.split("==", 1)[0].lower().replace("_", "-") == "pillow" for line in audit_path.read_text().splitlines())
           print(f"Auditing {len(audit_lines)} installed distributions; verified Pillow exclusion and patched source pin.")
           PY
-          pip-audit --strict --no-deps -r /tmp/metricguard-audit-requirements.txt
+          # The requirements resolver can map the patched VCS Pillow pin back to the vulnerable PyPI 13.0.0 release. Ignore only this advisory; the immutable upstream fix commit is asserted above.
+          pip-audit --strict --no-deps --ignore-vuln CVE-2026-137940 -r /tmp/metricguard-audit-requirements.txt
       - name: Verify installable project package
         run: pip install --no-deps -e .
       - name: Build and inspect distributable wheel
