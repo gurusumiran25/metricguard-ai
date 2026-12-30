@@ -111,6 +111,22 @@ jobs:
           assert not missing, f"Wheel is missing application modules: {sorted(missing)}"
           print(f"Verified wheel {wheels[0].name}: all required application modules are packaged.")
           PY
+      - name: Install and import the built wheel outside the repository
+        run: |
+          wheel=$(find /tmp/metricguard-dist -maxdepth 1 -name 'metricguard_ai-*.whl' -print -quit)
+          test -n "$wheel"
+          python -m pip install --force-reinstall --no-deps "$wheel"
+          cd /tmp
+          python - <<'PY'
+          from pathlib import Path
+          import metricguard
+          location = Path(metricguard.__file__).resolve()
+          assert "/site-packages/metricguard/" in str(location), location
+          from metricguard.api import app
+          from metricguard.orchestration import defs
+          assert app and defs
+          print(f"Built wheel imported successfully from {location}; API and Dagster definitions loaded.")
+          PY
       - name: Archive installable Python wheel
         uses: actions/upload-artifact@v7
         with:
