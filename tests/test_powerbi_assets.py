@@ -53,7 +53,10 @@ def test_power_bi_project_structure_validator_is_in_ci():
 
     assert "EXPECTED_TABLES" in validator
     assert "EXPECTED_PAGES" in validator
-    assert "crossFilteringBehavior: oneDirection" in validator
+    assert "crossFilteringBehavior" in validator
+    assert '"oneDirection"' in validator
+    assert '"fromCardinality"' in validator
+    assert '"toCardinality"' in validator
     assert "python scripts/validate_powerbi_project.py" in workflow
 
 
@@ -215,3 +218,43 @@ def test_power_bi_relationship_endpoints_resolve_to_model_columns():
     assert "unknown relationship table" in validator.validate_relationship_endpoint("Ghost.batch_id", fields)
     assert "unknown relationship column" in validator.validate_relationship_endpoint("KPI.missing_key", fields)
     assert "invalid relationship endpoint" in validator.validate_relationship_endpoint("KPI", fields)
+
+
+
+
+def test_power_bi_relationships_put_many_side_first_and_unique_side_second():
+    """Power BI relationship From is the many side; To is the one side."""
+    relationships = (
+        POWER_BI / "MetricGuard_AI.SemanticModel" / "definition" / "relationships.tmdl"
+    ).read_text(encoding="utf-8")
+    expected = {
+        "KPI_CategorySales": ("'Category Sales'.batch_id", "KPI.batch_id"),
+        "KPI_CitySales": ("'City Sales'.batch_id", "KPI.batch_id"),
+        "KPI_Orders": ("Orders.batch_id", "KPI.batch_id"),
+        "KPI_Payments": ("Payments.batch_id", "KPI.batch_id"),
+        "KPI_Refunds": ("Refunds.batch_id", "KPI.batch_id"),
+        "KPI_Evaluations": ("Evaluations.batch_id", "KPI.batch_id"),
+        "Evaluations_Checks": ("Checks.evaluation_id", "Evaluations.evaluation_id"),
+        "KPI_Incidents": ("Incidents.batch_id", "KPI.batch_id"),
+    }
+    blocks = []
+    name = None
+    props = {}
+    for line in relationships.splitlines():
+        if line.startswith("relationship "):
+            if name is not None:
+                blocks.append((name, props))
+            name = line.removeprefix("relationship ").strip()
+            props = {}
+        elif name is not None and ": " in line:
+            key, value = line.strip().split(": ", 1)
+            props[key] = value
+    if name is not None:
+        blocks.append((name, props))
+    assert {item[0] for item in blocks} == set(expected)
+    for relationship_name, properties in blocks:
+        assert properties["fromColumn"] == expected[relationship_name][0]
+        assert properties["toColumn"] == expected[relationship_name][1]
+        assert properties["fromCardinality"] == "many"
+        assert properties["toCardinality"] == "one"
+        assert properties["crossFilteringBehavior"] == "oneDirection"

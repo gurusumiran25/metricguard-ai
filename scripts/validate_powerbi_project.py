@@ -133,15 +133,41 @@ def main() -> None:
     assert table_tmdl.count("measure '") >= 14
 
     expected_relationships = {
-        "KPI_CategorySales", "KPI_CitySales", "KPI_Orders", "KPI_Payments",
-        "KPI_Refunds", "KPI_Evaluations", "Evaluations_Checks", "KPI_Incidents",
+        "KPI_CategorySales": ("'Category Sales'.batch_id", "KPI.batch_id"),
+        "KPI_CitySales": ("'City Sales'.batch_id", "KPI.batch_id"),
+        "KPI_Orders": ("Orders.batch_id", "KPI.batch_id"),
+        "KPI_Payments": ("Payments.batch_id", "KPI.batch_id"),
+        "KPI_Refunds": ("Refunds.batch_id", "KPI.batch_id"),
+        "KPI_Evaluations": ("Evaluations.batch_id", "KPI.batch_id"),
+        "Evaluations_Checks": ("Checks.evaluation_id", "Evaluations.evaluation_id"),
+        "KPI_Incidents": ("Incidents.batch_id", "KPI.batch_id"),
     }
-    actual_relationships = set(re.findall(r"(?m)^relationship (.+)$", relationships))
-    assert actual_relationships == expected_relationships
-    assert relationships.count("crossFilteringBehavior: oneDirection") == 8
-    for endpoint in re.findall(r"(?m)^\t(?:fromColumn|toColumn): (.+)$", relationships):
-        error = validate_relationship_endpoint(endpoint, model_fields)
-        assert error is None, error
+    relationship_blocks = []
+    current_name = None
+    current_properties = {}
+    for line in relationships.splitlines():
+        if line.startswith("relationship "):
+            if current_name is not None:
+                relationship_blocks.append((current_name, current_properties))
+            current_name = line.removeprefix("relationship ").strip()
+            current_properties = {}
+        elif current_name is not None and ": " in line:
+            key, value = line.strip().split(": ", 1)
+            current_properties[key] = value
+    if current_name is not None:
+        relationship_blocks.append((current_name, current_properties))
+    assert {name for name, _ in relationship_blocks} == set(expected_relationships)
+    assert len(relationship_blocks) == len(expected_relationships)
+    for name, properties in relationship_blocks:
+        expected_from, expected_to = expected_relationships[name]
+        assert properties.get("fromColumn") == expected_from, f"{name}: incorrect many-side endpoint"
+        assert properties.get("toColumn") == expected_to, f"{name}: incorrect one-side endpoint"
+        assert properties.get("fromCardinality") == "many", f"{name}: from side must be many"
+        assert properties.get("toCardinality") == "one", f"{name}: to side must be one"
+        assert properties.get("crossFilteringBehavior") == "oneDirection", f"{name}: expected single direction"
+        for endpoint in (properties["fromColumn"], properties["toColumn"]):
+            error = validate_relationship_endpoint(endpoint, model_fields)
+            assert error is None, error
 
     pages_meta = load_json(REPORT / "definition/pages/pages.json")
     assert set(pages_meta["pageOrder"]) == set(EXPECTED_PAGES)
