@@ -60,7 +60,7 @@ def validate_relationship_endpoint(
     endpoint: str, model_fields: dict[str, dict[str, set[str]]]
 ) -> str | None:
     """Ensure a relationship endpoint resolves to a declared model column."""
-    match = re.fullmatch(r"(?:'([^']+)'|([A-Za-z_][A-Za-z0-9_ ]*))\\.([A-Za-z_][A-Za-z0-9_]*)", endpoint.strip())
+    match = re.fullmatch(r"(?:'([^']+)'|([A-Za-z_][A-Za-z0-9_ ]*))\.([A-Za-z_][A-Za-z0-9_]*)", endpoint.strip())
     if not match:
         return f"invalid relationship endpoint {endpoint!r}"
     table = match.group(1) or match.group(2).strip()
