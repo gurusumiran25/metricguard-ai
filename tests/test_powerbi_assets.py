@@ -53,7 +53,10 @@ def test_power_bi_project_structure_validator_is_in_ci():
 
     assert "EXPECTED_TABLES" in validator
     assert "EXPECTED_PAGES" in validator
-    assert "crossFilteringBehavior: oneDirection" in validator
+    assert "crossFilteringBehavior" in validator
+    assert '"oneDirection"' in validator
+    assert '"fromCardinality"' in validator
+    assert '"toCardinality"' in validator
     assert "python scripts/validate_powerbi_project.py" in workflow
 
 
