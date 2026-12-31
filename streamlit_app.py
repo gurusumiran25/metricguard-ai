@@ -99,6 +99,17 @@ st.markdown(
             width: 50% !important;
             justify-self: center !important;
         }
+        /* BaseWeb's animated indicator assumes one horizontal row. The
+           responsive grid breaks its positioning, so use a selected-tab
+           surface instead of an underline that can cross the final label. */
+        [data-testid="stTabs"] div[data-baseweb="tab-highlight"] {
+            display: none !important;
+        }
+        [data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+            background: rgba(255, 75, 75, 0.09) !important;
+            border-radius: 0.5rem !important;
+            font-weight: 650 !important;
+        }
     }
     </style>
     """,
