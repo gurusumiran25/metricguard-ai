@@ -688,3 +688,13 @@ The portfolio demo walkthrough and project summary were refreshed to remove stal
 - The automated baseline is green, but the passing workflows do not establish Power BI Desktop refresh/render/reconciliation and PBIX save, a persistent production-clock 08:07 Asia/Kolkata schedule tick, physical-device/accessibility review, or genuine portfolio demo capture/publication.
 - The Git-sourced patched Pillow build remains outside pip-audit's PyPI-resolvable installed-package scan; this limitation is unchanged.
 - No production deployment or GitHub release is claimed. Phase 8 and production release remain in progress until applicable external acceptance evidence is captured.
+
+
+## 2026-12-31 — Documentation checkpoint CI/runtime verified
+
+- Documentation checkpoint commit: `61a7ec5d5157ad9c77875b7608f25b617a6fb758`.
+- [MetricGuard CI #472](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52913949998) passed on that commit.
+- [Compose Runtime Smoke #187](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52913949995) passed on that commit.
+- Both jobs completed successfully. The preceding main commit's CI #471 and Runtime Smoke #186 also passed.
+- The verified repository acceptance state remains unchanged: source-controlled PBIP structure and PostgreSQL source reconciliation are automated; Power BI Desktop refresh/render/KPI reconciliation and PBIX save remain unverified; the real persistent 08:07 Asia/Kolkata tick remains unobserved; physical-device/accessibility review and genuine portfolio demo publication remain outstanding.
+- No production deployment or GitHub release is claimed. The patched Git-sourced Pillow build remains outside pip-audit's PyPI-resolvable scan.
