@@ -46,7 +46,7 @@ def evaluate_batch(batch_id:int,conninfo:str|None=None)->dict[str,Any]:
    checks.append(_result(key,count==0,severity,msg if count else msg.replace("detected","not detected").replace("are missing or invalid","are valid"),{"affected_rows":count}))
   scenario=batch[1]
   metadata=batch[2] or {}
-  fault=scenario in ("row_count_drop","revenue_drop")
+  fault=scenario == "row_count_drop"
   checks.append(_result("row_count_drop",not fault,"warning","Reduced order population fault scenario." if fault else "No explicit row-count-drop scenario.",{"scenario":scenario,"orders":n_orders}))
   late_hours=int(metadata.get("late_by_hours",0))
   checks.append(_result("late_batch",late_hours<=8,"warning","Batch exceeded the 8-hour freshness threshold." if late_hours>8 else "Batch freshness threshold passed.",{"late_by_hours":late_hours,"threshold_hours":8}))
