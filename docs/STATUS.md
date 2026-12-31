@@ -676,3 +676,15 @@ The portfolio demo walkthrough and project summary were refreshed to remove stal
 - [Compose Runtime Smoke](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52786551896) passed on the same commit.
 - Earlier CI runs #457 and #458 were cancelled when newer pushes superseded them; they are not failures and are not counted as successful validations. The later #459 run is the passing verification for the documentation changes.
 - The PR #9 dependency-audit caveat and remaining external acceptance gates remain as stated above. The project is not declared production-ready.
+
+
+## 2026-12-31 — PR #10–#14 and main-branch acceptance checkpoint
+
+- Current main commit: `e6e4a74a454c55ddc492a0ce5a2bfcf3f8039d36`.
+- PRs [#10](https://github.com/gurusumiran25/metricguard-ai/pull/10) through [#14](https://github.com/gurusumiran25/metricguard-ai/pull/14) have been merged. The changes strengthen installed-wheel verification, Power BI visual-to-model field validation, relationship endpoint validation, relationship declaration completeness, and explicit many-to-one/single-direction relationship cardinality.
+- Latest post-merge [MetricGuard CI #471](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52810471165) passed on the current main commit.
+- Latest post-merge [Compose Runtime Smoke #186](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52810471139) passed on the same commit.
+- Repository tree and open issue state were checked at this checkpoint; no open issues were returned. The PR #14 merge leaves no outstanding PR from this workstream.
+- The automated baseline is green, but the passing workflows do not establish Power BI Desktop refresh/render/reconciliation and PBIX save, a persistent production-clock 08:07 Asia/Kolkata schedule tick, physical-device/accessibility review, or genuine portfolio demo capture/publication.
+- The Git-sourced patched Pillow build remains outside pip-audit's PyPI-resolvable installed-package scan; this limitation is unchanged.
+- No production deployment or GitHub release is claimed. Phase 8 and production release remain in progress until applicable external acceptance evidence is captured.
