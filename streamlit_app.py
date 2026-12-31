@@ -154,7 +154,7 @@ if trust_state != "Healthy":
     st.warning(f"Data trust requires attention: {trust_state}. Review failed checks before relying on these KPIs.")
 
 overview_tab, trust_tab, incidents_tab, pipeline_tab, copilot_tab = st.tabs(
-    ["Business performance", "Data trust", "Incident operations", "Pipeline operations", "AI copilot"]
+    ["Business", "Trust", "Incidents", "Pipeline", "Copilot"]
 )
 
 with overview_tab:
