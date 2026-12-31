@@ -112,10 +112,6 @@ st.markdown(
             border-bottom: 0 !important;
             box-shadow: none !important;
         }
-        /* removed original highlight selector */
-        /*
-            display: none !important;
-        }
         [data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
             background: rgba(255, 75, 75, 0.09) !important;
             border-radius: 0.5rem !important;
