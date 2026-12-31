@@ -20,7 +20,7 @@ EXPECTED = {
     "late_batch": "late_batch",
     "missing_payment_file": "missing_payments",
     "row_count_drop": "row_count_drop",
-    "revenue_drop": "row_count_drop",
+    "revenue_drop": "payment_order_reconciliation",
     "invalid_timestamp": "invalid_order_timestamp",
     "unexpected_category": "unexpected_category",
     "schema_drift": "schema_drift",
