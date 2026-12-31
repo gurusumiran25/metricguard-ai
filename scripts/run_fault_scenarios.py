@@ -20,7 +20,7 @@ EXPECTED = {
     "late_batch": "late_batch",
     "missing_payment_file": "missing_payments",
     "row_count_drop": "row_count_drop",
-    "revenue_drop": "row_count_drop",
+    "revenue_drop": "payment_order_reconciliation",
     "invalid_timestamp": "invalid_order_timestamp",
     "unexpected_category": "unexpected_category",
     "schema_drift": "schema_drift",
@@ -58,6 +58,8 @@ def main() -> None:
         detected = expected_key in failed_keys
         if not detected:
             raise AssertionError(f"{scenario}: expected {expected_key}; failed checks={sorted(failed_keys)}")
+        if scenario == "revenue_drop" and "row_count_drop" in failed_keys:
+            raise AssertionError("revenue_drop incorrectly triggered the row_count_drop check")
         scenario_results.append({
             "scenario": scenario,
             "expected_check": expected_key,

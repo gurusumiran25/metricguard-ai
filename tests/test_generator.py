@@ -23,9 +23,9 @@ def test_web_journey_is_linked_to_order():
 
 
 def test_duplicate_orders_fault_is_injected():
-    clean = generate_batch(date(2026, 12, 22), "clean", seed=42)
-    faulty = generate_batch(date(2026, 12, 22), "duplicate_orders", seed=42)
-    assert len(faulty["orders"]) == len(clean["orders"]) + 1
+    clean = generate_batch(date(2026, 12, 22), "duplicate_orders", seed=42)
+    baseline = generate_batch(date(2026, 12, 22), "clean", seed=42)
+    assert len(clean["orders"]) == len(baseline["orders"]) + 1
 
 
 def test_negative_payment_fault_is_injected():
@@ -34,6 +34,14 @@ def test_negative_payment_fault_is_injected():
 
 def test_missing_payment_file_fault_is_injected():
     assert generate_batch(date(2026, 12, 22), "missing_payment_file", seed=42)["payments"] == []
+
+
+def test_revenue_drop_preserves_orders_and_removes_successful_payments():
+    clean = generate_batch(date(2026, 12, 22), "clean", seed=42)
+    faulty = generate_batch(date(2026, 12, 22), "revenue_drop", seed=42)
+    assert len(faulty["orders"]) == len(clean["orders"])
+    assert len(faulty["payments"]) < len(clean["payments"])
+    assert len(faulty["payments"]) <= len(clean["payments"]) // 3
 
 
 def test_late_batch_fault_is_in_metadata():

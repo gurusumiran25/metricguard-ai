@@ -62,10 +62,12 @@ def generate_batch(business_date: date, scenario: Scenario | str = Scenario.CLEA
     elif scenario == Scenario.UNKNOWN_PRODUCT and orders: orders[0]["product_id"] = "P-UNKNOWN"
     elif scenario == Scenario.ROW_COUNT_DROP: orders = orders[:max(1, len(orders)//3)]
     elif scenario == Scenario.REVENUE_DROP:
-        orders = orders[:max(1, len(orders)//3)]
-        ids = {o["order_id"] for o in orders}
-        payments = [p for p in payments if p["order_id"] in ids]
-        refunds = [r for r in refunds if r["order_id"] in ids]
+        # Preserve the order population but remove most successful payments so
+        # payment-to-order reconciliation detects revenue leakage independently
+        # from the row-count-drop scenario.
+        retained_order_ids = {order["order_id"] for order in orders[:max(1, len(orders)//3)]}
+        payments = [payment for payment in payments if payment["order_id"] in retained_order_ids]
+        refunds = [refund for refund in refunds if refund["order_id"] in retained_order_ids]
     elif scenario == Scenario.INVALID_TIMESTAMP and orders: orders[0]["order_ts"] = "not-a-timestamp"
     elif scenario == Scenario.UNEXPECTED_CATEGORY: products[0]["category"] = "Unclassified-Category"
     elif scenario == Scenario.SCHEMA_DRIFT and orders:
