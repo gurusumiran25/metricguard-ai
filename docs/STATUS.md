@@ -698,3 +698,16 @@ The portfolio demo walkthrough and project summary were refreshed to remove stal
 - Both jobs completed successfully. The preceding main commit's CI #471 and Runtime Smoke #186 also passed.
 - The verified repository acceptance state remains unchanged: source-controlled PBIP structure and PostgreSQL source reconciliation are automated; Power BI Desktop refresh/render/KPI reconciliation and PBIX save remain unverified; the real persistent 08:07 Asia/Kolkata tick remains unobserved; physical-device/accessibility review and genuine portfolio demo publication remain outstanding.
 - No production deployment or GitHub release is claimed. The patched Git-sourced Pillow build remains outside pip-audit's PyPI-resolvable scan.
+
+
+## 2026-12-31 — PR #15 revenue-drop fault independence and post-merge acceptance
+
+- PR [#15](https://github.com/gurusumiran25/metricguard-ai/pull/15) was squash-merged to main. Merge commit: `28ccddd2826a6f2b21f0453fa0b2635c57b8fc31`.
+- The revenue-drop generator now preserves the order population while reducing successful payments, so the scenario represents payment/revenue leakage rather than a simultaneous order-count reduction.
+- The trust evaluator keeps the `row_count_drop` check specific to the explicit row-count-drop scenario. The fault runner expects `payment_order_reconciliation` for `revenue_drop` and rejects any simultaneous `row_count_drop` failure.
+- Added regression coverage that verifies the revenue-drop scenario preserves orders and reduces payments.
+- PR-head [MetricGuard CI #474](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52915470340) and [Compose Runtime Smoke #189](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52915470332) passed.
+- Post-merge main [MetricGuard CI #475](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52917016579) and [Compose Runtime Smoke #190](https://github.com/gurusumiran25/metricguard-ai/actions/runs/52917016591) both completed successfully.
+- Repository state was rechecked: no open pull requests and no published GitHub releases were returned. This is a verified main-branch code/CI checkpoint, not a production release.
+- Remaining external acceptance boundaries are unchanged: Power BI Desktop refresh/render/reconciliation and PBIX save; a persistent real-clock 08:07 Asia/Kolkata Dagster tick; physical-device/accessibility review; genuine portfolio demo capture/publication; optional live-provider validation; and hosted deployment if pursued. The accelerated CI schedule check does not prove a real production-clock tick.
+- The Git-sourced patched Pillow build remains outside pip-audit's PyPI-resolvable installed-package scan. Do not interpret the PyPI dependency audit as complete Pillow advisory coverage.
