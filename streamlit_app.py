@@ -102,7 +102,18 @@ st.markdown(
         /* BaseWeb's animated indicator assumes one horizontal row. The
            responsive grid breaks its positioning, so use a selected-tab
            surface instead of an underline that can cross the final label. */
-        [data-testid="stTabs"] div[data-baseweb="tab-highlight"] {
+        [data-testid="stTabs"] [data-baseweb="tab-highlight"],
+        [data-testid="stTabs"] [data-baseweb="tab-border"] {
+            display: none !important;
+            height: 0 !important;
+            border: 0 !important;
+        }
+        [data-testid="stTabs"] [role="tab"] {
+            border-bottom: 0 !important;
+            box-shadow: none !important;
+        }
+        /* removed original highlight selector */
+        /*
             display: none !important;
         }
         [data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
