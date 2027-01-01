@@ -159,3 +159,13 @@ The earlier dated CI references above are historical examples and are superseded
 - The latest documentation-only status update is commit `e73b24283b75728d912090fe2d326c0d7a2b9fa0`; its CI #457 is queued separately and must pass before that documentation commit is called CI-verified.
 
 Power BI Desktop/PBIX validation, persistent production-clock schedule observation, physical-device/accessibility review, genuine demo capture/publication, optional live OpenAI validation and any authorized hosted deployment remain outstanding. Phase 8 is not complete.
+
+
+## 2027-01-01 — Latest main-branch acceptance evidence
+
+- PR [#18](https://github.com/gurusumiran25/metricguard-ai/pull/18), “Remove residual mobile tab indicator”, was squash-merged as `100c6385b0e755d175057cc4de2dafc68652c67e`. Its PR-head MetricGuard CI and Compose Runtime Smoke both passed before merge.
+- Post-merge [MetricGuard CI](https://github.com/gurusumiran25/metricguard-ai/actions/runs/53100363573) and [Compose Runtime Smoke](https://github.com/gurusumiran25/metricguard-ai/actions/runs/53100363597) both passed on main.
+- Browser acceptance asserts Copilot is selected at desktop and 390×844 mobile viewports and waits for the tab-indicator transition before screenshots. Both screenshots were inspected; the selected label and indicator align, and the five mobile navigation labels remain readable.
+- The superseded PR #17 was closed. No open pull requests or issues were present at the checkpoint.
+- These checks strengthen automated browser acceptance; they do not replace physical-device accessibility review, Power BI Desktop/PBIX validation, persistent production-clock schedule evidence, live OpenAI validation, genuine portfolio demo capture, or hosted deployment acceptance. The Git-sourced Pillow audit limitation described above is unchanged.
+
