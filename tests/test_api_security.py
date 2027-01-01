@@ -23,24 +23,42 @@ def test_liveness_is_public_and_does_not_depend_on_database(monkeypatch):
 
 
 def test_protected_route_rejects_missing_token(monkeypatch):
-    monkeypatch.setenv("METRICGUARD_API_TOKEN", "test-token")
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token-for-unit-tests-0123456789abcdef0123456789")
     response = TestClient(api.app).get("/batches")
     assert response.status_code == 401
     assert response.headers.get("www-authenticate") == "Bearer"
 
 
 def test_protected_route_rejects_invalid_token(monkeypatch):
-    monkeypatch.setenv("METRICGUARD_API_TOKEN", "test-token")
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token-for-unit-tests-0123456789abcdef0123456789")
     response = TestClient(api.app).get("/batches", headers={"Authorization": "Bearer wrong"})
     assert response.status_code == 401
 
 
 def test_protected_route_accepts_valid_token(monkeypatch):
-    monkeypatch.setenv("METRICGUARD_API_TOKEN", "test-token")
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token-for-unit-tests-0123456789abcdef0123456789")
     monkeypatch.setattr(api, "query", lambda sql, params=(): [{"batch_id": 9}])
     response = TestClient(api.app).get("/batches", headers={"Authorization": "Bearer test-token"})
     assert response.status_code == 200
     assert response.json() == [{"batch_id": 9}]
+
+
+def test_short_server_token_fails_closed(monkeypatch):
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "too-short")
+    response = TestClient(api.app).get("/batches")
+    assert response.status_code == 503
+    assert "32 random bytes" in response.json()["detail"]
+
+
+def test_short_admin_token_fails_closed(monkeypatch):
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token-for-unit-tests-0123456789abcdef0123456789")
+    monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "too-short")
+    response = TestClient(api.app).post(
+        "/incidents/42/acknowledge",
+        headers={"Authorization": "Bearer read-token-for-unit-tests-0123456789abcdef0123456789"},
+    )
+    assert response.status_code == 503
+    assert "32 random bytes" in response.json()["detail"]
 
 
 def test_missing_server_token_fails_closed(monkeypatch):
@@ -50,8 +68,8 @@ def test_missing_server_token_fails_closed(monkeypatch):
 
 
 def test_read_token_cannot_mutate_incidents(monkeypatch):
-    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token")
-    monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "admin-token")
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token-for-unit-tests-0123456789abcdef0123456789")
+    monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "admin-token-for-unit-tests-0123456789abcdef0123456789")
     response = TestClient(api.app).post(
         "/incidents/42/acknowledge",
         headers={"Authorization": "Bearer read-token"},
@@ -60,8 +78,8 @@ def test_read_token_cannot_mutate_incidents(monkeypatch):
 
 
 def test_admin_token_can_reach_incident_mutation(monkeypatch):
-    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token")
-    monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "admin-token")
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token-for-unit-tests-0123456789abcdef0123456789")
+    monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "admin-token-for-unit-tests-0123456789abcdef0123456789")
     monkeypatch.setattr(api, "query", lambda sql, params=(): [{"incident_id": 42, "status": "acknowledged"}])
     response = TestClient(api.app).post(
         "/incidents/42/acknowledge",
@@ -72,8 +90,8 @@ def test_admin_token_can_reach_incident_mutation(monkeypatch):
 
 
 def test_identical_read_and_admin_tokens_fail_closed(monkeypatch):
-    monkeypatch.setenv("METRICGUARD_API_TOKEN", "shared-token")
-    monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "shared-token")
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "shared-token-for-unit-tests-0123456789abcdef0123456789")
+    monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "shared-token-for-unit-tests-0123456789abcdef0123456789")
     response = TestClient(api.app).post(
         "/incidents/42/acknowledge",
         headers={"Authorization": "Bearer shared-token"},
@@ -83,7 +101,7 @@ def test_identical_read_and_admin_tokens_fail_closed(monkeypatch):
 
 
 def test_missing_admin_token_fails_closed(monkeypatch):
-    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token")
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token-for-unit-tests-0123456789abcdef0123456789")
     monkeypatch.delenv("METRICGUARD_ADMIN_TOKEN", raising=False)
     response = TestClient(api.app).post(
         "/incidents/42/acknowledge",
@@ -125,7 +143,7 @@ def test_every_non_health_route_declares_an_auth_dependency():
 
 
 def test_copilot_fallback_returns_plain_language_bullets(monkeypatch):
-    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token")
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token-for-unit-tests-0123456789abcdef0123456789")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     def fake_query(sql, params=()):
@@ -198,7 +216,7 @@ def test_health_returns_generic_503_when_database_is_unavailable(monkeypatch):
 
 
 def test_admin_route_rejects_wrong_admin_token(monkeypatch):
-    monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "correct-admin-token")
+    monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "correct-admin-token-for-unit-tests-0123456789abcdef0123456789")
     response = TestClient(api.app).post(
         "/quality/16/evaluate",
         headers={"Authorization": "Bearer incorrect-admin-token"},
