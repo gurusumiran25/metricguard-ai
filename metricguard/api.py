@@ -15,10 +15,10 @@ bearer_scheme = HTTPBearer(auto_error=False)
 def require_api_token(credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)) -> None:
     """Require a configured bearer token for every non-health API route."""
     expected = os.getenv("METRICGUARD_API_TOKEN", "").strip()
-    if not expected:
+    if len(expected) < 43:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="API authentication is not configured.",
+            detail="API authentication is not configured safely; use a token generated from at least 32 random bytes.",
         )
     supplied = credentials.credentials if credentials and credentials.scheme.lower() == "bearer" else ""
     if not supplied or not secrets.compare_digest(supplied, expected):
@@ -31,10 +31,10 @@ def require_admin_token(credentials: HTTPAuthorizationCredentials | None = Depen
     """Require a separate admin credential for state-changing operations."""
     expected = os.getenv("METRICGUARD_ADMIN_TOKEN", "").strip()
     read_token = os.getenv("METRICGUARD_API_TOKEN", "").strip()
-    if not expected or not read_token or secrets.compare_digest(expected, read_token):
+    if len(expected) < 43 or len(read_token) < 43 or secrets.compare_digest(expected, read_token):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Admin authorization is not configured safely.",
+            detail="Admin authorization is not configured safely; use distinct tokens generated from at least 32 random bytes.",
         )
     supplied = credentials.credentials if credentials and credentials.scheme.lower() == "bearer" else ""
     if not supplied or not secrets.compare_digest(supplied, expected):

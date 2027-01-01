@@ -8,7 +8,7 @@ from metricguard import api
 
 
 def _stub_evidence_queries(monkeypatch):
-    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token")
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token-for-unit-tests-0123456789abcdef0123456789")
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     batch = {
         "batch_id": 21,
@@ -45,7 +45,7 @@ def _stub_evidence_queries(monkeypatch):
 def _ask():
     return TestClient(api.app).post(
         "/copilot/ask",
-        headers={"Authorization": "Bearer read-token"},
+        headers={"Authorization": "Bearer read-token-for-unit-tests-0123456789abcdef0123456789"},
         json={"question": "Summarize this batch", "batch_id": 21},
     )
 
