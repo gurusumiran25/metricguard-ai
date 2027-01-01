@@ -105,7 +105,7 @@ def test_missing_admin_token_fails_closed(monkeypatch):
     monkeypatch.delenv("METRICGUARD_ADMIN_TOKEN", raising=False)
     response = TestClient(api.app).post(
         "/incidents/42/acknowledge",
-        headers={"Authorization": "Bearer read-token"},
+        headers={"Authorization": "Bearer read-token-for-unit-tests-0123456789abcdef0123456789"},
     )
     assert response.status_code == 503
 
@@ -216,10 +216,11 @@ def test_health_returns_generic_503_when_database_is_unavailable(monkeypatch):
 
 
 def test_admin_route_rejects_wrong_admin_token(monkeypatch):
+    monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token-for-unit-tests-0123456789abcdef0123456789")
     monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "correct-admin-token-for-unit-tests-0123456789abcdef0123456789")
     response = TestClient(api.app).post(
         "/quality/16/evaluate",
-        headers={"Authorization": "Bearer incorrect-admin-token"},
+        headers={"Authorization": "Bearer incorrect-admin-token-for-unit-tests-0123456789abcdef0123456789"},
     )
 
     assert response.status_code == 403
