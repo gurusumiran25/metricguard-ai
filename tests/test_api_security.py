@@ -181,7 +181,7 @@ def test_copilot_fallback_returns_plain_language_bullets(monkeypatch):
     monkeypatch.setattr(api, "query", fake_query)
     response = TestClient(api.app).post(
         "/copilot/ask",
-        headers={"Authorization": "Bearer read-token"},
+        headers={"Authorization": "Bearer read-token-for-unit-tests-0123456789abcdef0123456789"},
         json={"question": "Explain this batch in simple terms", "batch_id": 16},
     )
 
