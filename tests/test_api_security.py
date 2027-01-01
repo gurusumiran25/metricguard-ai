@@ -38,7 +38,7 @@ def test_protected_route_rejects_invalid_token(monkeypatch):
 def test_protected_route_accepts_valid_token(monkeypatch):
     monkeypatch.setenv("METRICGUARD_API_TOKEN", "read-token-for-unit-tests-0123456789abcdef0123456789")
     monkeypatch.setattr(api, "query", lambda sql, params=(): [{"batch_id": 9}])
-    response = TestClient(api.app).get("/batches", headers={"Authorization": "Bearer test-token"})
+    response = TestClient(api.app).get("/batches", headers={"Authorization": "Bearer read-token-for-unit-tests-0123456789abcdef0123456789"})
     assert response.status_code == 200
     assert response.json() == [{"batch_id": 9}]
 
@@ -72,7 +72,7 @@ def test_read_token_cannot_mutate_incidents(monkeypatch):
     monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "admin-token-for-unit-tests-0123456789abcdef0123456789")
     response = TestClient(api.app).post(
         "/incidents/42/acknowledge",
-        headers={"Authorization": "Bearer read-token"},
+        headers={"Authorization": "Bearer read-token-for-unit-tests-0123456789abcdef0123456789"},
     )
     assert response.status_code == 403
 
@@ -83,7 +83,7 @@ def test_admin_token_can_reach_incident_mutation(monkeypatch):
     monkeypatch.setattr(api, "query", lambda sql, params=(): [{"incident_id": 42, "status": "acknowledged"}])
     response = TestClient(api.app).post(
         "/incidents/42/acknowledge",
-        headers={"Authorization": "Bearer admin-token"},
+        headers={"Authorization": "Bearer admin-token-for-unit-tests-0123456789abcdef0123456789"},
     )
     assert response.status_code == 200
     assert response.json()["status"] == "acknowledged"
@@ -94,10 +94,10 @@ def test_identical_read_and_admin_tokens_fail_closed(monkeypatch):
     monkeypatch.setenv("METRICGUARD_ADMIN_TOKEN", "shared-token-for-unit-tests-0123456789abcdef0123456789")
     response = TestClient(api.app).post(
         "/incidents/42/acknowledge",
-        headers={"Authorization": "Bearer shared-token"},
+        headers={"Authorization": "Bearer shared-token-for-unit-tests-0123456789abcdef0123456789"},
     )
     assert response.status_code == 503
-    assert response.json() == {"detail": "Admin authorization is not configured safely."}
+    assert response.json() == {"detail": "Admin authorization is not configured safely; use distinct tokens generated from at least 32 random bytes."}
 
 
 def test_missing_admin_token_fails_closed(monkeypatch):
