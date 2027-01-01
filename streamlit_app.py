@@ -72,32 +72,29 @@ st.markdown(
         }
         [data-testid="stTabs"] [role="tablist"],
         [data-testid="stTabs"] div[data-baseweb="tab-list"] {
-            display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            align-items: stretch !important;
-            gap: 0.45rem !important;
-            overflow: visible !important;
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            justify-content: flex-start !important;
+            gap: 0.25rem !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
             width: 100% !important;
+            scrollbar-width: thin !important;
         }
         [data-testid="stTabs"] button[role="tab"],
         [data-testid="stTabs"] div[data-baseweb="tab"] {
             box-sizing: border-box !important;
-            width: 100% !important;
-            min-width: 0 !important;
+            flex: 0 0 auto !important;
+            width: auto !important;
+            min-width: max-content !important;
             height: auto !important;
             min-height: 2.8rem !important;
-            padding: 0.6rem 0.45rem !important;
+            padding: 0.6rem 0.55rem !important;
             font-size: 0.78rem !important;
             line-height: 1.25 !important;
-            white-space: normal !important;
+            white-space: nowrap !important;
             justify-content: center !important;
             text-align: center !important;
-        }
-        [data-testid="stTabs"] [role="tablist"] > :last-child,
-        [data-testid="stTabs"] div[data-baseweb="tab-list"] > :last-child {
-            grid-column: 1 / -1 !important;
-            width: 50% !important;
-            justify-self: center !important;
         }
     }
     </style>
@@ -157,7 +154,7 @@ if trust_state != "Healthy":
     st.warning(f"Data trust requires attention: {trust_state}. Review failed checks before relying on these KPIs.")
 
 overview_tab, trust_tab, incidents_tab, pipeline_tab, copilot_tab = st.tabs(
-    ["Business performance", "Data trust", "Incident operations", "Pipeline operations", "AI copilot"]
+    ["Business", "Trust", "Incidents", "Pipeline", "Copilot"]
 )
 
 with overview_tab:
