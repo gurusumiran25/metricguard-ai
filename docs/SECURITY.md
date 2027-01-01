@@ -3,7 +3,7 @@
 ## API authentication
 All data, KPI, quality-read and copilot routes require the read-only `METRICGUARD_API_TOKEN` Bearer credential. State-changing quality evaluation and incident acknowledgement/resolution routes require the separate `METRICGUARD_ADMIN_TOKEN` credential. The two unauthenticated application routes are `GET /health` (database readiness) and `GET /health/live` (process liveness); both are intended for health monitoring only.
 
-Configure both `METRICGUARD_API_TOKEN` and `METRICGUARD_ADMIN_TOKEN` as different long, randomly generated secrets (at least 32 random bytes each) in the runtime environment. The API rejects admin access if either credential is missing or if both credentials are identical. The dashboard uses the admin token only for quality evaluation and incident mutations. The Streamlit dashboard forwards the token to FastAPI using the Authorization header. Do not put the token in source control, screenshots, URLs, browser-visible query strings or logs.
+Configure both `METRICGUARD_API_TOKEN` and `METRICGUARD_ADMIN_TOKEN` as different long, randomly generated secrets (at least 32 random bytes each) in the runtime environment. The API rejects either token when its configured value is shorter than 43 URL-safe characters, matching the minimum encoded length of 32 random bytes. The API rejects admin access if either credential is missing or if both credentials are identical. The dashboard uses the admin token only for quality evaluation and incident mutations. The Streamlit dashboard forwards the token to FastAPI using the Authorization header. Do not put the token in source control, screenshots, URLs, browser-visible query strings or logs.
 
 For local development:
 1. Copy `.env.example` to `.env`.
