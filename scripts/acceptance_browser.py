@@ -1,4 +1,4 @@
-"""Real-browser acceptance checks for the MetricGuard Streamlit command centre.
+""""Real-browser acceptance checks for the MetricGuard Streamlit command centre.
 
 Runs against the Compose stack after the scheduled pipeline has populated a batch.
 This verifies browser-rendered navigation and key page content; it does not replace
@@ -36,18 +36,18 @@ def main() -> None:
             print("PASS browser loaded the dashboard shell and application title")
 
             expected = [
-                ("Business performance", "Governed KPI evidence"),
-                ("Data trust", "Quality and trust"),
-                ("Incident operations", "Incident centre"),
-                ("Pipeline operations", "Recent automated generate"),
-                ("AI copilot", "MetricGuard AI assistant"),
+                ("Business", "Governed KPI evidence"),
+                ("Trust", "Quality and trust"),
+                ("Incidents", "Incident centre"),
+                ("Pipeline", "Recent automated generate"),
+                ("Copilot", "MetricGuard AI assistant"),
             ]
             for tab_name, expected_text in expected:
                 page.get_by_role("tab", name=tab_name, exact=False).click()
                 page.get_by_text(expected_text, exact=False).wait_for(timeout=20_000)
                 print(f"PASS tab navigation and rendered content: {tab_name}")
 
-            page.get_by_role("tab", name="AI copilot", exact=False).click()
+            page.get_by_role("tab", name="Copilot", exact=False).click()
             page.get_by_text("Why MetricGuard matters", exact=False).wait_for(timeout=20_000)
             page.get_by_text("Ask me about this batch", exact=False).wait_for(timeout=20_000)
             assert not page_errors, f"Uncaught browser errors: {page_errors}"
@@ -90,7 +90,7 @@ def main() -> None:
                 mobile.get_by_role("tab", name=tab_name, exact=False).click()
                 mobile.get_by_text(expected_text, exact=False).wait_for(timeout=20_000)
                 print(f"PASS mobile tab navigation and rendered content: {tab_name}")
-            mobile.get_by_role("tab", name="AI copilot", exact=False).click()
+            mobile.get_by_role("tab", name="Copilot", exact=False).click()
             mobile.get_by_text("Ask me about this batch", exact=False).wait_for(timeout=20_000)
             assert not mobile_errors, f"Uncaught mobile browser errors: {mobile_errors}"
             mobile.screenshot(path=str(MOBILE_ARTIFACT), full_page=True)
