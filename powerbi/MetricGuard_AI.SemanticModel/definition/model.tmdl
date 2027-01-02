@@ -4,12 +4,12 @@ model Model
 	discourageImplicitMeasures
 	sourceQueryCulture: en-US
 
-	ref table KPI
-	ref table 'Category Sales'
-	ref table 'City Sales'
-	ref table Orders
-	ref table Payments
-	ref table Refunds
-	ref table Evaluations
-	ref table Checks
-	ref table Incidents
+ref table KPI
+ref table 'Category Sales'
+ref table 'City Sales'
+ref table Orders
+ref table Payments
+ref table Refunds
+ref table Evaluations
+ref table Checks
+ref table Incidents
